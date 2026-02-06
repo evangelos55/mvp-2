@@ -1,0 +1,27 @@
+# Data Extraction & Manipulation
+yfinance
+
+# Machine Learning & Statistique (PCA)
+scikit-learn
+scipy
+statsmodels
+networkx
+
+# Visualisation
+# requirements.txt
+pandas
+numpy>=1.23.5,<2.0.0
+matplotlib
+seaborn
+geomstats>=2.5.0
+autograd
+
+
+
+# UX & Utilities
+tqdm
+python-dotenv
+
+# Qualité de code
+black
+flake8

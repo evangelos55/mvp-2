@@ -1,0 +1,198 @@
+import pandas as pd
+import numpy as np
+import logging
+import os
+import sys
+
+from datetime import datetime
+from config import SETTINGS
+
+# --- 1. Path Configuration ---
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.join(BASE_DIR, 'src')
+if SRC_DIR not in sys.path:
+    sys.path.append(SRC_DIR)
+
+
+  # --- Apply global date filter ---
+start = pd.to_datetime(SETTINGS["START_DATE"])
+end = pd.to_datetime(SETTINGS["END_DATE"])
+
+# --- 2. Module Imports ---
+try:
+    import signal_analysis as sa
+    import manifold_geometry as mg
+    import indicators as ind
+    import visualizer
+    from visualizer import plot_geometric_contagion_graph
+    from manifold_geometry import compute_dp_per_factor
+except ModuleNotFoundError as e:
+    print(f" ❌ Critical Error: Could not find MVP2 modules in {SRC_DIR}. {e}")
+    sys.exit(1)
+
+# --- 3. Logging Setup ---
+os.makedirs("logs", exist_ok=True)
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(message)s',
+    handlers=[
+        logging.FileHandler("logs/ricci_predictor_mvp2.log"),
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger(__name__)
+
+def run_ricci_pipeline(input_path):
+    """
+    Orchestration for Paper 3: 17-Series Analysis.
+    Dual-Layer: Macro (Cone Geometry) & Micro (Ricci Tomography).
+    """
+    logger.info("🚀 Starting MVP2 Ricci Predictor (17-Series Framework)")
+    
+    try:
+        # --- 1. Load Data ---
+        factors_path = "data/processed/pca_factors_17.csv"
+        loadings_path = "data/processed/pca_loadings_17.csv"
+        
+        if not os.path.exists(factors_path):
+            logger.error(" ❌ PCA factors not found. Run PCA engine first.")
+            return
+        if not os.path.exists(loadings_path):
+            logger.error(" ❌ PCA loadings not found. Export PCA loadings first.")
+            return
+
+        df_factors = pd.read_csv(factors_path, index_col=0, parse_dates=True)
+        df_factors = df_factors[(df_factors.index >= start) & (df_factors.index <= end)]
+
+        df_loadings = pd.read_csv(loadings_path, index_col=0)
+        loadings = df_loadings.values
+
+        if not os.path.exists(input_path):
+            logger.error(f" ❌ Input file missing: {input_path}")
+            return
+        df_raw = pd.read_csv(input_path, index_col=0, parse_dates=True)
+        df_raw = df_raw[(df_raw.index >= start) & (df_raw.index <= end)]
+
+        # --- Compute returns ---
+        df_returns = np.log(df_raw / df_raw.shift(1)).dropna()
+
+        # --- 2. Manifold Geometry (17x17) ---
+        dates, matrices = mg.compute_rolling_matrices(df_returns, window=21)
+        
+        ricci_series = [mg.compute_ricci_matrix_full(m, loadings=loadings) for m in matrices]
+        ricci_series = np.stack(ricci_series)  # shape (T, 17, 17)
+
+        # ---Calculer la série de contagion (dérivée seconde) ---
+        from contagion import compute_contagion_matrix
+        contagion_series = compute_contagion_matrix(ricci_series)
+        
+        # --- Torsion locale
+        torsion_snapshot = np.diag(ricci_series[-1])
+        
+        # --- Torsion locale
+        contagion_snapshot = contagion_series[-1]
+
+        velocity, _ = mg.compute_manifold_stats(matrices, dates)
+        velocity.name = "Manifold_Velocity"
+        
+        dp_values = sa.compute_papadopoulos_distance(matrices)
+        df_dp = pd.Series(dp_values, index=dates, name="Papadopoulos_Dist")
+         # ---Distances Dp - The Cones of Evangelos
+                
+        tss_values = sa.compute_topological_survival_score(matrices)
+        df_tss = pd.Series(tss_values, index=dates, name="TSS")
+
+        # --- 3. Indicators ---
+        fci_series = ind.compute_flash_condition_index(df_factors)
+        fci_series.name = "FCI"
+        # --- Compute Spectral Entropy (Diversification Measure) ---
+        try:
+            entropy_series = sa.compute_multivariate_spectral_entropy(df_factors)
+            entropy_series.name = "Entropy"
+            logger.info("🧠 Spectral Entropy computed successfully.")
+        except Exception as e:
+            logger.error(f"❌ Failed to compute Spectral Entropy: {e}", exc_info=True)
+            entropy_series = pd.Series(index=df_factors.index, dtype=float, name="Entropy")
+       
+        # --- 4. Final Data Integration ---
+        results = pd.concat([df_dp, df_tss, velocity], axis=1).dropna()
+        # Inject PCA latent-state signals
+        results["FCI"] = fci_series
+        results["Entropy"] = entropy_series
+        
+        if results.empty:
+            logger.error(" ❌ Concatn results fails. Empty DataFrame.")
+            return
+        logger.info(f"FCI first/last index: {fci_series.index.min()} → {fci_series.index.max()}")
+        logger.info(f"Entropy first/last index: {entropy_series.index.min()} → {entropy_series.index.max()}")
+
+        logger.info(f"FCI NaN count: {fci_series.isna().sum()}")
+        logger.info(f"Entropy NaN count: {entropy_series.isna().sum()}")
+
+        logger.info(f"Common index length: {len(fci_series.index.intersection(entropy_series.index))}")
+
+        pca_results = pd.concat([fci_series, entropy_series], axis=1).dropna()
+
+        if pca_results.empty:
+            logger.error(" ❌ Concat in pca_results fails. Empty DataFrame.")
+            return
+
+        
+        
+        # --- 5. Save & Audit ---
+        os.makedirs("data/processed", exist_ok=True)
+        output_file = "data/processed/mvp2_ricci_results.csv"
+        results.to_csv(output_file)
+        results.to_csv("data/processed/mvp2_ricci_results.csv")
+        pca_results.to_csv("data/processed/mvp2_pca_results.csv")
+
+        logger.info(f" ✅ Pipeline Complete. {len(results)} points saved to {output_file}")
+        
+        # --- 6. Agentic Logic Layer ---
+        current_tss = results["TSS"].iloc[-1]
+        if current_tss < 50.0:
+            logger.warning(f" 🚩 SINGULARITY ALERT: TSS at {current_tss:.2f}% - Strategic Evacuation.")
+        elif current_tss < 80.0:
+            logger.info(f" ⚠️ TENSION ZONE: TSS at {current_tss:.2f}% - Tactical Hedging.")
+        else:
+            logger.info(f" 🟢 ISOTROPIC ZONE: System Stable ({current_tss:.2f}%)")
+
+        # --- 7. Automated Visual Reports ---
+        try:
+            visualizer.plot_systemic_stress_report(output_file)
+
+            if len(matrices) > 0:
+                logger.info("🔍 Computing Micro-Ricci Tomography (17 factors, full matrix)...")
+
+                latest_matrix = matrices[-1]
+
+                ricci_pc = mg.compute_ricci_matrix_full(
+                    latest_matrix,
+                    loadings=loadings
+                )
+                
+                distances = compute_dp_per_factor(latest_matrix)
+
+
+                visualizer.plot_ricci_tomography(
+                    ricci_pc,
+                    timestamp=datetime.now().strftime("%Y%m%d_%H%M")
+                )
+                
+                visualizer.plot_entropy_report(pca_results["Entropy"], save_path="data/processed/entropy_report.png")
+                
+                visualizer.plot_geometric_contagion_graph(distances=distances,torsion=torsion_snapshot,
+                    contagion_matrix=contagion_snapshot,
+                    threshold=0.2
+                )
+
+
+        except Exception as v_err:
+            logger.error(f" ⚠️ Visualizer failed: {v_err}")
+
+    except Exception as e:
+        logger.critical(f" ❌ Pipeline Crash: {e}", exc_info=True)
+
+if __name__ == "__main__":
+    INPUT_PATH = "data/raw/paper3_17_series_clean.csv"
+    run_ricci_pipeline(INPUT_PATH)
