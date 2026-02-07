@@ -9,6 +9,10 @@ from signal_analysis import detect_anomalies
 import matplotlib.dates as mdates
 import networkx as nx
 
+from .visualize_cone import plot_geometric_cone
+from .visualize_contagion import plot_contagion_graph
+
+
 # --- Logger Setup ---
 logger = logging.getLogger(__name__)
 
@@ -188,95 +192,6 @@ def plot_entropy_report(entropy_series, save_path="entropy_report.png"):
     plt.tight_layout()
     plt.savefig(save_path, dpi=300)
     plt.close()
-
-
-def plot_geometric_contagion_graph(distances, torsion, contagion_matrix, threshold=0.2):
-    """
-    Plot a Ricci-based geometric contagion graph with PC0 at the center.
-    
-    Parameters
-    ----------
-    distances : np.ndarray
-        Array of shape (PC{n_dim},) representing geodesic distances (e.g., Dp) from PC0 to PC1–PC{n_dim}.
-    torsion : np.ndarray
-        Array of shape (n_dim,) representing local torsion per PCi.
-    contagion_matrix : np.ndarray
-        Array of shape (n_dim, n_dim) representing directional contagion from PCi to PCj.
-    threshold : float
-        Minimum contagion value to draw an edge.
-    """
-    n = len(distances)
-    assert torsion.shape == (n,)
-    assert contagion_matrix.shape == (n, n)
-
-    G = nx.DiGraph()
-    labels = ['PC0'] + [f'PC{i+1}' for i in range(n)]
-
-    # Position nodes: PC0 at center, others on circle scaled by distance
-    angles = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    pos = {'PC0': (0, 0)}
-    for i, angle in enumerate(angles):
-        r = distances[i]
-        x = r * np.cos(angle)
-        y = r * np.sin(angle)
-        pos[f'PC{i+1}'] = (x, y)
-
-    # Add nodes
-    for i in range(n):
-        G.add_node(f'PC{i+1}', torsion=torsion[i])
-    G.add_node('PC0', torsion=0)
-
-    # Add edges for contagion > threshold
-    for i in range(n):
-        for j in range(n):
-            if contagion_matrix[i, j] > threshold:
-                G.add_edge(f'PC{i+1}', f'PC{j+1}', weight=contagion_matrix[i, j])
-
-    # Plot
-   
-    node_colors = [G.nodes[n]['torsion'] for n in G.nodes ]
-    fig,ax = plt.subplots(figsize=(10, 10))
-    # Clean torsion values
-    torsion_clean = np.nan_to_num(torsion, nan=0.0, posinf=0.0, neginf=0.0)
-
-    # Ensure no negative or zero sizes
-    torsion_clean = np.maximum(torsion_clean, 0.0)
-
-    print("Nodes:", list(G.nodes))  
-    print("Torsion length:", len(torsion_clean))
-
-    # Build node sizes
-    node_sizes = []
-    for n in G.nodes:
-        if n == "PC0":
-            node_sizes.append(300)
-        else:
-            idx = int(n.replace("PC", "")) - 1  # shift index
-            size = torsion_clean[idx] * 1000 + 50
-            node_sizes.append(size)
-
-    edges = G.edges(data=True)
-    edge_colors = [d['weight'] for (_, _, d) in edges]
-    edge_widths = [d['weight'] * 5 for (_, _, d) in edges]
-
-    nx.draw_networkx_nodes(G, pos, node_color=node_colors, cmap=plt.cm.plasma, node_size=node_sizes, ax=ax)
-    nx.draw_networkx_labels(G, pos, font_size=9, ax=ax)
-    nx.draw_networkx_edges(G, pos, edgelist=edges, edge_color=edge_colors,
-                           edge_cmap=plt.cm.cool, width=edge_widths, arrows=True, ax=ax)
-
-    sm_nodes = plt.cm.ScalarMappable(cmap=plt.cm.plasma, norm=plt.Normalize(vmin=min(torsion), vmax=max(torsion)))
-    sm_edges = plt.cm.ScalarMappable(cmap=plt.cm.cool, norm=plt.Normalize(vmin=threshold, vmax=np.max(contagion_matrix)))
-
-    cbar1 = fig.colorbar(sm_nodes, ax=ax, shrink=0.6, pad=0.02)
-    cbar1.set_label("Torsion (Node Color/Size)")
-
-    cbar2 = fig.colorbar(sm_edges, ax=ax, shrink=0.6, pad=0.08)
-    cbar2.set_label("Contagion Intensity (Edge Color/Width)")
-
-    plt.title("Ricci-Based Geometric Contagion Graph (PC0 Centered)", fontsize=14)
-    plt.axis('off')
-    plt.tight_layout()
-    plt.show()
 
 def _plot_ricci_heatmap (
     ricci_matrix,

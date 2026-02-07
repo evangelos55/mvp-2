@@ -25,7 +25,7 @@ try:
     from manifold_geometry import compute_dp_per_factor
 
     import indicators as ind
-    import visualizer
+    import viz
     
 except ModuleNotFoundError as e:
     print(f" ❌ Critical Error: Could not find MVP2 modules in {SRC_DIR}. {e}")
@@ -192,7 +192,8 @@ def run_ricci_pipeline(input_path):
 
         # --- 7. Automated Visual Reports ---
         try:
-            visualizer.plot_systemic_stress_report(output_file)
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M")
+            viz.plot_systemic_stress_report(output_file)
 
             if len(matrices) > 0:
                 logger.info("🔍 Computing Micro-Ricci Tomography (All factors, full matrix)...")
@@ -206,20 +207,33 @@ def run_ricci_pipeline(input_path):
                 
                 distances = compute_dp_per_factor(latest_matrix)
 
-                visualizer.plot_ricci_tomography_full(
+                viz.plot_ricci_tomography_full(
                     ricci_pc,
                     timestamp=datetime.now().strftime("%Y%m%d_%H%M")
                 )
-                visualizer.plot_ricci_tomography_top20(
+                viz.plot_ricci_tomography_top20(
                     ricci_pc,
                     timestamp=datetime.now().strftime("%Y%m%d_%H%M")
                 )
-                visualizer.plot_entropy_report(pca_results["Entropy"], save_path="data/processed/entropy_report.png")
+                viz.plot_entropy_report(pca_results["Entropy"], save_path="data/processed/entropy_report.png")
                 
-                visualizer.plot_geometric_contagion_graph(distances=distances,torsion=torsion_snapshot,
+                fig_cg, ax_cg = viz.plot_contagion_graph(
                     contagion_matrix=contagion_snapshot,
-                    threshold=0.2
+                    twist_values=torsion_snapshot,
+                    pc_labels=[f"PC{i+1}" for i in range(len(torsion_snapshot))],
+                    title="Contagion Graph – Latest Snapshot"
                 )
+                fig_cg.savefig(f"data/processed/contagion_graph_{timestamp}.png",
+                dpi=300, bbox_inches="tight")
+                
+                fig_cone, ax_cone = viz.plot_geometric_cone(
+                    Dp=distances,
+                    Ricci=np.diag(ricci_pc),
+                    pc_labels=[f"PC{i+1}" for i in range(len(distances))],
+                    title="The Cone de Evangelos – Latest Snapshot"
+                )
+                fig_cone.savefig(f"data/processed/geometric_cone_{timestamp}.png",
+                 dpi=300, bbox_inches="tight")
 
         except Exception as v_err:
             logger.error(f" ⚠️ Visualizer failed: {v_err}")

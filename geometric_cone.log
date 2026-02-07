@@ -1,0 +1,16 @@
+2026-02-07 16:16:33,393 - INFO - Geometric cone plot generated successfully.
+2026-02-07 17:26:56,895 - ERROR - Error in plot_geometric_cone: vmin, vcenter, and vmax must be in ascending order
+2026-02-07 17:44:39,266 - INFO - Geometric cone plot generated successfully.
+2026-02-07 18:03:15,712 - INFO - Geometric cone plot generated successfully.
+2026-02-07 18:17:34,493 - INFO - Geometric cone plot generated successfully.
+2026-02-07 18:32:22,140 - INFO - Geometric cone plot generated successfully.
+2026-02-07 18:35:04,256 - INFO - Geometric cone plot generated successfully.
+2026-02-07 18:44:07,823 - ERROR - Error in plot_geometric_cone: 'str' object is not a mapping
+2026-02-07 18:47:58,829 - ERROR - Error in plot_geometric_cone: 'str' object is not a mapping
+2026-02-07 18:49:39,110 - INFO - Geometric cone plot generated successfully.
+2026-02-07 18:51:06,152 - INFO - Geometric cone plot generated successfully.
+2026-02-07 18:53:00,663 - INFO - Geometric cone plot generated successfully.
+2026-02-07 19:02:08,809 - INFO - Geometric cone plot generated successfully.
+2026-02-07 19:04:24,713 - INFO - Geometric cone plot generated successfully.
+2026-02-07 19:22:09,131 - INFO - Geometric cone plot generated successfully.
+2026-02-07 19:33:26,035 - INFO - Geometric cone plot generated successfully.
