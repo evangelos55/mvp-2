@@ -6,18 +6,13 @@ import logging
 import os
 from datetime import datetime
 from signal_analysis import detect_anomalies
-
+import matplotlib.dates as mdates
 import networkx as nx
 
 # --- Logger Setup ---
 logger = logging.getLogger(__name__)
 
 def plot_systemic_stress_report(csv_path, save_path="data/processed/systemic_stress_report.png"):
-    import matplotlib.pyplot as plt
-    import pandas as pd
-    import numpy as np
-    import matplotlib.dates as mdates
-    from signal_analysis import detect_anomalies
 
     # --- Load data ---
     df = pd.read_csv(csv_path, index_col=0, parse_dates=True)
@@ -37,7 +32,6 @@ def plot_systemic_stress_report(csv_path, save_path="data/processed/systemic_str
     fig, ax1 = plt.subplots(figsize=(14, 6))
     # IMPORTANT : créer l’axe secondaire ici
     ax2 = ax1.twinx()
-
 
     # ==========================
     # 0. Background Stress Zones (like Entropy)
@@ -124,68 +118,9 @@ def plot_systemic_stress_report(csv_path, save_path="data/processed/systemic_str
     plt.tight_layout()
     plt.savefig(save_path, dpi=300)
     plt.close()
-
-
-def plot_ricci_tomography(ricci_matrix, timestamp=None):
-    """
-    Generates a 17x17 Ricci Curvature Heatmap (In-house diagnostic tool).
-    Includes the Factor Definition legend for the Analyst and Agentic layer.
-    """
-    logger.info("🔍 Generating Ricci Sectoral Tomography...")
-    try:
-        plt.figure(figsize=(14, 11))
-        
-        # Annot=True shows values for in-house precision [cite: 580]
-        ax = sns.heatmap(ricci_matrix, annot=True, fmt=".2f", cmap="coolwarm", center=0,
-                         cbar_kws={'label': 'Ricci Curvature (Fragility)'})
-        # Replace numeric ticks with PC labels
-        pc_labels = [f"PC{i+1}" for i in range(ricci_matrix.shape[0])]
-        ax.set_xticks(np.arange(len(pc_labels)) + 0.5)
-        ax.set_yticks(np.arange(len(pc_labels)) + 0.5)
-        ax.set_xticklabels(pc_labels, rotation=45, ha='right', fontsize=9)
-        ax.set_yticklabels(pc_labels, rotation=0, fontsize=9)
-
-        
-        # Reinforce diagonal (self-curvature)
-        for i in range(ricci_matrix.shape[0]):
-            ax.add_patch(plt.Rectangle((i, i), 1, 1, fill=False, edgecolor='black', linewidth=1.2))
-
-        
-        plt.title("Ricci Curvature Tomography: Internal Factor Fragility (PC1-PC17)", fontsize=14)
-        
-        # In-house factor definition legend [cite: 181, 191]
-        legend_text = (
-            "Interpretation of Ricci Curvature:\n"
-            " • Negative curvature (blue): High fragility, contraction of geometric structure.\n"
-            " • Near-zero curvature (white): Neutral regime, balanced factor interactions.\n"
-            " • Positive curvature (red): Resilient structure, low systemic tension.\n\n"
-             "Factor Interpretation:\n"
-             " • PC1: Global Market Beta\n"
-             " • PC2: Yield Curve & Style Rotation\n"
-             " • PC3: Sectoral / Cyclical Rotation\n"
-             " • PC4: Thematic & Idiosyncratic Flows\n"
-             " • PC5: Residual & Tail Risk\n"
-             " • PC6–PC17: Micro-Sectoral Frictions"
-        )
-        plt.figtext(0.05, -0.09, legend_text, ha="left", fontsize=9, 
-                    bbox={"facecolor":"whitesmoke", "alpha":0.85, "pad":5})
-        
-        out_name = f"ricci_tomography_{timestamp}.png" if timestamp else "latest_ricci_tomography.png"
-        path = os.path.join("data/processed", out_name)
-        plt.savefig(path, dpi=300, bbox_inches='tight')
-        
-        logger.info(f" ✅ Ricci Tomography saved to {path}")
-        plt.close()
-        
-    except Exception as e:
-        logger.error(f" ❌ Ricci Heatmap visualization error: {e}")
         
 def plot_entropy_report(entropy_series, save_path="entropy_report.png"):
-    import matplotlib.pyplot as plt
-    import numpy as np
-    import matplotlib.dates as mdates
-    from signal_analysis import detect_anomalies
-
+                
     plt.figure(figsize=(14, 6))
 
     # Diversification zones (English)
@@ -262,23 +197,23 @@ def plot_geometric_contagion_graph(distances, torsion, contagion_matrix, thresho
     Parameters
     ----------
     distances : np.ndarray
-        Array of shape (17,) representing geodesic distances (e.g., Dp) from PC0 to PC1–PC17.
+        Array of shape (PC{n_dim},) representing geodesic distances (e.g., Dp) from PC0 to PC1–PC{n_dim}.
     torsion : np.ndarray
-        Array of shape (17,) representing local torsion per PCi.
+        Array of shape (n_dim,) representing local torsion per PCi.
     contagion_matrix : np.ndarray
-        Array of shape (17, 17) representing directional contagion from PCi to PCj.
+        Array of shape (n_dim, n_dim) representing directional contagion from PCi to PCj.
     threshold : float
         Minimum contagion value to draw an edge.
     """
-    assert distances.shape == (17,)
-    assert torsion.shape == (17,)
-    assert contagion_matrix.shape == (17, 17)
+    n = len(distances)
+    assert torsion.shape == (n,)
+    assert contagion_matrix.shape == (n, n)
 
     G = nx.DiGraph()
-    labels = ['PC0'] + [f'PC{i+1}' for i in range(17)]
+    labels = ['PC0'] + [f'PC{i+1}' for i in range(n)]
 
     # Position nodes: PC0 at center, others on circle scaled by distance
-    angles = np.linspace(0, 2 * np.pi, 17, endpoint=False)
+    angles = np.linspace(0, 2 * np.pi, n, endpoint=False)
     pos = {'PC0': (0, 0)}
     for i, angle in enumerate(angles):
         r = distances[i]
@@ -287,13 +222,13 @@ def plot_geometric_contagion_graph(distances, torsion, contagion_matrix, thresho
         pos[f'PC{i+1}'] = (x, y)
 
     # Add nodes
-    for i in range(17):
+    for i in range(n):
         G.add_node(f'PC{i+1}', torsion=torsion[i])
     G.add_node('PC0', torsion=0)
 
     # Add edges for contagion > threshold
-    for i in range(17):
-        for j in range(17):
+    for i in range(n):
+        for j in range(n):
             if contagion_matrix[i, j] > threshold:
                 G.add_edge(f'PC{i+1}', f'PC{j+1}', weight=contagion_matrix[i, j])
 
@@ -342,6 +277,180 @@ def plot_geometric_contagion_graph(distances, torsion, contagion_matrix, thresho
     plt.axis('off')
     plt.tight_layout()
     plt.show()
+
+def _plot_ricci_heatmap (
+    ricci_matrix,
+    pc_labels,
+    title,
+    timestamp=None,
+    save_name_prefix="ricci_tomography",
+    annot=False
+):
+                
+    n_dim = ricci_matrix.shape[0]
+    plt.figure(figsize=(14, 11))
+
+    ax = sns.heatmap(
+        ricci_matrix,
+        annot=annot,
+        fmt=".2f" if annot else "",
+        cmap=sns.diverging_palette(240, 10, as_cmap=True),
+        center=0,
+        cbar_kws={'label': 'Ricci Curvature (Fragility)'}
+    )
+
+    # Ticks & labels
+    ax.set_xticks(np.arange(len(pc_labels)) + 0.5)
+    ax.set_yticks(np.arange(len(pc_labels)) + 0.5)
+    ax.set_xticklabels(pc_labels, rotation=45, ha='right', fontsize=9)
+    ax.set_yticklabels(pc_labels, rotation=0, fontsize=9)
+
+    # Diagonale renforcée
+    for i in range(n_dim):
+        ax.add_patch(plt.Rectangle((i, i), 1, 1, fill=False, edgecolor='black', linewidth=1.0))
+
+    plt.title(title, fontsize=14)
+    
+    legend_text = (
+        "Blue = Fragility (Ricci < 0, geometric contraction)\n"
+        "White = Neutral (Ricci ≈ 0)\n"
+        "Red = Resilience (Ricci > 0, geometric expansion)"
+    )
+
+    plt.figtext(
+        0.20, -0.04, legend_text,
+        ha="left", fontsize=9,
+        bbox={"facecolor": "whitesmoke", "alpha": 0.85, "pad": 5}
+    )
+    diag = np.diag(ricci_matrix)
+    top_fragile = np.argsort(diag)[:5]
+
+    insights = (
+        f"Top Fragile PCs: {', '.join([pc_labels[i] for i in top_fragile])}\n"
+        f"Mean Ricci: {ricci_matrix.mean():.3f}\n"
+        f"Min Interaction: {ricci_matrix.min():.3f}"
+    )
+
+    plt.figtext(
+        0.50, -0.04, insights,
+        ha="left", fontsize=9,
+        bbox={"facecolor": "whitesmoke", "alpha": 0.85, "pad": 5}
+    )
+
+    out_name = f"{save_name_prefix}_{timestamp}.png" if timestamp else f"{save_name_prefix}.png"
+    path = os.path.join("data/processed", out_name)
+    plt.savefig(path, dpi=300, bbox_inches='tight')
+    logger.info(f" ✅ Ricci Tomography saved to {path}")
+    plt.close()
+
+def plot_ricci_tomography_top20(ricci_matrix, timestamp=None, annot=False):
+    """
+    Plot a 20×20 Ricci curvature heatmap focusing on the core factors PC1–PC20.
+
+    Parameters
+    ----------
+    ricci_matrix : np.ndarray
+        Full Ricci curvature matrix of shape (N, N), typically N = 44.
+        The function extracts the top-left 20×20 block (PC1–PC20).
+
+    timestamp : str, optional
+        Timestamp used for saving the output file. If None, a default name is used.
+
+    annot : bool, optional
+        If True, numerical Ricci values are displayed inside each cell.
+        Recommended: False for institutional reports, True for internal diagnostics.
+
+    Notes
+    -----
+    • PC1–PC20 represent the dominant macro-to-sectoral structure.
+    • This view isolates the most influential curvature interactions.
+    • The diagonal is highlighted to emphasize self-curvature.
+    """
+
+                
+    # --- 1. Extract the 20×20 core block ---
+    if ricci_matrix.shape[0] < 20:
+        raise ValueError("Ricci matrix must have at least 20 dimensions.")
+
+    sub_matrix = ricci_matrix[:20, :20]
+
+    # --- 2. Build PC labels ---
+    pc_labels = [f"PC{i+1}" for i in range(20)]
+
+    # --- 3. Create the heatmap ---
+    plt.figure(figsize=(12, 10))
+
+    ax = sns.heatmap(
+        sub_matrix,
+        annot=annot,
+        fmt=".2f" if annot else "",
+        cmap=sns.diverging_palette(240, 10, as_cmap=True),
+        center=0,
+        cbar_kws={'label': 'Ricci Curvature (Fragility)'}
+    )
+    legend_text = (
+        "Blue = Fragility (Ricci < 0, geometric contraction)\n"
+        "White = Neutral (Ricci ≈ 0)\n"
+        "Red = Resilience (Ricci > 0, geometric expansion)"
+    )
+    plt.figtext(
+        0.30, -0.04, legend_text, # x = 0.50 = centre horizontal
+        ha="center", fontsize=9,
+        bbox={"facecolor": "whitesmoke", "alpha": 0.85, "pad": 5}
+    )
+
+    # --- 4. Axis labels ---
+    ax.set_xticks(np.arange(20) + 0.5)
+    ax.set_yticks(np.arange(20) + 0.5)
+    ax.set_xticklabels(pc_labels, rotation=45, ha='right', fontsize=9)
+    ax.set_yticklabels(pc_labels, rotation=0, fontsize=9)
+
+    # --- 5. Highlight diagonal ---
+    for i in range(20):
+        ax.add_patch(plt.Rectangle((i, i), 1, 1, fill=False,
+                                   edgecolor='black', linewidth=1.0))
+
+    # --- 6. Title ---
+    plt.title("Ricci Curvature Tomography: Core Factor Fragility (PC1–PC20)",
+              fontsize=14)
+    diag = np.diag(sub_matrix)
+    top_fragile = np.argsort(diag)[:3]  # 3 PCs les plus fragiles
+
+    insights = (
+        f"Top Fragile PCs: {', '.join([pc_labels[i] for i in top_fragile])}\n"
+        f"Mean Ricci: {sub_matrix.mean():.3f}\n"
+        f"Min Interaction: {sub_matrix.min():.3f}"
+    )
+
+    plt.figtext(
+        0.50, -0.04, insights,  # x = 0.88 = centré à droite
+        ha="left", fontsize=9,
+        bbox={"facecolor": "whitesmoke", "alpha": 0.85, "pad": 5}
+    )
+    
+    # --- 7. Save output ---
+    out_name = f"ricci_tomography_top20_{timestamp}.png" if timestamp else "ricci_tomography_top20.png"
+    path = os.path.join("data/processed", out_name)
+    plt.savefig(path, dpi=300, bbox_inches='tight')
+    plt.close()
+
+def plot_ricci_tomography_full(ricci_matrix, timestamp=None):
+    """
+    Full Ricci curvature heatmap (PC1–PCN), no annotations.
+    Institutional view of the complete geometric structure.
+    """
+    n_dim = ricci_matrix.shape[0]
+    pc_labels = [f"PC{i+1}" for i in range(n_dim)]
+    title = f"Ricci Curvature Tomography: Internal Factor Fragility (PC1–PC{n_dim})"
+
+    _plot_ricci_heatmap(
+        ricci_matrix=ricci_matrix,
+        pc_labels=pc_labels,
+        title=title,
+        timestamp=timestamp,
+        save_name_prefix="ricci_tomography_full",
+        annot=False
+    )
 
 
 

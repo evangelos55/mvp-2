@@ -1,0 +1,19 @@
+2026-02-06 12:25:11,739 [INFO] 🚀 Starting Robust Macro Extraction (No-API Method)
+2026-02-06 12:25:12,089 [ERROR] Error 404 for CPIAUCSNS
+2026-02-06 12:35:13,681 [INFO] 🚀 Starting Robust Macro Extraction (No-API Method)
+2026-02-06 12:35:13,943 [ERROR] Error 404 for CPIAUCSNS
+2026-02-06 12:36:46,662 [INFO] 🚀 Starting Robust Macro Extraction (No-API Method)
+2026-02-06 12:36:47,569 [ERROR] Error 404 for CPIAUCSNS
+2026-02-06 12:38:31,467 [INFO] 🚀 Starting Macro Extraction via FRED API (Key: 2ebe3***)
+2026-02-06 12:38:31,742 [ERROR] Error 400 for CPIAUCSNS: {"error_code":400,"error_message":"Bad Request.  The series does not exist."}
+2026-02-06 12:38:33,563 [ERROR] Error 400 for CPALTT01AUM657N: {"error_code":400,"error_message":"Bad Request.  The series does not exist."}
+2026-02-06 12:38:33,814 [INFO] ✅ Master Matrix 47x47 ready: data/raw/paper3_47_series_final.csv
+2026-02-06 12:38:33,815 [INFO] 📊 Dimensions finales: (0, 45)
+2026-02-06 12:47:55,834 [INFO] 🚀 Starting Production Macro Extraction (API Key: 2ebe3***)
+2026-02-06 12:47:55,840 [INFO] ✅ Base matrix loaded: 36 series found.
+2026-02-06 12:47:58,124 [INFO] ✨ Master Matrix Ready: data/raw/paper3_47_series_final.csv
+2026-02-06 12:47:58,124 [INFO] 📊 Final Dimensions: 525 Rows x 47 Columns
+2026-02-06 12:54:56,953 [INFO] 🚀 Starting Production Macro Extraction (API Key: 2ebe3***)
+2026-02-06 12:54:56,960 [INFO] ✅ Base matrix loaded: 36 series found.
+2026-02-06 12:54:59,156 [INFO] ✨ Master Matrix Ready: data/raw/paper3_47_series_final.csv
+2026-02-06 12:54:59,156 [INFO] 📊 Final Dimensions: 525 Rows x 47 Columns

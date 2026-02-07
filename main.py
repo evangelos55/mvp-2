@@ -22,10 +22,11 @@ end = pd.to_datetime(SETTINGS["END_DATE"])
 try:
     import signal_analysis as sa
     import manifold_geometry as mg
+    from manifold_geometry import compute_dp_per_factor
+
     import indicators as ind
     import visualizer
-    from visualizer import plot_geometric_contagion_graph
-    from manifold_geometry import compute_dp_per_factor
+    
 except ModuleNotFoundError as e:
     print(f" ❌ Critical Error: Could not find MVP2 modules in {SRC_DIR}. {e}")
     sys.exit(1)
@@ -44,16 +45,21 @@ logger = logging.getLogger(__name__)
 
 def run_ricci_pipeline(input_path):
     """
-    Orchestration for Paper 3: 17-Series Analysis.
+    Orchestration for MVP 2
     Dual-Layer: Macro (Cone Geometry) & Micro (Ricci Tomography).
     """
-    logger.info("🚀 Starting MVP2 Ricci Predictor (17-Series Framework)")
+    logger.info("🚀 Starting MVP2 )")
     
     try:
-        # --- 1. Load Data ---
-        factors_path = "data/processed/pca_factors_17.csv"
-        loadings_path = "data/processed/pca_loadings_17.csv"
+        # 0. Retrieve the Theoretical Dimension from config
+        # This value is your "Source of Truth" for the research design.
+        theoretical_dim = SETTINGS.get("TOTAL_DIMENSIONS", 47)
         
+        # --- 1. Load Data ---
+        factors_path = "data/processed/pca_factors_final.csv"
+        loadings_path = "data/processed/pca_loadings_final.csv"
+        
+       
         if not os.path.exists(factors_path):
             logger.error(" ❌ PCA factors not found. Run PCA engine first.")
             return
@@ -64,23 +70,52 @@ def run_ricci_pipeline(input_path):
         df_factors = pd.read_csv(factors_path, index_col=0, parse_dates=True)
         df_factors = df_factors[(df_factors.index >= start) & (df_factors.index <= end)]
 
+       # Load Loadings to drive the manifold dimensions
         df_loadings = pd.read_csv(loadings_path, index_col=0)
-        loadings = df_loadings.values
+        actual_dim = df_loadings.shape[0]  # This is your real dim
+       
+        # --- Security Dimension Check ---
+        logger.info(f"🔍 Dimension Sync: Config Theory ({theoretical_dim}) vs Data Reality ({actual_dim})")
+        
+        if actual_dim != theoretical_dim:
+            logger.warning(f"⚠️ Gap: {theoretical_dim - actual_dim} series excluded due to missing data.")
+        else:
+            logger.info("✅ Full dimension match.")
 
         if not os.path.exists(input_path):
             logger.error(f" ❌ Input file missing: {input_path}")
             return
         df_raw = pd.read_csv(input_path, index_col=0, parse_dates=True)
         df_raw = df_raw[(df_raw.index >= start) & (df_raw.index <= end)]
+        
+        # --- Update Global Geometry Variables ---
+        # We use actual_dim to ensure all Ricci matrices are (44x44)
+        N_assets = actual_dim 
+        N_pcs = df_loadings.shape[1] 
+        
+        logger.info(f"🚀 Manifold pipeline initialized for {N_assets} assets and {N_pcs} components.")
 
         # --- Compute returns ---
-        df_returns = np.log(df_raw / df_raw.shift(1)).dropna()
+        # --- 1. Align & Clean ---
+        active_assets = df_loadings.index.tolist()
 
-        # --- 2. Manifold Geometry (17x17) ---
+        # On sélectionne les 44 colonnes ET on ne garde que les dates où TOUT le monde est présent
+        df_sync = df_raw[active_assets].dropna() 
+
+        logger.info(f"📊 Rows after sync: {len(df_sync)} (Need at least 22 for a window of 21)")
+
+        # --- 2. Compute Returns ---
+        df_returns = np.log(df_sync / df_sync.shift(1)).dropna()
+
+        # --- 3. Check before Manifold ---
+        if len(df_returns) < 21:
+            logger.error(f"❌ CRITICAL: Only {len(df_returns)} common days found. Manifold requires at least 21.")
+            return
+        # --- 2. Manifold Geometry  ---
         dates, matrices = mg.compute_rolling_matrices(df_returns, window=21)
         
-        ricci_series = [mg.compute_ricci_matrix_full(m, loadings=loadings) for m in matrices]
-        ricci_series = np.stack(ricci_series)  # shape (T, 17, 17)
+        ricci_series = [mg.compute_ricci_matrix_full(m, loadings=df_loadings) for m in matrices]
+        ricci_series = np.stack(ricci_series)  # shape 
 
         # ---Calculer la série de contagion (dérivée seconde) ---
         from contagion import compute_contagion_matrix
@@ -137,8 +172,6 @@ def run_ricci_pipeline(input_path):
             logger.error(" ❌ Concat in pca_results fails. Empty DataFrame.")
             return
 
-        
-        
         # --- 5. Save & Audit ---
         os.makedirs("data/processed", exist_ok=True)
         output_file = "data/processed/mvp2_ricci_results.csv"
@@ -162,30 +195,31 @@ def run_ricci_pipeline(input_path):
             visualizer.plot_systemic_stress_report(output_file)
 
             if len(matrices) > 0:
-                logger.info("🔍 Computing Micro-Ricci Tomography (17 factors, full matrix)...")
+                logger.info("🔍 Computing Micro-Ricci Tomography (All factors, full matrix)...")
 
                 latest_matrix = matrices[-1]
 
                 ricci_pc = mg.compute_ricci_matrix_full(
                     latest_matrix,
-                    loadings=loadings
+                    loadings=df_loadings
                 )
                 
                 distances = compute_dp_per_factor(latest_matrix)
 
-
-                visualizer.plot_ricci_tomography(
+                visualizer.plot_ricci_tomography_full(
                     ricci_pc,
                     timestamp=datetime.now().strftime("%Y%m%d_%H%M")
                 )
-                
+                visualizer.plot_ricci_tomography_top20(
+                    ricci_pc,
+                    timestamp=datetime.now().strftime("%Y%m%d_%H%M")
+                )
                 visualizer.plot_entropy_report(pca_results["Entropy"], save_path="data/processed/entropy_report.png")
                 
                 visualizer.plot_geometric_contagion_graph(distances=distances,torsion=torsion_snapshot,
                     contagion_matrix=contagion_snapshot,
                     threshold=0.2
                 )
-
 
         except Exception as v_err:
             logger.error(f" ⚠️ Visualizer failed: {v_err}")
@@ -194,5 +228,5 @@ def run_ricci_pipeline(input_path):
         logger.critical(f" ❌ Pipeline Crash: {e}", exc_info=True)
 
 if __name__ == "__main__":
-    INPUT_PATH = "data/raw/paper3_17_series_clean.csv"
+    INPUT_PATH = "data/raw/paper3_47_series_final.csv"
     run_ricci_pipeline(INPUT_PATH)

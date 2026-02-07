@@ -12,3 +12,9 @@
 2026-02-03 08:49:01,905 [INFO] ✅ PCA complete. Factors: (1913, 17), Loadings: (17, 17)
 2026-02-03 08:49:01,905 [INFO] 📊 Variance captured by first 5 PCs: 80.05%
 2026-02-03 08:49:01,905 [INFO] 💾 Plots and CSVs saved in data/processed
+2026-02-06 13:01:35,519 [INFO] 🚀 PCA Analysis started on 47 potential series.
+2026-02-06 13:01:35,522 [WARNING] ⚠️ Excluded empty columns: {'CPI_JP', 'CPI_IN', 'CPI_Australia'}
+2026-02-06 13:01:36,167 [INFO] ✅ PCA Analysis complete.
+2026-02-06 13:01:36,167 [INFO] 📊 Analyzing 44 active series.
+2026-02-06 13:01:36,167 [INFO] 📈 90% Variance threshold reached at PC #23
+2026-02-06 13:01:36,167 [INFO] 💾 Results saved in data/processed

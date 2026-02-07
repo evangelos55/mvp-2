@@ -35,7 +35,7 @@ def compute_papadopoulos_distance(matrices):
 def compute_topological_survival_score(matrices):
     """
     Computes the Topological Survival Score (TSS %).
-    Measures the 'Diversification Oxygen' remaining in the 17-series system.
+    Measures the 'Diversification Oxygen' remaining in the N-series system.
     Ratio between Geometric Mean and Arithmetic Mean of eigenvalues[cite: 1].
     """
     logger.info("🛡️ Computing Topological Survival Score (TSS)...")
@@ -55,7 +55,7 @@ def compute_topological_survival_score(matrices):
         return np.zeros(len(matrices))
 
 # =================================================================
-# SECTION 2: SECTORAL ANALYSIS (17-Series Complexity)
+# SECTION 2: SECTORAL ANALYSIS (N-Series Complexity)
 # =================================================================
 def compute_multivariate_spectral_entropy(df_factors, window=21):
     """

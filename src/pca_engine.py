@@ -8,92 +8,110 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 # --- Logging Configuration ---
+if not os.path.exists("logs"): 
+    os.makedirs("logs")
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
-    handlers=[logging.FileHandler("analysis_pca.log"), logging.StreamHandler()]
+    handlers=[logging.FileHandler("logs/analysis_pca.log"), logging.StreamHandler()]
 )
 logger = logging.getLogger(__name__)
 
 def run_full_pca_analysis(input_file):
     """
-    Complete PCA Pipeline: Stationarization -> Scaling -> 17-component PCA -> Plotting
+    Complete PCA Pipeline for 47+ Global Series: 
+    Cleaning -> Log-Returns -> Scaling -> PCA -> Visualization
     """
-    # 1. Setup paths
+    # 1. Setup processing directory
     processed_dir = "data/processed"
-    if not os.path.exists(processed_dir): os.makedirs(processed_dir)
+    if not os.path.exists(processed_dir): 
+        os.makedirs(processed_dir)
     
-    # 2. Load Data
+    # 2. Load Master Matrix
     if not os.path.exists(input_file):
-        logger.error(f"❌ Input file not found: {input_file}")
+        logger.error(f"❌ Master file not found: {input_file}. Please run macro_extraction.py first.")
         return
     
     df = pd.read_csv(input_file, index_col=0, parse_dates=True)
-    logger.info(f"🚀 Loaded data: {df.shape[0]} rows x {df.shape[1]} series")
+    logger.info(f"🚀 PCA Analysis started on {df.shape[1]} potential series.")
 
-    # 3. Pre-processing
-    # Stationarity via Log-Returns (Critical for time series PCA)
+    # 3. Data Cleaning (Handling incomplete macro data)
+    # Automatically remove columns that are entirely empty (e.g., failed inflation fetches)
+    initial_cols = df.columns.tolist()
+    df = df.dropna(axis=1, how='all')
+    dropped_cols = set(initial_cols) - set(df.columns)
+    
+    if dropped_cols:
+        logger.warning(f"⚠️ Excluded empty columns: {dropped_cols}")
+
+    # 4. Pre-processing: Stationarity & Scaling
+    # Calculate Log-Returns to stationarize financial and macro series
+    # This is critical for capturing cross-correlations between sectors and inflation
     df_returns = np.log(df / df.shift(1)).dropna()
     
-    # Normalization (StandardScaler)
+    # Normalization (Mean=0, Variance=1) to ensure all 47 dimensions carry equal weight
     scaler = StandardScaler()
     scaled_returns = scaler.fit_transform(df_returns)
     
-    # 4. Full PCA (17 Components)
-    n_cols = df_returns.shape[1]
-    pca = PCA(n_components=n_cols)
+    # 5. PCA Execution
+    n_active_series = df_returns.shape[1]
+    pca = PCA(n_components=n_active_series)
     pca_features = pca.fit_transform(scaled_returns)
     
-    # 5. Extract Results
-    # Factors (The time series of the components)
+    # 6. Extract Results
+    # PCA Factors (Time series for PC1, PC2, etc.)
     df_factors = pd.DataFrame(
         pca_features, 
-        columns=[f'PC{i+1}' for i in range(n_cols)], 
+        columns=[f'PC{i+1}' for i in range(n_active_series)], 
         index=df_returns.index
     )
     
-    # Loadings (The weight of each sector in each component)
+    # PCA Loadings (Contribution of each country/sector to each factor)
     df_loadings = pd.DataFrame(
         pca.components_.T, 
-        columns=[f'PC{i+1}' for i in range(n_cols)], 
+        columns=[f'PC{i+1}' for i in range(n_active_series)], 
         index=df_returns.columns
     )
 
-    # 6. Visualization - Scree Plot
+    # 7. Visualization - Scree Plot (Explained Variance)
     plt.style.use('ggplot')
-    fig, ax1 = plt.subplots(figsize=(12, 6))
+    fig, ax1 = plt.subplots(figsize=(14, 7))
     
     var_ratio = pca.explained_variance_ratio_
     cum_var = np.cumsum(var_ratio)
     
-    ax1.bar(range(1, n_cols + 1), var_ratio, alpha=0.6, color='tab:blue', label='Individual Variance')
-    ax1.set_ylabel('Individual Variance Explained', color='tab:blue')
+    ax1.bar(range(1, n_active_series + 1), var_ratio, alpha=0.6, color='steelblue', label='Individual Variance')
+    ax1.set_ylabel('Explained Variance Ratio', color='steelblue')
     ax1.set_xlabel('Principal Components')
     
     ax2 = ax1.twinx()
-    ax2.plot(range(1, n_cols + 1), cum_var, marker='o', color='tab:red', label='Cumulative Variance')
-    ax2.set_ylabel('Cumulative Variance', color='tab:red')
-    ax2.axhline(y=0.90, color='black', linestyle='--', alpha=0.3) # 90% threshold
+    ax2.plot(range(1, n_active_series + 1), cum_var, marker='o', color='firebrick', label='Cumulative Variance')
+    ax2.set_ylabel('Cumulative Variance', color='firebrick')
+    ax2.axhline(y=0.90, color='black', linestyle='--', alpha=0.5) # 90% threshold line
     
-    plt.title(f'Scree Plot: Explained Variance ({n_cols} Components)')
-    plt.savefig(f"{processed_dir}/scree_plot_17.png", bbox_inches='tight')
+    plt.title(f'Scree Plot: {n_active_series} Global Economic Dimensions')
+    plt.savefig(f"{processed_dir}/scree_plot_47.png", bbox_inches='tight')
     plt.close()
 
-    # 7. Visualization - Loadings Heatmap
-    plt.figure(figsize=(16, 9))
-    sns.heatmap(df_loadings, cmap='RdBu_r', center=0, annot=False)
-    plt.title('PCA Loadings Heatmap: Sector Contributions to PC1-PC17')
-    plt.savefig(f"{processed_dir}/loadings_heatmap_17.png", bbox_inches='tight')
+    # 8. Visualization - Loadings Heatmap (Top 15 PCs)
+    # Focus on the first 15 PCs to maintain visual clarity for strategic analysis
+    plt.figure(figsize=(20, 12))
+    sns.heatmap(df_loadings.iloc[:, :15], cmap='RdBu_r', center=0, annot=False)
+    plt.title('Global Interdependence Map (PCA Loadings PC1-PC15)')
+    plt.savefig(f"{processed_dir}/loadings_heatmap_47.png", bbox_inches='tight')
     plt.close()
 
-    # 8. Save Data
-    df_factors.to_csv(f"{processed_dir}/pca_factors_17.csv")
-    df_loadings.to_csv(f"{processed_dir}/pca_loadings_17.csv")
+    # 9. Save Processed Results
+    df_factors.to_csv(f"{processed_dir}/pca_factors_final.csv")
+    df_loadings.to_csv(f"{processed_dir}/pca_loadings_final.csv")
     
-    logger.info(f"✅ PCA complete. Factors: {df_factors.shape}, Loadings: {df_loadings.shape}")
-    logger.info(f"📊 Variance captured by first 5 PCs: {cum_var[4]:.2%}")
-    logger.info(f"💾 Plots and CSVs saved in {processed_dir}")
+    logger.info(f"✅ PCA Analysis complete.")
+    logger.info(f"📊 Analyzing {n_active_series} active series.")
+    logger.info(f"📈 90% Variance threshold reached at PC #{np.argmax(cum_var >= 0.90) + 1}")
+    logger.info(f"💾 Results saved in {processed_dir}")
 
 if __name__ == "__main__":
-    INPUT_PATH = "data/raw/paper3_17_series_clean.csv"
+    # Pointing to the new 47-series master matrix generated by macro_extraction.py
+    INPUT_PATH = "data/raw/paper3_47_series_final.csv"
     run_full_pca_analysis(INPUT_PATH)

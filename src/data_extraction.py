@@ -2,11 +2,14 @@ import yfinance as yf
 import pandas as pd
 import time
 import os
+import sys
+
 import logging
 import shutil
 from datetime import datetime
 from tqdm import tqdm
 
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 # --- Import from your config.py ---
 try:
     from config import SERIES_CONFIG, SETTINGS

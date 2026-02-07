@@ -10,8 +10,8 @@ from geomstats.learning.frechet_mean import FrechetMean
 logger = logging.getLogger(__name__)
 
 def compute_rolling_matrices(df_returns, window=21):
-    """
-    Computes a sequence of rolling 17x17 SPD matrices.
+    """ 
+    Computes a sequence of rolling  SPD matrices.
     Each matrix represents a state of the market manifold.
 
     Robust version:
@@ -21,10 +21,12 @@ def compute_rolling_matrices(df_returns, window=21):
 
     Returns:
         dates: The time index for the matrices.
-        matrices: A 3D numpy array (N_samples, 17, 17).
+        matrices: A 3D numpy array (N_samples, n_assets, n_assets).
     """
     logger.info(f"🚀 Computing rolling covariance/correlation matrices (Window: {window})...")
     try:
+        n_assets = df_returns.shape[1]
+        logger.info(f"🚀 Computing rolling matrices (Assets: {n_assets}, Window: {window})...")
         # Rolling covariance
         roll_cov = df_returns.rolling(window=window).cov().dropna()
 
@@ -75,7 +77,7 @@ def _geometric_mean_spd_log_euclidean(matrices):
 def compute_ricci_curvature_proxy(matrices):
     """
     Calculates a proxy for the Ricci curvature to detect market stress.
-    Measures the 'volume distortion' of the 17-dimensional correlation space.
+    Measures the 'volume distortion' of the N-dimensional correlation space.
     """
     logger.info("🔍 Computing Ricci Curvature Proxy...")
     try:
@@ -99,7 +101,8 @@ def compute_manifold_stats(matrices, dates):
     - Frechet Mean with explicit init_point and convergence control
     - Fallback to Log-Euclidean geometric mean if Frechet fails
     """
-    logger.info("🔍 Initializing Rao-Fisher Metric on SPD(17) Manifold...")
+    n_dim = matrices[0].shape[0]
+    logger.info("🔍 Initializing Rao-Fisher Metric on SPD({n_dim}) Manifold...")
     try:
         if matrices is None or len(matrices) == 0:
             raise ValueError("Empty SPD matrix sequence.")
@@ -150,7 +153,7 @@ def compute_manifold_stats(matrices, dates):
 def compute_ricci_diagonal(matrix):
     """
     Direct implementation of Paper #2 (Appendix F)[cite: 56, 1269].
-    Quantifies fragility along the 17 latent risk dimensions.
+    Quantifies fragility along the 47 latent risk dimensions.
 
     Robust, vectorized version:
     - Spectral decomposition
@@ -194,7 +197,7 @@ def compute_ricci_matrix_full(matrix, loadings=None):
     """
     Ricci complète sur SPD(n), puis projection éventuelle en base PCA.
 
-    - matrix : SPD (n x n), typiquement corrélation 17x17
+    - matrix : SPD (n x n), typiquement corrélation 47x47
     - loadings : matrice de loadings (assets x PC), optionnelle
 
     Retour :
@@ -229,13 +232,17 @@ def compute_ricci_matrix_full(matrix, loadings=None):
         R_eig = np.diag(ricci_diag)
         R_assets = eigvecs @ R_eig @ eigvecs.T
 
-        # 4. Projection éventuelle en base PCA : R_PC = L^T R_assets L
+        # 4. Projection en base PCA (CORRECTION ALIGNEMENT)
         if loadings is not None:
-            R_pc = loadings.T @ R_assets @ loadings
+            # On extrait les valeurs brutes (.values) pour éviter le blocage de Pandas sur les index
+            L = loadings.values if hasattr(loadings, 'values') else loadings
+            
+            # Calcul matriciel pur (L^T @ R_assets @ L)
+            R_pc = L.T @ R_assets @ L
             R = R_pc
         else:
             R = R_assets
-
+        
         # 5. Normalisation pour lisibilité (échelle invariante)
         max_abs = np.max(np.abs(R))
         if max_abs > 0:
@@ -249,38 +256,40 @@ def compute_ricci_matrix_full(matrix, loadings=None):
 
 
 
-def compute_dp_per_factor(matrix_17x17):
+def compute_dp_per_factor(matrix_any_dim):
     """
     Compute the geometric distance (log-Euclidean) between each PC direction
-    and the barycenter of the SPD(17) matrix.
+    and the barycenter of the SPD(47) matrix.
 
     Parameters
     ----------
-    matrix_17x17 : np.ndarray
-        SPD matrix of shape (17, 17) at time t.
+    matrix_any_dim : np.ndarray
+        SPD matrix of shape (dim, dim) at time t.
 
     Returns
     -------
     distances : np.ndarray
-        Vector of shape (17,) where distances[i] = d(PC_i, barycenter).
+        Vector of shape (dim,) where distances[i] = d(PC_i, barycenter).
     """
 
     # --- 1. Compute barycenter (log-Euclidean mean) ---
     # For a single SPD matrix, the barycenter is simply the matrix itself.
     # But we compute logm once for efficiency.
-    logM = logm(matrix_17x17)
+    
+    dim = matrix_any_dim.shape[0]
+    logM = logm(matrix_any_dim)
 
     # --- 2. Distance per factor ---
-    distances = np.zeros(17)
+    distances = np.zeros(dim)
 
-    for i in range(17):
+    for i in range(dim):
         # Unit vector for PC_i
-        e_i = np.zeros((17, 1))
+        e_i = np.zeros((dim, 1))
         e_i[i, 0] = 1.0
 
         # Project barycenter onto PC_i direction
         # Equivalent to extracting the variance along PC_i
-        var_i = float(e_i.T @ matrix_17x17 @ e_i)
+        var_i = float(e_i.T @ matrix_any_dim @ e_i)
 
         # SPD(1) element → log-Euclidean distance
         # d = | log(var_i) - log(mean variance) |
