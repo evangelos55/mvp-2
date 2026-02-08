@@ -217,15 +217,24 @@ def run_ricci_pipeline(input_path):
                 )
                 viz.plot_entropy_report(pca_results["Entropy"], save_path="data/processed/entropy_report.png")
                 
-                fig_cg, ax_cg = viz.plot_contagion_graph(
+                fig_cg, ax_cg = viz.plot_contagion_circle(
                     contagion_matrix=contagion_snapshot,
                     twist_values=torsion_snapshot,
                     pc_labels=[f"PC{i+1}" for i in range(len(torsion_snapshot))],
                     title="Contagion Graph – Latest Snapshot"
                 )
-                fig_cg.savefig(f"data/processed/contagion_graph_{timestamp}.png",
+                fig_cg.savefig(f"data/processed/contagion_circle_graph_{timestamp}.png",
                 dpi=300, bbox_inches="tight")
                 
+                fig_cg, ax_cg = viz.plot_contagion_force(
+                contagion_matrix=contagion_snapshot,
+                twist_values=torsion_snapshot,
+                pc_labels=[f"PC{i+1}" for i in range(len(torsion_snapshot))],
+                title="Contagion Force – Latest Snapshot"
+                )
+                fig_cg.savefig(f"data/processed/contagion_force_graph_{timestamp}.png",
+                dpi=300, bbox_inches="tight")
+
                 fig_cone, ax_cone = viz.plot_geometric_cone(
                     Dp=distances,
                     Ricci=np.diag(ricci_pc),

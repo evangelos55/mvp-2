@@ -22,3 +22,11 @@
 2026-02-08 08:04:53,352 - INFO - Institutional contagion graph generated successfully.
 2026-02-08 08:13:01,088 - INFO - Institutional contagion graph generated successfully.
 2026-02-08 08:23:19,459 - INFO - Institutional contagion graph generated successfully.
+2026-02-08 08:48:36,446 - INFO - Production‑ready contagion graph generated successfully.
+2026-02-08 08:57:24,182 - INFO - Production‑ready contagion graph generated successfully.
+2026-02-08 09:05:58,540 - ERROR - Error in plot_contagion_graph: draw_networkx_nodes() got an unexpected keyword argument 'zorder'
+2026-02-08 09:10:55,169 - ERROR - Error in plot_contagion_graph: draw_networkx_nodes() got an unexpected keyword argument 'zorder'
+2026-02-08 09:15:04,491 - ERROR - Error in plot_contagion_graph: draw_networkx_edges() got an unexpected keyword argument 'zorder'
+2026-02-08 09:17:17,127 - ERROR - Error in plot_contagion_graph: draw_networkx_edges() got an unexpected keyword argument 'zorder'
+2026-02-08 09:20:19,136 - INFO - Production‑ready contagion graph generated successfully.
+2026-02-08 09:45:49,857 - INFO - Production‑ready contagion graph generated successfully.

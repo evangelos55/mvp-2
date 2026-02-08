@@ -8,6 +8,7 @@ env/
 
 # Data & Notebooks (On ignore les gros fichiers de données)
 *.csv
+*.png
 *.xlsx
 *.parquet
 .ipynb_checkpoints
