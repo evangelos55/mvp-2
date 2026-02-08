@@ -5,7 +5,13 @@ import os
 import sys
 
 from datetime import datetime
-from config import SETTINGS
+from config import SETTINGS 
+
+
+from src.pc_mapping import build_pc_profile
+from src.viz.visualize_risk_map import plot_risk_geometry_map
+
+
 
 # --- 1. Path Configuration ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -20,12 +26,11 @@ end = pd.to_datetime(SETTINGS["END_DATE"])
 
 # --- 2. Module Imports ---
 try:
-    import signal_analysis as sa
-    import manifold_geometry as mg
-    from manifold_geometry import compute_dp_per_factor
-
-    import indicators as ind
-    import viz
+    from src import viz
+    import src.signal_analysis as sa
+    import src.manifold_geometry as mg
+    from src.manifold_geometry import compute_dp_per_factor
+    import src.indicators as ind
     
 except ModuleNotFoundError as e:
     print(f" ❌ Critical Error: Could not find MVP2 modules in {SRC_DIR}. {e}")
@@ -46,9 +51,9 @@ logger = logging.getLogger(__name__)
 def run_ricci_pipeline(input_path):
     """
     Orchestration for MVP 2
-    Dual-Layer: Macro (Cone Geometry) & Micro (Ricci Tomography).
+    Multiple Pipeline.
     """
-    logger.info("🚀 Starting MVP2 )")
+    logger.info("🚀 Starting pipeline )")
     
     try:
         # 0. Retrieve the Theoretical Dimension from config
@@ -56,24 +61,55 @@ def run_ricci_pipeline(input_path):
         theoretical_dim = SETTINGS.get("TOTAL_DIMENSIONS", 47)
         
         # --- 1. Load Data ---
-        factors_path = "data/processed/pca_factors_final.csv"
-        loadings_path = "data/processed/pca_loadings_final.csv"
-        
-       
+        factors_path = "data/reference/pca_factors_final.csv"
+        loadings_path = "data/reference/pca_loadings_final.csv"
         if not os.path.exists(factors_path):
             logger.error(" ❌ PCA factors not found. Run PCA engine first.")
             return
         if not os.path.exists(loadings_path):
             logger.error(" ❌ PCA loadings not found. Export PCA loadings first.")
             return
-
         df_factors = pd.read_csv(factors_path, index_col=0, parse_dates=True)
         df_factors = df_factors[(df_factors.index >= start) & (df_factors.index <= end)]
+        #--- Load sector & continent reference mappings ---
+        try:
+            logger.info("Loading sector and continent reference tables...")
+
+            df_sector = pd.read_csv("data/reference/sector_map.csv")
+            df_cont   = pd.read_csv("data/reference/continent_map.csv")
+
+            sector_map = dict(zip(df_sector["Asset"], df_sector["Sector"]))
+            continent_map = dict(zip(df_cont["Asset"], df_cont["Continent"]))
+
+            logger.info("Reference mappings loaded successfully.")
+
+        except Exception as e:
+            logger.error(f"Failed to load reference mappings: {e}", exc_info=True)
+            return
 
        # Load Loadings to drive the manifold dimensions
         df_loadings = pd.read_csv(loadings_path, index_col=0)
         actual_dim = df_loadings.shape[0]  # This is your real dim
-       
+        
+        # --- Build PC → Sector / Continent profile ---
+        try:
+            logger.info("🔎 Building PC profile (sector + continent)...")
+
+            pc_profile = build_pc_profile(
+            df_loadings=df_loadings,
+            sector_map=sector_map,
+            continent_map=continent_map,
+            top_k=5
+            )
+            if pc_profile is None or pc_profile.empty:
+                logger.error("❌ PC profile is empty. Risk Geometry Map will be skipped.")
+            else:
+                logger.info("✅ PC profile built successfully.")
+
+        except Exception as e:
+            logger.error(f"❌ Failed to build PC profile: {e}", exc_info=True)
+            pc_profile = None
+
         # --- Security Dimension Check ---
         logger.info(f"🔍 Dimension Sync: Config Theory ({theoretical_dim}) vs Data Reality ({actual_dim})")
         
@@ -126,6 +162,8 @@ def run_ricci_pipeline(input_path):
         
         # --- Torsion locale
         contagion_snapshot = contagion_series[-1]
+        outflow_snapshot = contagion_snapshot.sum(axis=1)
+
 
         velocity, _ = mg.compute_manifold_stats(matrices, dates)
         velocity.name = "Manifold_Velocity"
@@ -243,12 +281,40 @@ def run_ricci_pipeline(input_path):
                 )
                 fig_cone.savefig(f"data/processed/geometric_cone_{timestamp}.png",
                  dpi=300, bbox_inches="tight")
+                
+                # --- Risk Geometry Map (continents × sectors × flows) ---
+                try:
+                    logger.info("🌍 Generating Global Risk Geometry Map...")
 
+                    fig_risk, ax_risk = plot_risk_geometry_map(
+                        contagion_matrix=contagion_snapshot,
+                        torsion_values=torsion_snapshot,
+                        outflow_values=outflow_snapshot,
+                        pc_profile=pc_profile,
+                        sector_map=sector_map,
+                        continent_map=continent_map,
+                        snapshot_date=datetime.now().strftime("%Y-%m-%d"),
+                        max_links_per_pc=3
+
+                    )
+
+                    if fig_risk is not None:
+                        fig_risk.savefig(
+                        f"data/processed/risk_geometry_map_{timestamp}.png",
+                        dpi=300,
+                        bbox_inches="tight"
+                        )
+                        logger.info("🌍 Risk Geometry Map saved successfully.")
+                    else:
+                        logger.error("❌ Risk Geometry Map generation returned None.")
+
+                except Exception as e:
+                    logger.error(f"❌ Failed to generate Risk Geometry Map: {e}", exc_info=True)
         except Exception as v_err:
-            logger.error(f" ⚠️ Visualizer failed: {v_err}")
+                    logger.error(f" ⚠️ Visualizer failed: {v_err}")
 
     except Exception as e:
-        logger.critical(f" ❌ Pipeline Crash: {e}", exc_info=True)
+            logger.critical(f" ❌ Pipeline Crash: {e}", exc_info=True)
 
 if __name__ == "__main__":
     INPUT_PATH = "data/raw/paper3_47_series_final.csv"

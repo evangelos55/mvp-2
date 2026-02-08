@@ -138,6 +138,11 @@ def build_pc_profile(df_loadings: pd.DataFrame,
             })
 
         df_profile = pd.DataFrame(profile_rows)
+        
+        # Add dominant columns for visualization
+        df_profile["Sector_Dominant"] = df_profile["Sector"]
+        df_profile["Continent_Dominant"] = df_profile["Continent"]
+        
         logger.info("PC profile table built successfully.")
         return df_profile
 

@@ -5,7 +5,7 @@ import seaborn as sns
 import logging
 import os
 from datetime import datetime
-from signal_analysis import detect_anomalies
+from src.signal_analysis import detect_anomalies
 import matplotlib.dates as mdates
 import networkx as nx
 

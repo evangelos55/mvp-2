@@ -7,24 +7,55 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
-
 # ------------------------------------------------------------
-#  Shape mapping for continents
+#  Node shapes by continent
 # ------------------------------------------------------------
-
 CONTINENT_SHAPES = {
-    "Americas": "s",      # square
-    "Europe": "o",        # circle
-    "Asia": "^",          # triangle
-    "EMEA": "p",          # pentagon
-    "Africa": "p",        # pentagon
-    "LatAm": "h",         # hexagon
+    "Americas": "s",
+    "Europe": "o",
+    "Asia": "^",
+    "EMEA": "p",
+    "Africa": "p",
+    "LatAm": "h",
     "Unknown": "o"
 }
 
+# ------------------------------------------------------------
+#  Sector color palette
+# ------------------------------------------------------------
+SECTOR_PALETTE = {
+    "Energy": "#e41a1c",
+    "Materials": "#377eb8",
+    "Industrials": "#4daf4a",
+    "Consumer Discretionary": "#984ea3",
+    "Consumer Staples": "#ff7f00",
+    "Health Care": "#ffff33",
+    "Financials": "#a65628",
+    "Information Technology": "#f781bf",
+    "Communication Services": "#999999",
+    "Utilities": "#66c2a5",
+    "Real Estate": "#fc8d62",
+    "Commodities": "#8da0cb",
+    "Rates": "#e78ac3",
+    "Credit": "#a6d854",
+    "FX": "#ffd92f",
+    "Volatility": "#e5c494",
+    "Carbon": "#b3b3b3",
+    "Equity China": "#1b9e77",
+    "Equity Eurozone": "#d95f02",
+    "Equity Australia": "#7570b3",
+    "Equity Brazil": "#e7298a",
+    "Equity Japan": "#66a61e",
+    "Equity Canada": "#e6ab02",
+    "Equity India": "#a6761d",
+    "Equity South Africa": "#666666",
+    "Equity UK": "#1f78b4",
+    "Equity Mexico": "#b2df8a",
+    "Unknown": "#cccccc"
+}
 
 # ------------------------------------------------------------
-#  Main function: Risk Geometry Map
+#  Simplified Risk Geometry Map (Top 15 stressed PCs)
 # ------------------------------------------------------------
 
 def plot_risk_geometry_map(
@@ -35,162 +66,102 @@ def plot_risk_geometry_map(
     sector_map: dict,
     continent_map: dict,
     snapshot_date: str = None,
-    max_links: int = 25
+    max_links_per_pc: int = 3
 ):
     """
-    Build a hybrid risk geometry map:
-    - Node shape = continent
-    - Node cluster = sector
-    - Node color = torsion
-    - Node size = outflow
-    - Edges = aggregated sector-to-sector contagion flows
-
-    Parameters
-    ----------
-    contagion_matrix : np.ndarray
-        PC-to-PC contagion matrix.
-    torsion_values : np.ndarray
-        Torsion values for each PC.
-    outflow_values : np.ndarray
-        Total contagion outflow for each PC.
-    pc_profile : pd.DataFrame
-        Table with columns ["PC", "Sector", "Continent"].
-    sector_map : dict
-        Asset → sector mapping (used indirectly).
-    continent_map : dict
-        Asset → continent mapping (used indirectly).
-    snapshot_date : str
-        Optional snapshot date for annotation.
-    max_links : int
-        Maximum number of sector-to-sector edges to display.
-
-    Returns
-    -------
-    fig, ax : matplotlib figure and axis
+    Simplified Risk Geometry Map:
+    - Select top 15 most stressed PCs
+    - Nodes = PCs
+    - Node color = dominant sector
+    - Node shape = dominant continent
+    - Node size = stress (outflow)
+    - Edges = strongest contagion links (PC→PC)
     """
 
     try:
-        logger.info("Building Risk Geometry Map...")
+        logger.info("Building simplified Risk Geometry Map...")
 
         # ------------------------------------------------------------
-        # Validate inputs
+        # Compute stress score and select top 15 PCs
         # ------------------------------------------------------------
-        if contagion_matrix is None or pc_profile is None:
-            logger.error("Missing required inputs for risk map.")
-            return None, None
+        stress_score = (
+            1.0 * outflow_values -
+            0.5 * torsion_values
+        )
 
-        N = contagion_matrix.shape[0]
-        if len(pc_profile) != N:
-            logger.error("PC profile length does not match contagion matrix.")
-            return None, None
+        top_idx = np.argsort(stress_score)[-15:]
+        pc_sub = pc_profile.iloc[top_idx].reset_index(drop=True)
 
-        # ------------------------------------------------------------
-        # Build sector-to-sector aggregated flows
-        # ------------------------------------------------------------
-        logger.info("Aggregating sector-to-sector flows...")
+        C = contagion_matrix[top_idx][:, top_idx]
+        torsion_sub = torsion_values[top_idx]
+        outflow_sub = outflow_values[top_idx]
 
-        df = pd.DataFrame({
-            "PC": pc_profile["PC"],
-            "Sector": pc_profile["Sector"],
-            "Continent": pc_profile["Continent"],
-            "Torsion": torsion_values,
-            "Outflow": outflow_values
-        })
-
-        # Build mapping PC index → sector
-        pc_to_sector = df["Sector"].values
-
-        # Aggregate flows by sector
-        sector_flows = {}
-
-        for i in range(N):
-            for j in range(N):
-                w = contagion_matrix[i, j]
-                if w <= 0:
-                    continue
-
-                s_i = pc_to_sector[i]
-                s_j = pc_to_sector[j]
-
-                key = (s_i, s_j)
-                sector_flows[key] = sector_flows.get(key, 0) + w
-
-        # Convert to DataFrame
-        df_flows = pd.DataFrame([
-            {"From": k[0], "To": k[1], "Weight": v}
-            for k, v in sector_flows.items()
-        ])
-
-        # Keep only strongest flows
-        df_flows = df_flows.sort_values("Weight", ascending=False).head(max_links)
+        N = len(pc_sub)
+        pcs = pc_sub["PC"].tolist()
 
         # ------------------------------------------------------------
-        # Build graph
+        # Build directed graph
         # ------------------------------------------------------------
-        logger.info("Constructing graph...")
-
         G = nx.DiGraph()
+        for pc in pcs:
+            G.add_node(pc)
 
-        # Add nodes (sectors)
-        sectors = sorted(df["Sector"].unique())
-        for sec in sectors:
-            G.add_node(sec)
+        # Select strongest contagion links per PC
+        edges = []
+        for i in range(N):
+            row = C[i]
+            top_j = np.argsort(row)[-max_links_per_pc:]
+            for j in top_j:
+                if row[j] > 0:
+                    edges.append((pcs[i], pcs[j], row[j]))
 
-        # Add edges (sector flows)
-        for _, row in df_flows.iterrows():
-            G.add_edge(row["From"], row["To"], weight=row["Weight"])
+        for u, v, w in edges:
+            G.add_edge(u, v, weight=w)
 
         # ------------------------------------------------------------
-        # Layout: cluster by sector
+        # Layout (force-directed)
         # ------------------------------------------------------------
-        pos = nx.spring_layout(G, k=1.8, iterations=200)
+        pos = nx.spring_layout(G, seed=42, k=2.0, iterations=300)
 
         # ------------------------------------------------------------
         # Build figure
         # ------------------------------------------------------------
         fig, ax = plt.subplots(figsize=(18, 14))
-        ax.set_title("Global Risk Geometry Map", fontsize=22, fontweight="bold")
+        ax.set_title("Global Risk Geometry Map (Top 15 Stressed PCs)",
+                     fontsize=22, fontweight="bold")
 
         # ------------------------------------------------------------
-        # Draw nodes with continent shapes
+        # Draw nodes
         # ------------------------------------------------------------
-        logger.info("Drawing nodes...")
+        logger.info("Drawing PC nodes...")
 
-        for sec in sectors:
-            # PCs belonging to this sector
-            pcs = df[df["Sector"] == sec]
+        for i, pc in enumerate(pcs):
 
-            # Average torsion and outflow for the sector
-            torsion_avg = pcs["Torsion"].mean()
-            outflow_sum = pcs["Outflow"].sum()
+            sector = pc_sub.loc[i, "Sector_Dominant"]
+            continent = pc_sub.loc[i, "Continent_Dominant"]
 
-            # Determine continent shape (most common)
-            cont = pcs["Continent"].mode().iloc[0]
-            shape = CONTINENT_SHAPES.get(cont, "o")
+            color = SECTOR_PALETTE.get(sector, "#cccccc")
+            shape = CONTINENT_SHAPES.get(continent, "o")
 
-            # Node size
-            size = 1200 * (outflow_sum / (df["Outflow"].max() + 1e-6))
-            size = np.clip(size, 400, 3000)
+            # Node size = stress (scaled outflow)
+            size = 1400 * (outflow_sub[i] / (outflow_sub.max() + 1e-6)) + 700
 
-            # Node color
-            cmap = plt.get_cmap("seismic")
-            color = cmap((torsion_avg - df["Torsion"].min()) /
-                         (df["Torsion"].max() - df["Torsion"].min() + 1e-6))
-
-            nx.scatter(
-                [pos[sec][0]], [pos[sec][1]],
+            ax.scatter(
+                pos[pc][0],
+                pos[pc][1],
                 s=size,
-                c=[color],
+                c=color,
                 marker=shape,
                 edgecolors="black",
-                linewidths=1.2,
-                ax=ax
+                linewidths=0.8,
+                alpha=0.9
             )
 
             ax.text(
-                pos[sec][0], pos[sec][1],
-                sec,
-                fontsize=12,
+                pos[pc][0],
+                pos[pc][1],
+                pc,
+                fontsize=11,
                 ha="center",
                 va="center",
                 color="white",
@@ -200,39 +171,35 @@ def plot_risk_geometry_map(
         # ------------------------------------------------------------
         # Draw edges
         # ------------------------------------------------------------
-        logger.info("Drawing edges...")
+        logger.info("Drawing contagion edges...")
 
-        max_w = df_flows["Weight"].max()
+        max_w = max([w for _, _, w in edges]) if edges else 1
 
-        for _, row in df_flows.iterrows():
-            u, v, w = row["From"], row["To"], row["Weight"]
-
-            width = 6 * (w / max_w)
-            width = np.clip(width, 0.8, 10)
-
+        for u, v, w in edges:
+            width = 8 * (w / max_w)
             nx.draw_networkx_edges(
                 G, pos,
                 edgelist=[(u, v)],
                 width=width,
                 arrows=True,
                 arrowstyle="-|>",
-                arrowsize=18,
-                edge_color="gray",
-                alpha=0.6,
+                arrowsize=28,
+                edge_color="dimgray",
+                alpha=0.75,
                 ax=ax
             )
 
         # ------------------------------------------------------------
-        # Add interpretation block
+        # Interpretation block
         # ------------------------------------------------------------
         ax.text(
             0.50, -0.12,
             "Interpretation:\n"
-            "• Node shape = continent\n"
-            "• Node cluster = sector\n"
-            "• Node color = torsion (geometric stress)\n"
-            "• Node size = outflow (stress emission)\n"
-            "• Arrows = aggregated sector-to-sector contagion",
+            "• Nodes = 15 most stressed PCs\n"
+            "• Node color = dominant sector\n"
+            "• Node shape = dominant continent\n"
+            "• Node size = stress (outflow)\n"
+            "• Arrows = strongest contagion links (PC→PC)",
             transform=ax.transAxes,
             fontsize=12,
             ha="center",
@@ -241,7 +208,7 @@ def plot_risk_geometry_map(
         )
 
         # ------------------------------------------------------------
-        # Add date
+        # Date
         # ------------------------------------------------------------
         generation_date = datetime.today().strftime("%Y-%m-%d")
         ax.text(
@@ -255,7 +222,7 @@ def plot_risk_geometry_map(
         )
 
         ax.axis("off")
-        logger.info("Risk Geometry Map generated successfully.")
+        logger.info("Simplified Risk Geometry Map generated successfully.")
         return fig, ax
 
     except Exception as e:
