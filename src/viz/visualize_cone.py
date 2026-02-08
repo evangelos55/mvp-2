@@ -43,6 +43,7 @@ def plot_geometric_cone(Dp, Ricci, pc_labels=None, title="Cone de Evangelos (Rad
     ax : matplotlib.axes.Axes
     """
 
+    
     try:
         # Convert inputs to numpy arrays
         Dp = np.array(Dp, dtype=float)
@@ -189,7 +190,18 @@ def plot_geometric_cone(Dp, Ricci, pc_labels=None, title="Cone de Evangelos (Rad
                     alpha=0.85
                     )
             )
-        
+        from datetime import datetime
+        publication_date = datetime.today().strftime("%Y-%m-%d")
+        ax.text(
+                0.5, 1.05,
+                f"Published: {publication_date}",
+                transform=ax.transAxes,
+                ha="center",
+                va="center",
+                fontsize=9,
+                color="gray"
+            )
+
         # Remove axes
         ax.axis("off")
 
