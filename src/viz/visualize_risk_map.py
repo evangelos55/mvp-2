@@ -61,7 +61,6 @@ SECTOR_PALETTE = {
 # ------------------------------------------------------------
 def radial_layout(G, stress_dict, seed=42):
     rng = np.random.default_rng(seed)
-
     nodes_sorted = sorted(G.nodes(), key=lambda n: stress_dict[n], reverse=True)
 
     stresses = np.array([stress_dict[n] for n in nodes_sorted])
@@ -70,11 +69,11 @@ def radial_layout(G, stress_dict, seed=42):
     radii = []
     for s in stresses_norm:
         if s >= 0.66:
-            r = 0.15      # systemic core
+            r = 0.15
         elif s >= 0.33:
-            r = 0.45      # amplifiers
+            r = 0.45
         else:
-            r = 0.80      # receivers / periphery
+            r = 0.80
         radii.append(r)
     radii = np.array(radii)
 
@@ -84,13 +83,11 @@ def radial_layout(G, stress_dict, seed=42):
     for i, node in enumerate(nodes_sorted):
         r = radii[i]
         theta = angles[i]
-
-        jitter_r = r + rng.normal(0, 0.01)
-        jitter_theta = theta + rng.normal(0, 0.02)
-
+        # Jitter pour éviter les superpositions parfaites
+        jitter_r = r + rng.normal(0, 0.015)
+        jitter_theta = theta + rng.normal(0, 0.03)
         x = jitter_r * np.cos(jitter_theta)
         y = jitter_r * np.sin(jitter_theta)
-
         pos[node] = np.array([x, y])
 
     return pos
@@ -111,6 +108,7 @@ def plot_risk_geometry_map(
     try:
         logger.info("Building institutional Risk Geometry Map...")
 
+        # Sélection des Top PCs (Stress Score)
         stress_score = outflow_values - 0.5 * torsion_values
         top_idx = np.argsort(stress_score)[-15:]
 
@@ -139,141 +137,99 @@ def plot_risk_geometry_map(
         stress_dict = {pcs[i]: outflow_values[top_idx[i]] for i in range(N)}
         pos = radial_layout(G, stress_dict)
 
-        fig, ax = plt.subplots(figsize=(20, 16))
-        ax.set_title("Global Risk Geometry Map (Top 15 Stressed PCs)",
-                     fontsize=24, fontweight="bold")
+        # ------------------------------------------------------------
+        #  Figure Setup (Ajustement du ratio pour inclusion footer)
+        # ------------------------------------------------------------
+        fig = plt.figure(figsize=(16, 20), facecolor='white')
+        
+        # Axe du graphe principal (Haut)
+        ax = fig.add_axes([0.05, 0.32, 0.90, 0.60])
+        ax.set_aspect("equal")
+        ax.axis("off")
 
-        for cr in [0.15, 0.45, 0.80]:
-            circ = plt.Circle(
-                (0, 0), cr,
-                color="lightgray",
-                fill=False,
-                linestyle="--",
-                linewidth=1.0,
-                alpha=0.75
-            )
+        ax.set_title("GLOBAL RISK GEOMETRY MAP\nTop 15 Stressed Principal Components",
+                     fontsize=24, fontweight="bold", pad=30, fontfamily='sans-serif')
+
+        # ------------------------------------------------------------
+        #  EconoSysmographe rings
+        # ------------------------------------------------------------
+        rings = [(0.15, "#ff4d4d"), (0.45, "#ffb84d"), (0.80, "#4da6ff")]
+        for radius, color in rings:
+            circ = plt.Circle((0, 0), radius, color=color, fill=False, 
+                              linestyle="-", linewidth=3, alpha=0.8)
             ax.add_artist(circ)
 
-        ax.text(
-            0, 0,
-            "Systemic\nCore",
-            fontsize=11,
-            ha="center",
-            va="center",
-            color="dimgray",
-            alpha=0.8
-        )
+        ax.text(0, 0, "SYSTEMIC\nCORE", fontsize=10, ha="center", va="center", 
+                color="dimgray", fontweight="bold", alpha=0.6)
 
+        # ------------------------------------------------------------
+        #  Draw nodes
+        # ------------------------------------------------------------
         for i, pc in enumerate(pcs):
             sector = pc_sub.loc[i, "Sector_Dominant"]
             continent = pc_sub.loc[i, "Continent_Dominant"]
-
             color = SECTOR_PALETTE.get(sector, "#cccccc")
             shape = CONTINENT_SHAPES.get(continent, "o")
+            size = 1400 * (outflow_sub[i] / (outflow_sub.max() + 1e-6)) + 800
 
-            size = 1400 * (outflow_sub[i] / (outflow_sub.max() + 1e-6)) + 700
+            ax.scatter(pos[pc][0], pos[pc][1], s=size, c=color, marker=shape,
+                       edgecolors="black", linewidths=1.2, alpha=0.95, zorder=3)
 
-            ax.scatter(
-                pos[pc][0], pos[pc][1],
-                s=size, c=color, marker=shape,
-                edgecolors="black", linewidths=0.8, alpha=0.9
-            )
+            ax.text(pos[pc][0], pos[pc][1], pc, fontsize=11, ha="center", va="center",
+                    color="white", fontweight="bold", zorder=4,
+                    path_effects=[pe.withStroke(linewidth=2.5, foreground="black")])
 
-            ax.text(
-                pos[pc][0], pos[pc][1], pc,
-                fontsize=12,
-                ha="center",
-                va="center",
-                color="white",
-                fontweight="bold",
-                path_effects=[pe.withStroke(linewidth=2, foreground="black")]
-            )
+        # ------------------------------------------------------------
+        #  Draw edges
+        # ------------------------------------------------------------
+        if edges:
+            max_w = max([w for _, _, w in edges])
+            for u, v, w in edges:
+                width = 4.5 * (w / max_w)
+                nx.draw_networkx_edges(G, pos, edgelist=[(u, v)], width=width, 
+                                       arrows=True, arrowstyle="-|>", arrowsize=22,
+                                       edge_color="#444444", alpha=0.6, ax=ax, 
+                                       connectionstyle="arc3,rad=0.1")
 
-        max_w = max([w for _, _, w in edges]) if edges else 1
-        for u, v, w in edges:
-            width = 5 * (w / max_w)
-            nx.draw_networkx_edges(
-                G, pos, edgelist=[(u, v)],
-                width=width, arrows=True,
-                arrowstyle="-|>", arrowsize=26,
-                edge_color="dimgray", alpha=0.70, ax=ax
-            )
+        # ------------------------------------------------------------
+        #  Footer Panel (Institutional Style)
+        # ------------------------------------------------------------
+        footer = fig.add_axes([0.05, 0.05, 0.90, 0.22])
+        footer.axis("off")
+        footer.axhline(y=0.98, color="black", linewidth=1.5)
 
-        sector_handles = [
-            Line2D([0], [0], marker='o', color='white',
-                   markerfacecolor=SECTOR_PALETTE[s], markersize=10, label=s)
-            for s in sorted(SECTOR_PALETTE.keys())
-        ]
-        legend1 = ax.legend(
-            handles=sector_handles,
-            title="Sectors (node colors)",
-            loc="center left",
-            bbox_to_anchor=(-0.22, 0.75),
-            fontsize=9,
-            title_fontsize=10,
-            frameon=True
-        )
-        ax.add_artist(legend1)
+        # Préparation des handles
+        sorted_sectors = sorted(SECTOR_PALETTE.keys())
+        sector_handles = [Line2D([0], [0], marker='o', color='white', markerfacecolor=SECTOR_PALETTE[s], 
+                          markersize=10, label=s) for s in sorted_sectors]
 
-        continent_handles = [
-            Line2D([0], [0], marker=CONTINENT_SHAPES[c], color='black',
-                   markerfacecolor='white', markersize=10, label=c)
-            for c in sorted(CONTINENT_SHAPES.keys())
-        ]
-        legend2 = ax.legend(
-            handles=continent_handles,
-            title="Continents (node shapes)",
-            loc="center left",
-            bbox_to_anchor=(-0.22, 0.45),
-            fontsize=9,
-            title_fontsize=10,
-            frameon=True
-        )
-        ax.add_artist(legend2)
+        continent_handles = [Line2D([0], [0], marker=CONTINENT_SHAPES[c], color='black', 
+                             markerfacecolor='white', markersize=10, label=c) 
+                             for c in sorted(CONTINENT_SHAPES.keys())]
 
-        arrow_handle = Line2D(
-            [0], [0], color="dimgray", linewidth=3,
-            marker=r"$\rightarrow$", markersize=16,
-            label="Contagion direction (PC → PC)"
-        )
-        legend3 = ax.legend(
-            handles=[arrow_handle],
-            loc="center left",
-            bbox_to_anchor=(-0.22, 0.25),
-            fontsize=9,
-            title_fontsize=10,
-            frameon=True
-        )
-        ax.add_artist(legend3)
+        arrow_handle = Line2D([0], [0], color="#444444", linewidth=2, marker=r"$\rightarrow$", 
+                              markersize=12, label="Contagion Flow")
 
-        ax.text(
-            0.50, -0.12,
-            "Interpretation:\n"
-            "• Nodes = 15 most stressed PCs\n"
-            "• Node color = dominant sector\n"
-            "• Node shape = dominant continent\n"
-            "• Node size = stress (outflow)\n"
-            "• Radial rings = systemic core / amplifiers / receivers\n"
-            "• Arrows = strongest contagion links (PC→PC)",
-            transform=ax.transAxes,
-            fontsize=12,
-            ha="center",
-            va="top",
-            bbox=dict(facecolor="white", alpha=0.85, edgecolor="gray")
-        )
+        # Légendes en colonnes (Layout institutionnel)
+        leg1 = footer.legend(handles=sector_handles[:14], title="SECTORS (GROUP A)",
+                             loc="upper left", bbox_to_anchor=(0.0, 0.95),
+                             ncol=2, fontsize=8, title_fontsize=9, frameon=False)
+        footer.add_artist(leg1)
 
-        generation_date = datetime.today().strftime("%Y-%m-%d")
-        ax.text(
-            0.98, -0.12,
-            f"Generated: {generation_date}",
-            transform=ax.transAxes,
-            ha="right",
-            va="top",
-            fontsize=11,
-            color="gray"
-        )
+        leg2 = footer.legend(handles=sector_handles[14:], title="SECTORS (GROUP B)",
+                             loc="upper left", bbox_to_anchor=(0.35, 0.95),
+                             ncol=2, fontsize=8, title_fontsize=9, frameon=False)
+        footer.add_artist(leg2)
 
-        ax.axis("off")
+        leg3 = footer.legend(handles=continent_handles + [arrow_handle], title="SYSTEM GEOGRAPHY",
+                             loc="upper left", bbox_to_anchor=(0.75, 0.95),
+                             ncol=1, fontsize=8, title_fontsize=9, frameon=False)
+
+        # Infos de bas de page
+        gen_date = snapshot_date or datetime.today().strftime("%Y-%m-%d")
+        footer.text(1.0, 0.05, f"Source: Risk Geometry Analytics | Generated: {gen_date}", 
+                    ha="right", va="bottom", fontsize=10, color="gray", fontweight="bold")
+
         return fig, ax
 
     except Exception as e:
