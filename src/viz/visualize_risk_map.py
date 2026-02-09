@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import logging
 from datetime import datetime
+from matplotlib.lines import Line2D
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +107,6 @@ def plot_risk_geometry_map(
         for pc in pcs:
             G.add_node(pc)
 
-        # Select strongest contagion links per PC
         edges = []
         for i in range(N):
             row = C[i]
@@ -126,9 +126,9 @@ def plot_risk_geometry_map(
         # ------------------------------------------------------------
         # Build figure
         # ------------------------------------------------------------
-        fig, ax = plt.subplots(figsize=(18, 14))
+        fig, ax = plt.subplots(figsize=(20, 16))
         ax.set_title("Global Risk Geometry Map (Top 15 Stressed PCs)",
-                     fontsize=22, fontweight="bold")
+                     fontsize=24, fontweight="bold")
 
         # ------------------------------------------------------------
         # Draw nodes
@@ -143,7 +143,6 @@ def plot_risk_geometry_map(
             color = SECTOR_PALETTE.get(sector, "#cccccc")
             shape = CONTINENT_SHAPES.get(continent, "o")
 
-            # Node size = stress (scaled outflow)
             size = 1400 * (outflow_sub[i] / (outflow_sub.max() + 1e-6)) + 700
 
             ax.scatter(
@@ -161,7 +160,7 @@ def plot_risk_geometry_map(
                 pos[pc][0],
                 pos[pc][1],
                 pc,
-                fontsize=11,
+                fontsize=12,
                 ha="center",
                 va="center",
                 color="white",
@@ -188,6 +187,66 @@ def plot_risk_geometry_map(
                 alpha=0.75,
                 ax=ax
             )
+
+        # ------------------------------------------------------------
+        # Legends inside the plot
+        # ------------------------------------------------------------
+        # Sector legend (colors)
+        sector_handles = [
+            Line2D([0], [0], marker='o', color='white',
+                   markerfacecolor=SECTOR_PALETTE[s], markersize=10,
+                   label=s)
+            for s in sorted(SECTOR_PALETTE.keys())
+        ]
+
+        legend1 = ax.legend(
+            handles=sector_handles,
+            title="Sectors (node colors)",
+            loc="upper left",
+            fontsize=9,
+            title_fontsize=10,
+            frameon=True
+        )
+        ax.add_artist(legend1)
+
+        # Continent legend (shapes)
+        continent_handles = [
+            Line2D([0], [0], marker=CONTINENT_SHAPES[c], color='black',
+                   markerfacecolor='white', markersize=10,
+                   label=c)
+            for c in sorted(CONTINENT_SHAPES.keys())
+        ]
+
+        legend2 = ax.legend(
+            handles=continent_handles,
+            title="Continents (node shapes)",
+            loc="upper left",
+            bbox_to_anchor=(0.0, 0.55),
+            fontsize=9,
+            title_fontsize=10,
+            frameon=True
+        )
+        ax.add_artist(legend2)
+
+        # Arrow direction legend
+        arrow_handle = Line2D(
+            [0], [0],
+            color="dimgray",
+            linewidth=3,
+            marker=r"$\rightarrow$",
+            markersize=16,
+            label="Contagion direction (PC → PC)"
+        )
+
+        legend3 = ax.legend(
+            handles=[arrow_handle],
+            loc="upper left",
+            bbox_to_anchor=(0.0, 0.35),
+            fontsize=9,
+            title_fontsize=10,
+            frameon=True
+        )
+        ax.add_artist(legend3)
 
         # ------------------------------------------------------------
         # Interpretation block
