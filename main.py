@@ -31,7 +31,7 @@ try:
     import src.manifold_geometry as mg
     from src.manifold_geometry import compute_dp_per_factor
     import src.indicators as ind
-    
+    from src.gold_model import compute_and_save_gold_price
 except ModuleNotFoundError as e:
     print(f" ❌ Critical Error: Could not find MVP2 modules in {SRC_DIR}. {e}")
     sys.exit(1)
@@ -216,7 +216,9 @@ def run_ricci_pipeline(input_path):
         results.to_csv(output_file)
         results.to_csv("data/processed/mvp2_ricci_results.csv")
         pca_results.to_csv("data/processed/mvp2_pca_results.csv")
-
+        
+        math_gold = compute_and_save_gold_price(ricci_series, top_k=8)
+        logger.info(f" ✅ Mathematical Gold price is:{math_gold}")
         logger.info(f" ✅ Pipeline Complete. {len(results)} points saved to {output_file}")
         
         # --- 6. Agentic Logic Layer ---

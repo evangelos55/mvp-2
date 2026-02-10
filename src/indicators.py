@@ -80,3 +80,4 @@ def detect_regime_shift(velocity_series, threshold=2.5):
     except Exception as e:
         logger.error(f" 💥 Regime shift detection failure: {e}")
         return pd.Series(False, index=velocity_series.index)
+    

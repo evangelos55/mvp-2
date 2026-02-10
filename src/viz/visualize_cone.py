@@ -1,220 +1,131 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
+from matplotlib.lines import Line2D
+import matplotlib.patheffects as pe
+from datetime import datetime
 import logging
-
 
 # ---------------------------------------------------------------------
 # Logging configuration
 # ---------------------------------------------------------------------
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
 
-handler = logging.FileHandler("geometric_cone.log")
-formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
-handler.setFormatter(formatter)
-
-if not logger.handlers:
-    logger.addHandler(handler)
-
-
-# ---------------------------------------------------------------------
-# Main plotting function
-# ---------------------------------------------------------------------
-def plot_geometric_cone(Dp, Ricci, pc_labels=None, title="Cone de Evangelos (Radial View)"):
+def plot_geometric_cone(Dp, Ricci, pc_labels=None, title="GEOMETRIC CONE OF STABILITY", snapshot_date=None, **kwargs):
     """
-    Radial geometric cone visualization (MVP2).
-
-    Parameters
-    ----------
-    Dp : array-like
-        Geodesic distances for each principal component.
-    Ricci : array-like
-        Ricci curvature values for each principal component.
-    pc_labels : list of str, optional
-        Labels for each PC (e.g., ["PC1", "PC2", ...]).
-        If None, labels are generated automatically.
-    title : str
-        Title of the figure.
-
-    Returns
-    -------
-    fig : matplotlib.figure.Figure
-    ax : matplotlib.axes.Axes
+    Institutional Radial Geometric Cone visualization (Bloomberg Style).
+    Supports 44 series and aligns with the Risk Geometry Map layout.
     """
-
-    
     try:
-        # Convert inputs to numpy arrays
+        # 1. Data Processing
         Dp = np.array(Dp, dtype=float)
         Ricci = np.array(Ricci, dtype=float)
-
-        if len(Dp) != len(Ricci):
-            raise ValueError("Dp and Ricci must have the same length.")
-
         N = len(Dp)
 
-        # Auto-generate labels if needed
         if pc_labels is None:
             pc_labels = [f"PC{i+1}" for i in range(N)]
 
-        # -----------------------------------------------------------------
-        # Normalize radius (strict normalization: wall = 1)
-        # -----------------------------------------------------------------
-        Dp_max = np.max(Dp)
-        if Dp_max <= 0:
-            raise ValueError("Dp_max must be positive.")
+        # Strict normalization: Wall = 1
+        Dp_max = np.max(Dp) if np.max(Dp) > 0 else 1.0
+        r = Dp / Dp_max  # Normalized radius in [0, 1]
 
-        r = Dp / Dp_max  # normalized radius in [0, 1]
-
-        # -----------------------------------------------------------------
-        # Survival distance and point size (larger = near wall)
-        # -----------------------------------------------------------------
+        # Dynamic point size (larger near the wall)
         survival = 1 - r
-        eps = 1e-6
-        size = 300 * (1 / (survival + eps))
-        size = np.clip(size, 20, 800)
+        size = 1400 * (1 / (survival + 0.1)) # Optimized scale for 44 series
+        size = np.clip(size, 300, 1600)
 
-        # -----------------------------------------------------------------
         # Angular placement
-        # -----------------------------------------------------------------
         theta = np.linspace(0, 2 * np.pi, N, endpoint=False)
-
-        # Ricci color mapping (diverging palette)
-        # Normalisation Ricci pour TwoSlopeNorm
-        rc_min = float(np.min(Ricci))
-        rc_max = float(np.max(Ricci))
-
-        if rc_min >= 0:
-        # tout positif → forcer un vmin légèrement négatif
-            vmin = -1e-6
-            vmax = rc_max
-        elif rc_max <= 0:
-        # tout négatif → forcer un vmax légèrement positif
-            vmin = rc_min
-            vmax = 1e-6
-        else:
-        # cas normal : Ricci traverse zéro
-            vmin = rc_min
-            vmax = rc_max
-
+        
+        # Ricci Diverging Palette (Fragility vs Resilience)
+        rc_min, rc_max = float(np.min(Ricci)), float(np.max(Ricci))
+        vmin = rc_min if rc_min < 0 else -1e-6
+        vmax = rc_max if rc_max > 0 else 1e-6
         norm = TwoSlopeNorm(vcenter=0, vmin=vmin, vmax=vmax)
         cmap = plt.cm.seismic
 
-        # Convert polar → Cartesian
+        # 2. Figure Setup (Institutional Layout)
+        fig = plt.figure(figsize=(16, 22), facecolor='white')
+        ax = fig.add_axes([0.05, 0.35, 0.90, 0.60])
+        ax.set_aspect("equal")
+        ax.axis("off")
+
+        # Upper Title
+        ax.set_title(f"{title}\nSystem State Snapshot (44 Series)", 
+                     fontsize=26, fontweight="bold", pad=45)
+
+        # 3. Drawing the Geometry
+        # Central Barycentre
+        ax.scatter(0, 0, s=250, c="black", marker="x", linewidths=3, zorder=5)
+        ax.text(0, 0.08, "BARYCENTRE", ha="center", va="bottom", 
+                fontsize=11, fontweight="bold", color="black")
+
+        # Stability Wall (r = 1)
+        wall = plt.Circle((0, 0), 1, color="#e41a1c", fill=False, linewidth=3.5, linestyle="--", alpha=0.8)
+        ax.add_artist(wall)
+        ax.text(0, -1.15, "STABILITY WALL (r = 1)", ha="center", va="top", 
+                color="#e41a1c", fontsize=15, fontweight="bold")
+
+        # Data Points (Cartesian conversion)
         x = r * np.cos(theta)
         y = r * np.sin(theta)
 
-        # -----------------------------------------------------------------
-        # Plotting
-        # -----------------------------------------------------------------
-        fig, ax = plt.subplots(figsize=(10, 10))
-        ax.set_aspect("equal")
+        sc = ax.scatter(x, y, c=Ricci, s=size, cmap=cmap, norm=norm, 
+                        edgecolors="black", linewidths=1.2, zorder=4)
 
-        ax.text(0, 0.08, "Barycentre", ha="center", va="bottom", fontsize=10, fontweight="bold")
-        ax.scatter(0, 0, s=200, c="black", marker="x", linewidths=2)
-
-        # Outer stability wall
-        wall = plt.Circle((0, 0), 1, color="red", fill=False, linewidth=1.5)
-        ax.add_artist(wall)
-        ax.text(0, -1.20, "The Wall (r = 1)",
-        ha="center", va="bottom", color="red", fontsize=14)
-
-        # Scatter points
-        sc = ax.scatter(
-            x, y,
-            c=Ricci,
-            s=size,
-            cmap=cmap,
-            norm=norm,
-            edgecolors="black",
-            linewidths=0.5
-        )
-
-        # Labels
-        import matplotlib.patheffects as pe
-
+        # PC Labels with contrast handling
         for i in range(N):
-            # Ensure Ricci value is a float
-            value = float(Ricci[i])
+            point_color = cmap(norm(float(Ricci[i])))
+            lum = 0.21 * point_color[0] + 0.72 * point_color[1] + 0.07 * point_color[2]
+            text_col = "white" if lum < 0.5 else "black"
+            
+            ax.text(x[i], y[i], pc_labels[i], ha="center", va="center", 
+                    fontsize=9, color=text_col, fontweight="bold", zorder=6,
+                    path_effects=[pe.withStroke(linewidth=2, foreground="black" if text_col=="white" else "white")])
 
-            # Get RGBA color from colormap
-            point_color = cmap(norm(value))
+        # 4. Institutional Footer
+        footer = fig.add_axes([0.05, 0.05, 0.90, 0.25])
+        footer.axis("off")
 
-            # Compute luminance to detect dark vs light colors
-            luminance = (
-                0.2126 * point_color[0] +
-                0.7152 * point_color[1] +
-                0.0722 * point_color[2]
-            )
+        # Centered Source Line
+        gen_date = snapshot_date or datetime.today().strftime("%Y-%m-%d")
+        footer.text(0.5, 0.96, f"Source: Risk Geometry Analytics | System Stability Metrics | Generated: {gen_date}", 
+                    ha="center", va="bottom", fontsize=14, color="black", fontweight="bold")
+        
+        footer.axhline(y=0.92, color="black", linewidth=1.5)
 
-            # Choose text color based on luminance
-            text_color = "white" if luminance < 0.5 else "black"
-
-            # Draw centered label with halo for readability
-            ax.text(
-                x[i],
-                y[i],
-                pc_labels[i],
-                ha="center",
-                va="center",
-                fontsize=8,
-                color=text_color,
-                fontweight="bold",
-                path_effects=[
-                    pe.withStroke(
-                        linewidth=1.2,
-                        foreground="black" if text_color == "white" else "white"
-                    )
-                ]
-            )
-
-
+        # Legend Columns
+        # Column 1: Stability Interpretation
         interpretation_text = (
-                "Interpretation:\n"
-                "• r close to 0 → geometric stability (low stress)\n"
-                "• 0 < r < 1 → increasing stress as components move outward\n"
-                "• r = 1 → stability wall reached (distress = maximum stress)"
-            )
+            "GEOMETRIC STABILITY METRICS:\n"
+            "• Radius (r) → 0: Maximum Stability (Geometric Rest)\n"
+            "• Radius (r) → 1: Maximum Stress (Singularity Wall)\n"
+            "• PC Position: Relative distance to Systemic Collapse"
+        )
+        footer.text(0.0, 0.85, interpretation_text, ha="left", va="top", fontsize=10, linespacing=1.8)
 
-        ax.text(
-                0, -1.32,
-                interpretation_text,
-                ha="center",
-                va="top",
-                fontsize=9,
-                bbox=dict(
-                    boxstyle="round,pad=0.4",
-                    facecolor="white",
-                    edgecolor="gray",
-                    alpha=0.85
-                    )
-            )
-        from datetime import datetime
-        publication_date = datetime.today().strftime("%Y-%m-%d")
-        ax.text(
-                0.5, 1.05,
-                f"Published: {publication_date}",
-                transform=ax.transAxes,
-                ha="center",
-                va="center",
-                fontsize=9,
-                color="gray"
-            )
+        # Column 2: Ricci Curvature Legend
+        risk_h = [
+            Line2D([0], [0], marker='o', color='white', markerfacecolor='#b2182b', markersize=12, label='Fragility (Contraction)'),
+            Line2D([0], [0], marker='o', color='white', markerfacecolor='#f7f7f7', markersize=12, label='Neutral (Equilibrium)'),
+            Line2D([0], [0], marker='o', color='white', markerfacecolor='#2166ac', markersize=12, label='Resilience (Expansion)')
+        ]
+        footer.legend(handles=risk_h, title="CURVATURE DYNAMICS", loc="upper left", 
+                      bbox_to_anchor=(0.42, 0.88), fontsize=10, frameon=False)
 
-        # Remove axes
-        ax.axis("off")
+        # Column 3: The Wall definition
+        wall_h = [Line2D([0], [0], color="#e41a1c", lw=3, linestyle="--", label="Critical Singularity Wall")]
+        footer.legend(handles=wall_h, title="SAFETY THRESHOLD", loc="upper left", 
+                      bbox_to_anchor=(0.75, 0.88), fontsize=10, frameon=False)
 
-        # Title
-        ax.set_title(title, fontsize=16, fontweight="bold")
+        # Colorbar integrated on the side of the footer for technical precision
+        cax = fig.add_axes([0.92, 0.38, 0.02, 0.54])
+        cbar = plt.colorbar(sc, cax=cax)
+        cbar.set_label("Ricci Curvature Value", fontsize=11, fontweight="bold")
 
-        # Colorbar
-        cbar = plt.colorbar(sc, ax=ax, shrink=0.8)
-        cbar.set_label("Ricci Curvature (Fragility ↔ Resilience)", fontsize=12)
-
-        logger.info("Geometric cone plot generated successfully.")
+        logger.info("Institutional Geometric Cone plot generated successfully.")
         return fig, ax
 
     except Exception as e:
-        logger.error(f"Error in plot_geometric_cone: {str(e)}")
-        raise
+        logger.error(f"Error in plot_geometric_cone: {str(e)}", exc_info=True)
+        return None, None
