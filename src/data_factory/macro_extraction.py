@@ -54,7 +54,7 @@ def fetch_fred_api(series_id, api_key):
 def main():
     # --- Configuration des Chemins de Production ---
     raw_dir = SETTINGS.get("OUTPUT_DIR", "data/raw")
-    input_filename = "paper3_17_series_clean.csv" # Ta matrice Yahoo 36 colonnes
+    input_filename = "paper3_36_series_clean.csv" # Ta matrice Yahoo 36 colonnes
     output_filename = "paper3_47_series_final.csv" # Matrice Master finale
     
     input_path = os.path.join(raw_dir, input_filename)

@@ -18,3 +18,9 @@
 2026-02-06 13:01:36,167 [INFO] 📊 Analyzing 44 active series.
 2026-02-06 13:01:36,167 [INFO] 📈 90% Variance threshold reached at PC #23
 2026-02-06 13:01:36,167 [INFO] 💾 Results saved in data/processed
+2026-02-15 17:42:47,905 [ERROR] ❌ Master file not found: data/raw/paper3_82_series_final.csv. Please run macro_extraction.py first.
+2026-02-15 17:44:20,087 [INFO] 🚀 PCA Analysis started on 79 potential series.
+2026-02-15 17:46:41,090 [INFO] 🚀 PCA Analysis started on 79 potential series.
+2026-02-15 18:02:54,274 [ERROR] ❌ Master file not found: data/raw/paper3_82_normalized.csv. Please run macro_extraction.py first.
+2026-02-15 18:08:44,139 [INFO] 🚀 PCA Analysis started on 77 potential series.
+2026-02-15 18:09:14,929 [INFO] 🚀 PCA Analysis started on 77 potential series.

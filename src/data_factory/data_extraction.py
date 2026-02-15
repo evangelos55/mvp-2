@@ -30,11 +30,11 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def main():
-    logger.info("🚀 Starting Paper 3 Data Extraction (17 Series)")
+    logger.info("🚀 Starting Paper 3 Data Extraction (36 Series)")
     
     # 1. Setup Directories & Paths
     output_dir = SETTINGS.get("OUTPUT_DIR", "data/raw")
-    output_path = os.path.join(output_dir, "paper3_17_series_clean.csv")
+    output_path = os.path.join(output_dir, "paper3_36_series_clean.csv")
     
     if not os.path.exists(output_dir): 
         os.makedirs(output_dir)

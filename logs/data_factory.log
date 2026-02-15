@@ -1,0 +1,43 @@
+2026-02-15 16:23:15,010 [INFO] 🚀 Starting Extraction for 82 dimensions.
+2026-02-15 16:24:10,877 [ERROR] HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: EUR3MTD=X"}}}
+2026-02-15 16:24:11,110 [ERROR] $EUR3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:11,121 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:11,121 [ERROR] ['EUR3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:13,187 [ERROR] HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JPY3MTD=X"}}}
+2026-02-15 16:24:13,414 [ERROR] $JPY3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:13,425 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:13,425 [ERROR] ['JPY3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:14,887 [ERROR] $GBP3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:14,891 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:14,892 [ERROR] ['GBP3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:16,377 [ERROR] $CHF3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:16,384 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:16,384 [ERROR] ['CHF3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:17,843 [ERROR] $CAD3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:17,852 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:17,853 [ERROR] ['CAD3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:19,342 [ERROR] $AUD3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:19,347 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:19,347 [ERROR] ['AUD3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:20,822 [ERROR] $CNY3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:20,826 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:20,826 [ERROR] ['CNY3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:22,373 [ERROR] $MXN3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:22,381 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:22,381 [ERROR] ['MXN3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:23,866 [ERROR] $SAR3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:23,872 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:23,872 [ERROR] ['SAR3MTD=X']: possibly delisted; no timezone found
+2026-02-15 16:24:25,361 [ERROR] $AED3MTD=X: possibly delisted; no timezone found
+2026-02-15 16:24:25,362 [ERROR] 
+1 Failed download:
+2026-02-15 16:24:25,362 [ERROR] ['AED3MTD=X']: possibly delisted; no timezone found

@@ -58,11 +58,11 @@ def run_ricci_pipeline(input_path):
     try:
         # 0. Retrieve the Theoretical Dimension from config
         # This value is your "Source of Truth" for the research design.
-        theoretical_dim = SETTINGS.get("TOTAL_DIMENSIONS", 47)
+        theoretical_dim = SETTINGS.get("TOTAL_DIMENSIONS", 80)
         
         # --- 1. Load Data ---
-        factors_path = "data/reference/pca_factors_final.csv"
-        loadings_path = "data/reference/pca_loadings_final.csv"
+        factors_path = "data/reference/pca_factors_data.csv"
+        loadings_path = "data/reference/pca_loadings.csv"
         if not os.path.exists(factors_path):
             logger.error(" ❌ PCA factors not found. Run PCA engine first.")
             return
@@ -134,19 +134,20 @@ def run_ricci_pipeline(input_path):
         # --- Compute returns ---
         # --- 1. Align & Clean ---
         active_assets = df_loadings.index.tolist()
-
-        # On sélectionne les 44 colonnes ET on ne garde que les dates où TOUT le monde est présent
         df_sync = df_raw[active_assets].dropna() 
 
-        logger.info(f"📊 Rows after sync: {len(df_sync)} (Need at least 22 for a window of 21)")
+        logger.info(f"📊 Rows after sync: {len(df_sync)}")
 
-        # --- 2. Compute Returns ---
-        df_returns = np.log(df_sync / df_sync.shift(1)).dropna()
+        # --- 2. Bypass Log-Returns (Data is already normalized) ---
+        # On utilise df_sync directement car ce sont des Z-scores
+        df_returns = df_sync.copy() 
 
         # --- 3. Check before Manifold ---
         if len(df_returns) < 21:
-            logger.error(f"❌ CRITICAL: Only {len(df_returns)} common days found. Manifold requires at least 21.")
+            logger.error(f"❌ CRITICAL: Not enough common days.")
             return
+
+        
         # --- 2. Manifold Geometry  ---
         dates, matrices = mg.compute_rolling_matrices(df_returns, window=21)
         
@@ -319,5 +320,16 @@ def run_ricci_pipeline(input_path):
             logger.critical(f" ❌ Pipeline Crash: {e}", exc_info=True)
 
 if __name__ == "__main__":
-    INPUT_PATH = "data/raw/paper3_47_series_final.csv"
-    run_ricci_pipeline(INPUT_PATH)
+    # 1. On définit le chemin absolu de manière propre
+    PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+    target_file = os.path.join(PROJECT_ROOT, "data", "raw", "paper3_82_normalized.csv")
+    
+    # 2. On affiche le debug avant de lancer quoi que ce soit
+    print(f"DEBUG: Pipeline target -> {target_file}")
+    
+    # 3. On vérifie l'existence ICI
+    if not os.path.exists(target_file):
+        print(f"❌ CRITICAL: {target_file} not found even with absolute path.")
+    else:
+        # 4. On passe explicitement le bon chemin à la fonction
+        run_ricci_pipeline(target_file)

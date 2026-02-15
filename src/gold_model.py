@@ -88,7 +88,7 @@ def compute_mathematical_gold_price(
 # 4. Full pipeline wrapper + SAVE to processed/
 # ============================================================
 
-def compute_and_save_gold_price(ricci_series, top_k=8, save_path="data/processed/gold_price.csv"):
+def compute_and_save_gold_price(ricci_series, top_k=60, save_path="data/processed/gold_price.csv"):
     """
     Full gold price computation pipeline:
     - Detect systemic PCs
