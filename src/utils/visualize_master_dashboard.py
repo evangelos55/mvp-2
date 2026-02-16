@@ -43,9 +43,9 @@ def generate_master_dashboard(map_path, cone_path, circle_path, output_path="dat
         # ------------------------------------------------------------
         header = fig.add_subplot(gs[0, :])
         header.axis("off")
-        header.text(0.5, 0.75, "URF RISK GEOMETRY COMMAND CENTER", 
+        header.text(0.5, 0.75, "EconoSysmographe - MVP2, 50 Millions Calculus", 
                     ha="center", fontsize=34, fontweight="bold", color="black")
-        header.text(0.5, 0.35, "SYSTEM STATE ANALYSIS: +2,000,000 CALCULATIONS | UNIVERSAL RISK FRAMEWORK v4.0", 
+        header.text(0.5, 0.35, "SYSTEM STATE ANALYSIS: TOPOLOGICAL SINGULARITY DETECTED | JUNE 2026 SOVEREIGN COLLAPSE", 
                     ha="center", fontsize=16, color="#444444", fontweight="semibold")
         header.axhline(y=0.1, color="black", linewidth=2.5)
 

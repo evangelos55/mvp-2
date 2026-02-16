@@ -106,9 +106,8 @@ def plot_systemic_stress_report(csv_path, save_path="data/processed/systemic_str
     # ==========================
     # 4. Layout & Legend
     # ==========================
-    plt.title("Macro Stress Dashboard — Velocity & Flash Condition Index",
-              fontsize=16, fontweight="bold")
-
+    plt.title("EconoSysmographe - MVP2, 50 Millions Calculus\nMacro Stress Dashboard: Velocity & Flash Condition Index", 
+          fontsize=18, fontweight="bold", pad=20)
     ax1.grid(alpha=0.30)
 
     lines_1, labels_1 = ax1.get_legend_handles_labels()
@@ -178,8 +177,9 @@ def plot_entropy_report(entropy_series, save_path="entropy_report.png"):
     plt.xticks(rotation=45, ha='right')
 
     # Formatting
-    plt.title("Spectral Entropy — Effective Diversification Regimes",
-              fontsize=16, fontweight="bold")
+    plt.title("EconoSysmographe - MVP2, 50 Millions Calculus\nSpectral Entropy: Effective Diversification Regimes", 
+          fontsize=18, fontweight="bold", pad=20)
+    
     plt.xlabel("Date")
     plt.ylabel("Entropy (0–1)")
     plt.legend(loc="upper left")

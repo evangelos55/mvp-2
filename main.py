@@ -218,7 +218,7 @@ def run_ricci_pipeline(input_path):
         results.to_csv("data/processed/mvp2_ricci_results.csv")
         pca_results.to_csv("data/processed/mvp2_pca_results.csv")
         
-        math_gold = compute_and_save_gold_price(ricci_series, top_k=8)
+        math_gold = compute_and_save_gold_price(ricci_series, dp_series=dp_values)
         logger.info(f" ✅ Mathematical Gold price is:{math_gold}")
         logger.info(f" ✅ Pipeline Complete. {len(results)} points saved to {output_file}")
         

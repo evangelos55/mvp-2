@@ -107,27 +107,34 @@ def compute_multivariate_spectral_entropy(df_factors, window=21):
 
     entropy_series = pd.Series(entropy_values, index=entropy_index, name="Entropy")
     return entropy_series
-
 def compute_rolling_entropy(series, window=60):
     """
-    Computes entropy on a rolling window to detect phase transitions 
-    (Normal vs. Crash regimes) [cite: 1].
+    Computes entropy on a rolling window to detect phase transitions.
+    Handles both Pandas Series and NumPy arrays for high-dim compatibility.
     """
     logger.info(f"🔍 Initializing rolling entropy (Window: {window})...")
     try:
+        # Convert to Series if it's a NumPy array to use the rolling method
+        if isinstance(series, np.ndarray):
+            # If it's 3D (matrices), we take the mean or a proxy to get a 1D signal
+            if series.ndim > 1:
+                series = np.mean(series, axis=(1, 2))
+            series = pd.Series(series)
+
         def _local_entropy(x):
             if np.all(np.isnan(x)): return np.nan
-            # Histogram-based entropy for regime detection [cite: 1]
+            # Histogram-based entropy for regime detection
             hist, _ = np.histogram(x, bins=10, density=True)
             return entropy(hist + 1e-10)
 
-        result = series.rolling(window=window).apply(_local_entropy)
+        result = series.rolling(window=window, min_periods=1).apply(_local_entropy)
         logger.info(" ✅ Rolling entropy calculation complete.")
         return result
 
     except Exception as e:
         logger.error(f" ⚠️ Rolling entropy failed: {e}")
-        return pd.Series(index=series.index)
+        # Ensure we return something with the same length
+        return pd.Series(np.zeros(len(series)))
 
 def detect_complexity_loss(entropy_series, threshold=2.0):
     """

@@ -62,6 +62,10 @@ def _geometric_mean_spd_log_euclidean(matrices):
     Log-Euclidean geometric mean of SPD matrices.
     Used as a robust fallback when Frechet/Rao mean fails.
     """
+    if matrices is None or len(matrices) == 0:
+        logger.error("💥 Empty matrix list provided to geometric mean.")
+        return np.eye(77) * 1e-6 # Return a tiny identity matrix instead of crashing
+    
     try:
         logs = [logm(M) for M in matrices]
         mean_log = np.mean(logs, axis=0)
@@ -116,6 +120,9 @@ def compute_manifold_stats(matrices, dates):
         metric = spd.SPDAffineMetric(space=spd_space)
 
         # 3. Compute Riemannian Velocity (Rao distance between consecutive states)
+        # --- Symmetrize matrices to ensure SPD consistency ---
+        matrices = np.array([0.5 * (M + M.T) for M in matrices])
+
         velocities = []
         for i in range(1, len(matrices)):
             try:
@@ -131,12 +138,13 @@ def compute_manifold_stats(matrices, dates):
         logger.info("🚀 Estimating Frechet Mean via Rao Metric (robust)...")
         try:
             estimator = FrechetMean(
-                metric=metric,
-                init_point=matrices[0],
-                max_iter=50,
-                epsilon=1e-4
-            )
-            estimator.fit(matrices)
+                        space=spd_space,
+                        metric=metric,
+                        max_iter=50,
+                        epsilon=1e-4
+                    )
+            estimator.fit(matrices, init_point=matrices[0])
+
             # geomstats uses estimate_ as the attribute for the result
             f_mean = estimator.estimate_
         except Exception as e:
@@ -197,7 +205,7 @@ def compute_ricci_matrix_full(matrix, loadings=None):
     """
     Ricci complète sur SPD(n), puis projection éventuelle en base PCA.
 
-    - matrix : SPD (n x n), typiquement corrélation 47x47
+    - matrix : SPD (n x n), typiquement corrélation 77x77
     - loadings : matrice de loadings (assets x PC), optionnelle
 
     Retour :
@@ -206,6 +214,12 @@ def compute_ricci_matrix_full(matrix, loadings=None):
         - base 'PC' si loadings est fourni
     """
     try:
+        # --- NEW SANITY CHECK ---
+        # Replace Infs with a high but finite number or handle as exception
+        if not np.isfinite(matrix).all():
+            logger.warning("⚠️ Infinite values detected in Ricci Full. Cleaning input...")
+            matrix = np.nan_to_num(matrix, nan=0.0, posinf=1e6, neginf=-1e6)
+        
         # 1. Spectral decomposition
         eigvals, eigvecs = np.linalg.eigh(matrix)
         eigvals = np.clip(eigvals, 1e-8, None)
@@ -289,7 +303,7 @@ def compute_dp_per_factor(matrix_any_dim):
 
         # Project barycenter onto PC_i direction
         # Equivalent to extracting the variance along PC_i
-        var_i = float(e_i.T @ matrix_any_dim @ e_i)
+        var_i = (e_i.T @ matrix_any_dim @ e_i).item()
 
         # SPD(1) element → log-Euclidean distance
         # d = | log(var_i) - log(mean variance) |

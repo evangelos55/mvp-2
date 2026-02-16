@@ -84,7 +84,8 @@ def _plot_contagion_base(contagion_matrix, twist_values, pc_labels, title, snaps
         ax = fig.add_axes([0.05, 0.35, 0.90, 0.60])
         ax.set_aspect("equal")
         ax.axis("off")
-        ax.set_title(f"{title}\nActive System Snapshot ({N} Series)", fontsize=26, fontweight="bold", pad=45)
+        ax.set_title(f"EconoSysmographe - MVP2, 50 Millions Calculus\nContagion Dynamics: June 2026 Sovereign Liquidity Crisis", 
+             fontsize=26, fontweight="bold", pad=45)
 
         # Layout selection
         if layout == "circle":

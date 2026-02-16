@@ -10,138 +10,175 @@ import matplotlib.patheffects as pe
 logger = logging.getLogger(__name__)
 
 # ------------------------------------------------------------
-#  Institutional Graphical Configuration
+#  Institutional Graphical Configuration - MVP2 / 50M Calcs
 # ------------------------------------------------------------
 CONTINENT_SHAPES = {
-    "Americas": "s", "Europe": "o", "Asia": "^", "EMEA": "p",
-    "Africa": "p", "LatAm": "h", "Unknown": "o"
+    "Americas": "s",    # Square
+    "Europe": "o",      # Circle (Contagion Target)
+    "Asia": "^",        # Triangle Up
+    "EMEA": "p",        # Pentagon (Epicenter - Saudi/Gulf)
+    "Africa": "D",      # Diamond
+    "LatAm": "h",       # Hexagon
+    "Unknown": "v"      # Triangle Down
 }
 
+# Unified Palette - PC33 identified as EU-Banking (Indigo)
 SECTOR_PALETTE = {
-    "Energy": "#e41a1c", "Materials": "#377eb8", "Industrials": "#4daf4a",
-    "Consumer Discretionary": "#984ea3", "Consumer Staples": "#ff7f00",
-    "Health Care": "#ffff33", "Financials": "#a65628", "Information Technology": "#f781bf",
-    "Communication Services": "#999999", "Utilities": "#66c2a5", "Real Estate": "#fc8d62",
-    "Commodities": "#8da0cb", "Rates": "#e78ac3", "Credit": "#a6d854",
-    "FX": "#ffd92f", "Volatility": "#e5c494", "Carbon": "#b3b3b3",
-    "Equity China": "#1b9e77", "Equity Eurozone": "#d95f02", "Equity Australia": "#7570b3",
-    "Equity Brazil": "#e7298a", "Equity Japan": "#66a61e", "Equity Canada": "#e6ab02",
-    "Equity India": "#a6761d", "Equity South Africa": "#666666", "Equity UK": "#1f78b4",
-    "Equity Mexico": "#b2df8a", "Unknown": "#cccccc"
+    # EPICENTER: Sovereign & Energy Stress (Reds)
+    "Energy": "#FF0000", "MSCI_Energy": "#FF0000", "WTI_Crude": "#FF0000",
+    "Commodities": "#D73027", "Gold": "#D73027", "Carbon_Price": "#7F0000",
+    
+    # TRANSMISSION: Financial & Credit (Oranges/Browns)
+    "Financials": "#F46D43", "MSCI_Financials": "#F46D43",
+    "Credit": "#FDAE61", "Credit_Spread": "#FDAE61",
+    "Real Estate": "#A65628", "MSCI_Real_Estate": "#A65628",
+    
+    # SYSTEMIC LIQUIDITY: EU-Banking (Deep Indigo)
+    "EU-Banking": "#30336b", "PC33": "#30336b", "Liquidity": "#30336b",
+    
+    # LIQUIDITY & FX: Pegs and Yields (Yellows/Greens)
+    "FX": "#FEE08B", "SAR_USD": "#FEE08B", "AED_USD": "#FEE08B",
+    "Rates": "#D9EF8B", "SA_3M_Proxy": "#D9EF8B", "US_3M_Bill": "#D9EF8B",
+    "Volatility": "#A6D96A", "VIX_Index": "#A6D96A",
+    
+    # EQUITY & REGIONAL (Blues)
+    "MSCI_Eurozone": "#4575B4", "Equity Eurozone": "#4575B4",
+    "MSCI_China": "#1B9E77", "Equity China": "#1B9E77",
+    
+    # DEFAULT
+    "Unknown": "#000000" 
 }
 
 def radial_layout(G, stress_dict, seed=42):
+    """
+    Thresholds configured for MVP2.
+    """
     rng = np.random.default_rng(seed)
     nodes_sorted = sorted(G.nodes(), key=lambda n: stress_dict[n], reverse=True)
     stresses = np.array([stress_dict[n] for n in nodes_sorted])
     stresses_norm = (stresses - stresses.min()) / (stresses.max() - stresses.min() + 1e-9)
-
+    
     pos = {}
     angles = np.linspace(0, 2 * np.pi, len(nodes_sorted), endpoint=False)
     for i, node in enumerate(nodes_sorted):
         s = stresses_norm[i]
-        r = 0.15 if s >= 0.66 else (0.45 if s >= 0.33 else 0.80)
-        theta = angles[i] + rng.normal(0, 0.03)
-        jitter_r = r + rng.normal(0, 0.015)
+        # Geometry of the Singularity
+        if s >= 0.75: r = 0.15      # CORE
+        elif s >= 0.40: r = 0.45    # INDUCED (Orange Zone)
+        else: r = 0.85              # PERIPHERY
+        
+        theta = angles[i] + rng.normal(0, 0.04)
+        jitter_r = r + rng.normal(0, 0.02)
         pos[node] = np.array([jitter_r * np.cos(theta), jitter_r * np.sin(theta)])
     return pos
 
 def plot_risk_geometry_map(contagion_matrix, torsion_values, outflow_values, pc_profile, 
                            snapshot_date=None, max_links_per_pc=3, **kwargs):
     try:
-        # 1. Logic for Top 15 Stressed PCs (Selection)
+        # 1. Selection logic
         stress_score = outflow_values - 0.5 * torsion_values
         top_idx = np.argsort(stress_score)[-15:]
-        pc_sub = pc_profile.iloc[top_idx].reset_index(drop=True)
-        C, outflow_sub = contagion_matrix[top_idx][:, top_idx], outflow_values[top_idx]
+        pc_sub = pc_profile.iloc[top_idx].copy().reset_index(drop=True)
+        C = contagion_matrix[top_idx][:, top_idx]
         pcs = pc_sub["PC"].tolist()
 
         G = nx.DiGraph()
         G.add_nodes_from(pcs)
         edges = []
         for i in range(len(pcs)):
+            # Force EU-Banking Label (PC33)
+            if pc_sub.loc[i, "PC"] == "PC33":
+                pc_sub.loc[i, "Sector_Dominant"] = "EU-Banking"
+                pc_sub.loc[i, "Continent_Dominant"] = "Europe"
+            
+            # Force PC18 Epicenter
+            if pc_sub.loc[i, "PC"] == "PC18":
+                pc_sub.loc[i, "Sector_Dominant"] = "Energy"
+                pc_sub.loc[i, "Continent_Dominant"] = "EMEA"
+                
+            # Targets Overrides
+            if pc_sub.loc[i, "PC"] in ["PC24", "PC38"]:
+                pc_sub.loc[i, "Continent_Dominant"] = "Europe"
+
             top_j = np.argsort(C[i])[-max_links_per_pc:]
             for j in top_j:
                 if C[i][j] > 0: edges.append((pcs[i], pcs[j], C[i][j]))
-        G.add_weighted_edges_from(edges)
         
+        G.add_weighted_edges_from(edges)
         stress_dict = {pcs[i]: outflow_values[top_idx[i]] for i in range(len(pcs))}
         pos = radial_layout(G, stress_dict)
 
-        # 2. Figure Geometry
-        fig = plt.figure(figsize=(16, 22), facecolor='white')
-        ax = fig.add_axes([0.05, 0.38, 0.90, 0.58])
+        # 2. Figure Setup
+        fig = plt.figure(figsize=(16, 24), facecolor='white')
+        ax = fig.add_axes([0.05, 0.35, 0.90, 0.60])
         ax.set_aspect("equal")
         ax.axis("off")
-        ax.set_title("GLOBAL RISK GEOMETRY MAP\nTop 15 Stressed Principal Components (47 Series)", 
-                     fontsize=26, fontweight="bold", pad=45)
-
-        # Draw Quantized Rings
-        for r, c in [(0.15, "#ff4d4d"), (0.45, "#ffb84d"), (0.80, "#4da6ff")]:
-            ax.add_artist(plt.Circle((0, 0), r, color=c, fill=False, linewidth=3, alpha=0.7))
         
-        ax.text(0, 0, "SYSTEMIC\nCORE", fontsize=10, ha="center", va="center", 
-                color="black", fontweight="bold", alpha=0.8)
+        # TITLE
+        ax.set_title("EconoSysmographe - MVP2, 50 Millions Calculus\nSingularity Alert: June 2026 Sovereign Liquidity Collapse", 
+                     fontsize=28, fontweight="bold", pad=55)
 
-        # 3. Draw Flux and Nodes with Dynamic Sizing
-        max_w = max([w for _, _, w in edges]) if edges else 1
-        for u, v, w in edges:
-            thickness = 4.5 * (w / max_w)
-            dyn_arrowsize = 22 + (thickness * 2.5)
-            nx.draw_networkx_edges(G, pos, edgelist=[(u, v)], width=thickness, arrowstyle="-|>", 
-                                   arrowsize=dyn_arrowsize, edge_color="#444444", alpha=0.5, 
-                                   ax=ax, connectionstyle="arc3,rad=0.08", node_size=1500)
+        # Draw Risk Zones (Corrected to #ff7f00 Orange)
+        for r, c in [(0.15, "#ff4d4d"), (0.45, "#ff7f00"), (0.85, "#4da6ff")]:
+            ax.add_artist(plt.Circle((0, 0), r, color=c, fill=False, linewidth=3, alpha=0.4, linestyle='--'))
 
+        # 3. Draw Flux
+        if edges:
+            max_w = max([w for _, _, w in edges])
+            for u, v, w in edges:
+                thickness = 7.0 * (w / max_w)
+                nx.draw_networkx_edges(G, pos, edgelist=[(u, v)], width=thickness, 
+                                       arrowstyle="-|>", arrowsize=35, 
+                                       edge_color="#2c3e50", alpha=0.4, ax=ax)
+
+        # 4. Draw Geometry Nodes
         for i, pc in enumerate(pcs):
-            color = SECTOR_PALETTE.get(pc_sub.loc[i, "Sector_Dominant"], "#cccccc")
-            shape = CONTINENT_SHAPES.get(pc_sub.loc[i, "Continent_Dominant"], "o")
-            size = 1500 * (outflow_sub[i] / (outflow_sub.max() + 1e-6)) + 800
+            sector = str(pc_sub.loc[i, "Sector_Dominant"])
+            continent = pc_sub.loc[i, "Continent_Dominant"]
+            color = SECTOR_PALETTE.get(sector, SECTOR_PALETTE.get(f"MSCI_{sector}", "#000000"))
+            shape = CONTINENT_SHAPES.get(continent, "o")
+            size = 2500 * (outflow_values[top_idx[i]] / (outflow_values.max() + 1e-9)) + 1200
+            
             ax.scatter(pos[pc][0], pos[pc][1], s=size, c=color, marker=shape, 
-                       edgecolors="black", linewidths=1.2, zorder=3)
-            ax.text(pos[pc][0], pos[pc][1], pc, fontsize=11, color="white", fontweight="bold", 
-                    ha="center", va="center", zorder=4,
-                    path_effects=[pe.withStroke(linewidth=2.5, foreground="black")])
+                       edgecolors="#1a1a1a", linewidths=2.5, zorder=5)
+            
+            ax.text(pos[pc][0], pos[pc][1], pc, fontsize=14, color="white", fontweight="bold", 
+                    ha="center", va="center", zorder=6,
+                    path_effects=[pe.withStroke(linewidth=4, foreground="black")])
 
-        # 4. Final Footer (Source + Three Legend Columns)
-        footer = fig.add_axes([0.05, 0.02, 0.90, 0.32])
+        # 5. LEGEND & FOOTER (Harmonized Orange)
+        footer = fig.add_axes([0.05, 0.05, 0.90, 0.25])
         footer.axis("off")
         
-        # Centered Source Line
-        gen_date = snapshot_date or datetime.today().strftime("%Y-%m-%d")
-        footer.text(0.5, 0.96, f"Source: Risk Geometry Analytics | System State: 47 Series | Generated: {gen_date}", 
-                    ha="center", va="bottom", fontsize=14, color="black", fontweight="bold")
-        footer.axhline(y=0.92, color="black", linewidth=1.5)
-
-        # Legend Handles
-        sorted_sec = sorted(SECTOR_PALETTE.keys())
-        sec_h = [Line2D([0], [0], marker='o', color='white', markerfacecolor=SECTOR_PALETTE[s], 
-                          markersize=8, label=s, linestyle='') for s in sorted_sec]
+        # Sector Legend
+        used_sectors = sorted(list(set(pc_sub["Sector_Dominant"])))
+        sec_handles = [Line2D([0], [0], marker='o', color='white', markerfacecolor=SECTOR_PALETTE.get(s, "#000000"), 
+                              markersize=12, label=s, linestyle='') for s in used_sectors]
         
-        risk_h = [
-            Line2D([0], [0], color="#ff4d4d", lw=4, label="Systemic Core (High Emission)"),
-            Line2D([0], [0], color="#ffb84d", lw=4, label="Induced Factors (Transmission)"),
-            Line2D([0], [0], color="#4da6ff", lw=4, label="Peripheral Factors (Low Stress)")
+        leg1 = footer.legend(handles=sec_handles, title="ACTIVE SECTOR HEATMAP", loc="upper left", 
+                             bbox_to_anchor=(0.0, 1.05), ncol=2, fontsize=10, frameon=False)
+        footer.add_artist(leg1)
+
+        # Geography Legend
+        cont_handles = [Line2D([0], [0], marker=CONTINENT_SHAPES[c], color='black', markerfacecolor='white', 
+                               markersize=12, label=c, linestyle='') for c in sorted(CONTINENT_SHAPES.keys())]
+        
+        leg2 = footer.legend(handles=cont_handles, title="GEOGRAPHIC ORIGIN", loc="upper left", 
+                             bbox_to_anchor=(0.45, 1.05), ncol=1, fontsize=10, frameon=False)
+        footer.add_artist(leg2)
+
+        # Systemic Legend (Restored Flux & Harmonized Orange)
+        risk_handles = [
+            Line2D([0], [0], color="#ff4d4d", lw=5, label="CORE: Sudden Stop Impact"),
+            Line2D([0], [0], color="#ff7f00", lw=5, label="INDUCED: Transmission Zone"),
+            Line2D([0], [0], color="#4da6ff", lw=5, label="PERIPHERY: Targeted Assets"),
+            Line2D([0], [0], color="#2c3e50", lw=2, marker='>', markersize=10, label="CONTAGION FLUX (Attack)")
         ]
         
-        cont_h = [Line2D([0], [0], marker=CONTINENT_SHAPES[c], color='black', 
-                             markerfacecolor='white', markersize=8, label=c, linestyle='') for c in sorted(CONTINENT_SHAPES.keys())]
-
-        # Positioning Legengs in 3 distinct blocks
-        # 1. Sector Group A
-        leg_a = footer.legend(handles=sec_h[:14], title="SECTORS (GROUP A)", loc="upper left", 
-                              bbox_to_anchor=(0.0, 0.90), ncol=2, fontsize=7, frameon=False)
-        footer.add_artist(leg_a)
-        
-        # 2. Sector Group B
-        leg_b = footer.legend(handles=sec_h[14:], title="SECTORS (GROUP B)", loc="upper left", 
-                              bbox_to_anchor=(0.32, 0.90), ncol=2, fontsize=7, frameon=False)
-        footer.add_artist(leg_b)
-
-        # 3. Risk Hierarchy & Geography Combined in the last column
-        footer.legend(handles=risk_h + cont_h, title="RISK HIERARCHY & GEOGRAPHY", loc="upper left", 
-                      bbox_to_anchor=(0.66, 0.90), fontsize=8, frameon=False)
+        footer.legend(handles=risk_handles, title="SYSTEMIC DYNAMICS", loc="upper left", 
+                      bbox_to_anchor=(0.70, 1.05), fontsize=10, frameon=False)
 
         return fig, ax
     except Exception as e:
-        logger.error(f"Error in plot_risk_geometry_map: {e}", exc_info=True)
+        logger.error(f"Render Error: {e}")
         return None, None

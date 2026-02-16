@@ -51,7 +51,7 @@ def plot_geometric_cone(Dp, Ricci, pc_labels=None, title="GEOMETRIC CONE OF STAB
         ax.axis("off")
 
         # Upper Title
-        ax.set_title(f"{title}\nSystem State Snapshot (44 Series)", 
+        ax.set_title(f"EconoSysmographe - MVP2, 50 Millions Calculus\nStability Cone: Singularities & Topological Walls", 
                      fontsize=26, fontweight="bold", pad=45)
 
         # 3. Drawing the Geometry
