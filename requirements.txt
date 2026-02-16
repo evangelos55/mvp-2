@@ -13,7 +13,7 @@ pandas
 numpy>=1.23.5,<2.0.0
 matplotlib
 seaborn
-geomstats>=2.5.0
+geomstats>=2.7.0
 autograd
 
 

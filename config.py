@@ -49,5 +49,5 @@ SETTINGS = {
     "THROTTLE_DELAY": 1.2,
     "SAVE_ARCHIVE": True,
     "FRED_API_KEY": "2ebe3c89d03f82ce5ecc8b776ba93480",
-    "TOTAL_DIMENSIONS": 47
+    "TOTAL_DIMENSIONS": 77
     }

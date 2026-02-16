@@ -137,14 +137,8 @@ def compute_manifold_stats(matrices, dates):
         f_mean = None
         logger.info("🚀 Estimating Frechet Mean via Rao Metric (robust)...")
         try:
-            estimator = FrechetMean(
-                        space=spd_space,
-                        metric=metric,
-                        max_iter=50,
-                        epsilon=1e-4
-                    )
-            estimator.fit(matrices, init_point=matrices[0])
-
+            estimator = FrechetMean(space=spd_space)
+            estimator.fit(matrices)
             # geomstats uses estimate_ as the attribute for the result
             f_mean = estimator.estimate_
         except Exception as e:
