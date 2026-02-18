@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 def plot_geometric_cone(Dp, Ricci, pc_labels=None, title="GEOMETRIC CONE OF STABILITY", snapshot_date=None, **kwargs):
     """
     Institutional Radial Geometric Cone visualization (Bloomberg Style).
-    Supports 44 series and aligns with the Risk Geometry Map layout.
+    Supports 100 series and aligns with the Risk Geometry Map layout.
     """
     try:
         # 1. Data Processing

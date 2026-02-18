@@ -1,0 +1,3 @@
+2026-02-18 11:38:32,083 [INFO] VisualOrchestrator: 🚀 All production modules successfully linked.
+2026-02-18 11:38:32,083 [INFO] VisualOrchestrator: 🎨 Starting high-fidelity suite for: data/processed/geometry_data.csv
+2026-02-18 11:38:32,083 [ERROR] VisualOrchestrator: ❌ Input file missing: /Users/evangelos/OMAV/mvp-2/data/processed/geometry_data.csv
