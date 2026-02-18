@@ -2,112 +2,111 @@ import pandas as pd
 import numpy as np
 import os
 import logging
+import joblib # Pour sauvegarder le scaler
+from datetime import datetime
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-# --- Logging Configuration ---
+# --- Professional Logging Configuration ---
 logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 logger = logging.getLogger("PCAEngine")
 
 def run_full_pca_analysis(input_file):
     """
-    Production PCA Engine: Extracts full factors and loadings for 
-    high-dimensional manifold analysis (Cosmology).
+    Production PCA Engine: Full Dimension Adaptation.
+    Projects ALL available assets into latent space without arbitrary capping.
+    Essential for capturing tail-end noise (PC80-100) for FCI calculation.
     """
-    # 1. Setup Reference Directory
-    output_dir = "data/reference"
-    if not os.path.exists(output_dir):
-        os.makedirs(output_dir)
+    try:
+        # 1. DYNAMIC PATH RESOLUTION
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
+        ref_dir = os.path.join(base_dir, "data", "reference")
+        os.makedirs(ref_dir, exist_ok=True)
+        
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-    if not os.path.exists(input_file):
-        logger.error(f"❌ Input file not found: {input_file}")
-        return
+        if not os.path.exists(input_file):
+            raise FileNotFoundError(f"Input data not found at: {input_file}")
 
-    # 2. Load Master Matrix (80+ potential series)
-    df = pd.read_csv(input_file, index_col=0, parse_dates=True)
-    logger.info(f"🚀 PCA Analysis started on {df.shape[1]} potential series.")
+        # 2. DATA LOADING & HYBRID RETURNS
+        logger.info(f"🚀 Loading manifold data: {input_file}")
+        df = pd.read_csv(input_file, index_col=0, parse_dates=True)
+        
+        rate_cols = [c for c in df.columns if any(x in c for x in ["Spread", "Bill", "Yield", "Rate"])]
+        price_cols = [c for c in df.columns if c not in rate_cols]
+        
+        df_returns = pd.DataFrame(index=df.index)
+        df_returns[price_cols] = np.log(df[price_cols].clip(lower=1e-6) / df[price_cols].clip(lower=1e-6).shift(1))
+        df_returns[rate_cols] = df[rate_cols].diff()
+        
+        df_returns.replace([np.inf, -np.inf], np.nan, inplace=True)
+        df_returns = df_returns.loc[:, df_returns.std() > 1e-10].ffill().bfill().fillna(0)
+        
+        target_dim = df_returns.shape[1]
+        logger.info(f"📊 Manifold Discovery: Identified {target_dim} active dimensions.")
 
-    # 3. Robust Returns Calculation
-    # Differentiating between Rates/Spreads (Arithmetic Diff) 
-    # and Prices (Log-Returns) to prevent mathematical singularities.
-    rate_cols = [col for col in df.columns if any(x in col for x in ["Spread", "Bill", "Yield", "Rate"])]
-    price_cols = [col for col in df.columns if col not in rate_cols]
+        # 3. PCA EXECUTION (Full Spectrum)
+        scaler = StandardScaler()
+        X_scaled = scaler.fit_transform(df_returns)
+        
+        # Sauvegarde du scaler pour la reproductibilité (Audit industriel)
+        joblib.dump(scaler, os.path.join(ref_dir, f"scaler_{timestamp}.pkl"))
 
-    df_returns = pd.DataFrame(index=df.index)
-    
-    # Prices -> Log Returns (using 1e-6 clip to handle zeros in macro series)
-    df_returns[price_cols] = np.log(df[price_cols].clip(lower=1e-6) / df[price_cols].clip(lower=1e-6).shift(1))
-    
-    # Rates/Spreads -> Arithmetic Difference (safely handles zero-crossing)
-    df_returns[rate_cols] = df[rate_cols].diff()
+        pca = PCA(n_components=None) 
+        pca_results = pca.fit_transform(X_scaled)
 
-    # 4. Deep Cleaning for Manifold Stability
-    df_returns.replace([np.inf, -np.inf], np.nan, inplace=True)
-    df_returns.dropna(how='all', inplace=True)
-    
-    # Preserving Dimensions: Remove ONLY constant series (std=0) to prevent division by zero
-    initial_count = df_returns.shape[1]
-    df_returns = df_returns.loc[:, df_returns.std() > 1e-10]
-    removed_count = initial_count - df_returns.shape[1]
-    
-    if removed_count > 0:
-        logger.warning(f"⚠️ Removed {removed_count} constant series (no signal).")
+        # 4. ARCHIVING DATA
+        factors_path = os.path.join(ref_dir, f"pca_factors_{timestamp}.csv")
+        loadings_path = os.path.join(ref_dir, f"pca_loadings_{timestamp}.csv")
+        variance_path = os.path.join(ref_dir, f"pca_variance_{timestamp}.csv")
+        
+        cols = [f"PC{i+1}" for i in range(target_dim)]
+        df_latent = pd.DataFrame(pca_results, index=df_returns.index, columns=cols)
+        df_latent.to_csv(factors_path)
+        
+        df_loadings = pd.DataFrame(pca.components_.T, index=df_returns.columns, columns=cols)
+        df_loadings.to_csv(loadings_path)
 
-    df_returns.fillna(0, inplace=True)
-    active_dims = df_returns.shape[1]
+        # Ajout : Sauvegarde de la variance expliquée (Crucial pour FCI & Gold Model)
+        exp_var = pca.explained_variance_ratio_
+        pd.DataFrame({"PC": cols, "Explained_Variance": exp_var}).to_csv(variance_path, index=False)
 
-    # 5. Scaling and PCA (Full Dimensionality)
-    scaler = StandardScaler()
-    X_scaled = scaler.fit_transform(df_returns)
+        # 5. GENERATING VISUAL REPORTS
+        plt.style.use('ggplot')
+        
+        # A. Scree Plot
+        
+        fig, ax = plt.subplots(figsize=(10, 6))
+        cum_var = np.cumsum(exp_var)
+        ax.bar(range(1, target_dim + 1), exp_var, alpha=0.6, label='Individual Variance')
+        ax.step(range(1, target_dim + 1), cum_var, where='mid', label='Cumulative Variance', color='tab:red')
+        ax.set_title(f"Manifold Energy Spectrum (N={target_dim}) - {timestamp}")
+        ax.set_xlabel("Principal Components")
+        ax.set_ylabel("Explained Variance Ratio")
+        ax.legend()
+        plt.savefig(os.path.join(ref_dir, f"pca_scree_plot_{timestamp}.png"))
+        plt.close()
 
-    # n_components=None keeps all dimensions for the Ricci Manifold
-    pca = PCA(n_components=None)
-    pca_results = pca.fit_transform(X_scaled)
+        # B. Loadings Heatmap
+        
+        plt.figure(figsize=(16, 10))
+        sns.heatmap(df_loadings.iloc[:, :min(30, target_dim)], cmap="RdBu_r", center=0)
+        plt.title(f"Structural Risk Map (Top 30 PCs) - {timestamp}")
+        plt.savefig(os.path.join(ref_dir, f"pca_loadings_heatmap_{timestamp}.png"))
+        plt.close()
 
-    # 6. Save Full Results to Reference
-    # These factors serve as the base coordinates for the Manifold Analysis
-    df_factors = pd.DataFrame(pca_results, index=df_returns.index, 
-                              columns=[f"PC{i+1}" for i in range(active_dims)])
-    df_factors.to_csv(f"{output_dir}/pca_factors.csv")
+        logger.info(f"✅ PCA Step Complete. {target_dim} dimensions and scaler archived in: {ref_dir}")
+        
+        return df_latent, {
+            "factors_path": factors_path,
+            "variance_path": variance_path,
+            "timestamp": timestamp,
+            "dims": target_dim,
+            "explained_variance": exp_var
+        }
 
-    df_loadings = pd.DataFrame(
-        pca.components_.T, 
-        index=df_returns.columns, 
-        columns=[f"PC{i+1}" for i in range(active_dims)]
-    )
-    df_loadings.to_csv(f"{output_dir}/pca_loadings.csv")
-
-    # 7. Visualization: Full Scree Plot with 90% Indicator
-    exp_var = pca.explained_variance_ratio_
-    cum_var = np.cumsum(exp_var)
-    n_comp_90 = np.argmax(cum_var >= 0.90) + 1
-
-    plt.figure(figsize=(12, 6))
-    plt.bar(range(1, active_dims + 1), exp_var, alpha=0.5, label='Individual Variance')
-    plt.step(range(1, active_dims + 1), cum_var, where='mid', label='Cumulative Variance', color='darkred')
-    plt.axhline(y=0.90, color='black', linestyle='--', label='90% Variance Threshold')
-    plt.axvline(x=n_comp_90, color='blue', linestyle=':', label=f'90% at Component {n_comp_90}')
-    
-    plt.title(f"PCA Scree Plot - {active_dims} Dimensions Preserved")
-    plt.xlabel("Principal Components")
-    plt.ylabel("Variance Explained")
-    plt.legend()
-    plt.savefig(f"{output_dir}/scree_plot_full.png")
-    plt.close()
-
-    # 8. Visualization: Heatmap of first 40 PCs (capturing the core risk structure)
-    plt.figure(figsize=(18, 12))
-    sns.heatmap(df_loadings.iloc[:, :40], cmap="RdBu_r", center=0)
-    plt.title("Cosmology Coordinates: Loadings Heatmap (Top 40 PCs)")
-    plt.savefig(f"{output_dir}/loadings_heatmap_full.png")
-    plt.close()
-
-    logger.info(f"✨ PCA Complete. Preserved {active_dims} components for Manifold Analysis.")
-    logger.info(f"✅ PC1 Variance: {exp_var[0]*100:.2f}% | 90% threshold at PC{n_comp_90}")
-    logger.info(f"💾 Full results saved in {output_dir}")
-
-if __name__ == "__main__":
-    INPUT_PATH = "data/raw/paper3_82_series_master.csv"
-    run_full_pca_analysis(INPUT_PATH)
+    except Exception as e:
+        logger.error(f"💥 PCA Engine Failed: {str(e)}", exc_info=True)
+        return None, None

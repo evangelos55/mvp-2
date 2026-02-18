@@ -1,0 +1,35 @@
+{
+  "universe_metadata": {
+    "name": "Euro-Global Century Manifold (100)",
+    "target_dimensions": 100,
+    "framework": "Riemannian Scaling",
+    "status": "Institutional Grade"
+  },
+  "pe_segmentation": {
+    "STARTUP": ["PGHN.SW", "EQT.ST", "III.L", "GBLB.BR", "RF.PA", "TKO.L", "OCI.AS"],
+    "SMALL_CAP": ["SON.LS", "BCP.LS", "SNC.LS", "ALTR.LS", "DIC.DE", "DEM.DE", "NOS.LS"],
+    "MEDIUM_CAP": ["LEG.DE", "TEG.DE", "GFC.PA", "LI.PA", "ICAD.PA", "COV.PA", "COL.MC"],
+    "LARGE_CORP": ["BNP.PA", "GLE.PA", "ACA.PA", "DBK.DE", "CBK.DE", "SAN.MC", "BBVA.MC", "VNA.DE"]
+  },
+  "tickers": {
+    "PE_STARTUP_FLOW": ["PGHN.SW", "EQT.ST", "III.L", "GBLB.BR", "RF.PA", "TKO.L", "OCI.AS"],
+    "REAL_ESTATE_GERMANY": ["VNA.DE", "LEG.DE", "TEG.DE", "DIC.DE", "DEM.DE", "ADJ.DE", "DWNI.DE"],
+    "REAL_ESTATE_FRANCE": ["GFC.PA", "LI.PA", "ICAD.PA", "COV.PA", "URW.PA", "ORP.PA", "NEX.PA"],
+    "REAL_ESTATE_SPAIN": ["COL.MC", "MERL.MC", "LAR.MC", "METR.MC", "EWP", "EWG", "EIRL"],
+    "REAL_ESTATE_PORTUGAL": ["SON.LS", "BCP.LS", "SNC.LS", "ALTR.LS", "RENE.LS", "NOS.LS", "SEM.LS"],
+    "BANKING_LIQUIDITY_SOUTH": ["SAN.MC", "BBVA.MC", "SAB.MC", "CABK.MC", "UCG.MI", "ISP.MI", "BMED.MI"],
+    "BANKING_LIQUIDITY_NORTH": ["BNP.PA", "GLE.PA", "ACA.PA", "DBK.DE", "CBK.DE", "INGA.AS", "KBC.BR"],
+    "MACRO_GLOBAL_SENSORS": ["^VIX", "EURUSD=X", "GC=F", "EURGBP=X", "BTC-EUR", "EGLN.L", "^IRX"],
+    "FIXED_INCOME_FRICTION": ["XHYG.DE", "IBCI.DE", "EXW1.DE", "IBCS.DE", "IE00B4L5Y983", "X13E.DE", "EMHY.L"],
+    "ENERGY_CONTAGION_AXIS": ["CL=F", "NG=F", "XLE", "EUNW.DE", "KRBN", "BDRY", "GNR"],
+    "GLOBAL_RETURN_ANCHORS": ["ACWI", "SPY", "BNDW", "VGK"],
+    "EQUITY_BENCHMARKS": ["^FCHI", "^GDAXI", "^IBEX"],
+    "GLOBAL_MACRO_OVERLAY_ADDITIONS": [
+      "XLK", "XLF", "XLV", "XLY", "XLI", 
+      "MCHI", "EWJ", "EPI", "EWZ", "KSA", "EWA", "EWC",
+      "JPY=X", "GBPUSD=X", "CAD=X", "AUDUSD=X",
+      "HG=F", "SI=F", "ZW=F",
+      "^TNX", "HYG", "GLD", "TLT"
+    ]
+  }
+}
