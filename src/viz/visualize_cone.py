@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
-from matplotlib.lines import Line2D
 import matplotlib.patheffects as pe
 from datetime import datetime
 import logging
@@ -11,121 +10,152 @@ import logging
 # ---------------------------------------------------------------------
 logger = logging.getLogger(__name__)
 
-def plot_geometric_cone(Dp, Ricci, pc_labels=None, title="GEOMETRIC CONE OF STABILITY", snapshot_date=None, **kwargs):
+
+def plot_geometric_cone(Dp, Ricci, pc_labels, labels, save_path, snapshot_date=None):
     """
-    Institutional Radial Geometric Cone visualization (Bloomberg Style).
-    Supports 100 series and aligns with the Risk Geometry Map layout.
+    Institutional Geometric Cone (Figure 1)
+    - Radius (Dp): geometric tension / distance (normalized to [0, 1])
+    - Color (Ricci): local curvature per PC
+    - Fully governed by labels.json and dimension-agnostic.
     """
+
     try:
-        # 1. Data Processing
+        # -----------------------------
+        # 1. Data preparation
+        # -----------------------------
         Dp = np.array(Dp, dtype=float)
         Ricci = np.array(Ricci, dtype=float)
         N = len(Dp)
 
-        if pc_labels is None:
+        # PC labels must match dimension
+        if len(pc_labels) != N:
             pc_labels = [f"PC{i+1}" for i in range(N)]
 
-        # Strict normalization: Wall = 1
+        # Normalized radius in [0, 1]
         Dp_max = np.max(Dp) if np.max(Dp) > 0 else 1.0
-        r = Dp / Dp_max  # Normalized radius in [0, 1]
-
-        # Dynamic point size (larger near the wall)
-        survival = 1 - r
-        size = 1400 * (1 / (survival + 0.1)) # Optimized scale for 44 series
-        size = np.clip(size, 300, 1600)
+        r = Dp / Dp_max
 
         # Angular placement
         theta = np.linspace(0, 2 * np.pi, N, endpoint=False)
-        
-        # Ricci Diverging Palette (Fragility vs Resilience)
+
+        # Ricci palette from labels.json
+        cmap_name = labels["palettes"]["ricci"]
+        cmap = plt.cm.get_cmap(cmap_name)
+
         rc_min, rc_max = float(np.min(Ricci)), float(np.max(Ricci))
         vmin = rc_min if rc_min < 0 else -1e-6
         vmax = rc_max if rc_max > 0 else 1e-6
         norm = TwoSlopeNorm(vcenter=0, vmin=vmin, vmax=vmax)
-        cmap = plt.cm.seismic
 
-        # 2. Figure Setup (Institutional Layout)
+        # -----------------------------
+        # 2. Figure setup
+        # -----------------------------
         fig = plt.figure(figsize=(16, 22), facecolor='white')
         ax = fig.add_axes([0.05, 0.35, 0.90, 0.60])
         ax.set_aspect("equal")
         ax.axis("off")
 
-        # Upper Title
-        ax.set_title(f"EconoSysmographe - MVP2, 50 Millions Calculus\nStability Cone: Singularities & Topological Walls", 
-                     fontsize=26, fontweight="bold", pad=45)
+        # Title from labels.json
+        title = labels["titles"]["fig1"]
+        ax.set_title(title, fontsize=26, fontweight="bold", pad=45)
 
-        # 3. Drawing the Geometry
-        # Central Barycentre
-        ax.scatter(0, 0, s=250, c="black", marker="x", linewidths=3, zorder=5)
-        ax.text(0, 0.08, "BARYCENTRE", ha="center", va="bottom", 
-                fontsize=11, fontweight="bold", color="black")
-
-        # Stability Wall (r = 1)
-        wall = plt.Circle((0, 0), 1, color="#e41a1c", fill=False, linewidth=3.5, linestyle="--", alpha=0.8)
-        ax.add_artist(wall)
-        ax.text(0, -1.15, "STABILITY WALL (r = 1)", ha="center", va="top", 
-                color="#e41a1c", fontsize=15, fontweight="bold")
-
-        # Data Points (Cartesian conversion)
+        # -----------------------------
+        # 3. Draw geometry
+        # -----------------------------
         x = r * np.cos(theta)
         y = r * np.sin(theta)
 
-        sc = ax.scatter(x, y, c=Ricci, s=size, cmap=cmap, norm=norm, 
-                        edgecolors="black", linewidths=1.2, zorder=4)
+        # Points (PCs) on the cone
+        sc = ax.scatter(
+            x, y, c=Ricci, cmap=cmap, norm=norm,
+            s=900, edgecolors="black", linewidths=1.2, zorder=4
+        )
 
-        # PC Labels with contrast handling
+        # Stability Wall (r = 1)
+        wall = plt.Circle(
+            (0, 0), 1.0,
+            color='red',
+            fill=False,
+            linewidth=3,
+            alpha=0.9,
+            linestyle='--',
+            zorder=2
+        )
+
+        ax.add_patch(wall)
+
+        # Barycentre (center)
+        ax.scatter(0, 0, color='red', marker='+', s=400, linewidths=2.5, zorder=5)
+        ax.text(
+            0, -0.08, "BARYCENTRE",
+            color='red', fontsize=11, ha='center', va='top',
+            path_effects=[pe.withStroke(linewidth=2, foreground="white")]
+        )
+
+        # PC labels on each point
         for i in range(N):
-            point_color = cmap(norm(float(Ricci[i])))
-            lum = 0.21 * point_color[0] + 0.72 * point_color[1] + 0.07 * point_color[2]
-            text_col = "white" if lum < 0.5 else "black"
-            
-            ax.text(x[i], y[i], pc_labels[i], ha="center", va="center", 
-                    fontsize=9, color=text_col, fontweight="bold", zorder=6,
-                    path_effects=[pe.withStroke(linewidth=2, foreground="black" if text_col=="white" else "white")])
+            ax.text(
+                x[i], y[i], pc_labels[i],
+                ha="center", va="center",
+                fontsize=9, fontweight="bold",
+                color="white",
+                path_effects=[pe.withStroke(linewidth=2, foreground="black")],
+                zorder=6
+            )
 
-        # 4. Institutional Footer
+        # Optional: limit view to slightly beyond r=1
+        ax.set_xlim(-1.15, 1.35)
+        ax.set_ylim(-1.25, 1.25)
+
+        # -----------------------------
+        # 4. Footer (institutional)
+        # -----------------------------
         footer = fig.add_axes([0.05, 0.05, 0.90, 0.25])
         footer.axis("off")
 
-        # Centered Source Line
+        source = labels["footer"]["source"]
+        prefix = labels["footer"]["generated_prefix"]
         gen_date = snapshot_date or datetime.today().strftime("%Y-%m-%d")
-        footer.text(0.5, 0.96, f"Source: Risk Geometry Analytics | System Stability Metrics | Generated: {gen_date}", 
-                    ha="center", va="bottom", fontsize=14, color="black", fontweight="bold")
-        
+
+        # Main source line
+        footer.text(
+            0.5, 0.96,
+            f"{source} | {prefix}: {gen_date}",
+            ha="center", va="bottom",
+            fontsize=14, fontweight="bold"
+        )
+
         footer.axhline(y=0.92, color="black", linewidth=1.5)
 
-        # Legend Columns
-        # Column 1: Stability Interpretation
-        interpretation_text = (
-            "GEOMETRIC STABILITY METRICS:\n"
-            "• Radius (r) → 0: Maximum Stability (Geometric Rest)\n"
-            "• Radius (r) → 1: Maximum Stress (Singularity Wall)\n"
-            "• PC Position: Relative distance to Systemic Collapse"
+        # Radius legend (Stability Cone semantics)
+        footer_text = (
+            "Radius (r): 0 = Maximum Stability (Geometric Rest)   |   "
+            "1 = Maximum Stress (Singularity Wall)"
         )
-        footer.text(0.0, 0.85, interpretation_text, ha="left", va="top", fontsize=10, linespacing=1.8)
+        footer.text(
+            0.5, 0.80,
+            footer_text,
+            ha="center", va="center",
+            fontsize=11
+        )
 
-        # Column 2: Ricci Curvature Legend
-        risk_h = [
-            Line2D([0], [0], marker='o', color='white', markerfacecolor='#b2182b', markersize=12, label='Fragility (Contraction)'),
-            Line2D([0], [0], marker='o', color='white', markerfacecolor='#f7f7f7', markersize=12, label='Neutral (Equilibrium)'),
-            Line2D([0], [0], marker='o', color='white', markerfacecolor='#2166ac', markersize=12, label='Resilience (Expansion)')
-        ]
-        footer.legend(handles=risk_h, title="CURVATURE DYNAMICS", loc="upper left", 
-                      bbox_to_anchor=(0.42, 0.88), fontsize=10, frameon=False)
-
-        # Column 3: The Wall definition
-        wall_h = [Line2D([0], [0], color="#e41a1c", lw=3, linestyle="--", label="Critical Singularity Wall")]
-        footer.legend(handles=wall_h, title="SAFETY THRESHOLD", loc="upper left", 
-                      bbox_to_anchor=(0.75, 0.88), fontsize=10, frameon=False)
-
-        # Colorbar integrated on the side of the footer for technical precision
-        cax = fig.add_axes([0.92, 0.38, 0.02, 0.54])
+        # -----------------------------
+        # 5. Colorbar (offset from wall)
+        # -----------------------------
+        # Move the colorbar slightly left so it does not touch the cone wall
+        cax = fig.add_axes([0.90, 0.38, 0.02, 0.54])  # x=0.90 instead of 0.92
         cbar = plt.colorbar(sc, cax=cax)
-        cbar.set_label("Ricci Curvature Value", fontsize=11, fontweight="bold")
+        cbar.set_label("Ricci Curvature", fontsize=11, fontweight="bold")
 
-        logger.info("Institutional Geometric Cone plot generated successfully.")
-        return fig, ax
+        # -----------------------------
+        # 6. Save
+        # -----------------------------
+        plt.savefig(save_path, dpi=300, bbox_inches='tight')
+        plt.close()
+
+        logger.info(f"FIG1 saved: {save_path}")
+        return True
 
     except Exception as e:
-        logger.error(f"Error in plot_geometric_cone: {str(e)}", exc_info=True)
-        return None, None
+        logger.error(f"Error in plot_geometric_cone: {e}", exc_info=True)
+        return False

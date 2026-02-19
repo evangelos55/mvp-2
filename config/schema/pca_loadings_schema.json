@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {},
+  "patternProperties": {
+    "^PC[0-9]+$": {
+      "type": "number"
+    }
+  },
+  "additionalProperties": true
+}

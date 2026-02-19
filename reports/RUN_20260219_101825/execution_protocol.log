@@ -1,0 +1,22 @@
+2026-02-19 10:18:25,293 [INFO] --- [STEP 1/14] INITIALIZATION & CONTEXT SETUP ---
+2026-02-19 10:18:25,293 [INFO] Project root: /Users/evangelos/OMAV/mvp-2
+2026-02-19 10:18:25,293 [INFO] Archive directory: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_101825
+2026-02-19 10:18:25,640 [INFO] --- [STEP 2/14] SCHEMA VALIDATION (ZERO-TRUST) ---
+2026-02-19 10:18:26,872 [INFO] 🔒 Schema OK: geometry_data.csv
+2026-02-19 10:18:26,950 [INFO] 🔒 Schema OK: pca_loadings.csv
+2026-02-19 10:18:28,046 [INFO] 🔒 Schema OK: pca_factors.csv
+2026-02-19 10:18:28,046 [ERROR] FATAL ERROR IN REPORTING PIPELINE: Input file missing: /Users/evangelos/OMAV/mvp-2/config/mapping/continent_map.csv
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 99, in run_certified_pipeline
+    validate_csv_schema(
+    ~~~~~~~~~~~~~~~~~~~^
+        PROJECT_ROOT / "config/mapping/continent_map.csv",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        schema_dir / "continent_map_schema.json"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 46, in validate_csv_schema
+    raise FileNotFoundError(f"Input file missing: {csv_path}")
+FileNotFoundError: Input file missing: /Users/evangelos/OMAV/mvp-2/config/mapping/continent_map.csv
+2026-02-19 10:18:28,047 [INFO] --- [STEP 14/14] WORKFLOW END. Archive: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_101825 ---

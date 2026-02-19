@@ -1,0 +1,32 @@
+2026-02-19 16:02:56,578 [INFO] --- [STEP 1/14] INITIALIZATION & CONTEXT SETUP ---
+2026-02-19 16:02:56,578 [INFO] Project root: /Users/evangelos/OMAV/mvp-2
+2026-02-19 16:02:56,579 [INFO] Archive directory: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_160256
+2026-02-19 16:02:56,940 [INFO] --- [STEP 2/14] SCHEMA VALIDATION (ZERO-TRUST) ---
+2026-02-19 16:02:58,165 [INFO] 🔒 Schema OK: geometry_data.csv
+2026-02-19 16:02:58,243 [INFO] 🔒 Schema OK: pca_loadings.csv
+2026-02-19 16:02:59,325 [INFO] 🔒 Schema OK: pca_factors.csv
+2026-02-19 16:02:59,374 [INFO] 🔒 Schema OK: continent_map.csv
+2026-02-19 16:02:59,423 [INFO] 🔒 Schema OK: sector_map.csv
+2026-02-19 16:02:59,423 [INFO] --- [STEP 2/14] ALL INPUT SCHEMAS PASSED ---
+2026-02-19 16:02:59,423 [INFO] --- [STEP 3/14] LOADING ALPHA GEOMETRIC ENGINE ---
+2026-02-19 16:02:59,439 [INFO] --- [STEP 4/14] EXTRACTING PC METADATA ---
+2026-02-19 16:02:59,461 [INFO] PC metadata ready for 93 dimensions.
+2026-02-19 16:02:59,461 [INFO] --- [STEP 5/14] COMPUTING RICCI MATRIX ---
+2026-02-19 16:02:59,475 [INFO] Ricci matrix computed successfully.
+2026-02-19 16:02:59,476 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-19 16:03:00,377 [INFO] FIG 1 saved: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_160256/FIG1_GEOMETRIC_CONE.png
+2026-02-19 16:03:00,377 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-19 16:03:00,377 [INFO] FIG 2 hook in place (implement concrete function).
+2026-02-19 16:03:00,377 [INFO] --- [STEP 8/14] FIGURE 3: FULL RICCI TOMOGRAPHY ---
+2026-02-19 16:03:00,377 [INFO] FIG 3 hook in place (implement concrete function).
+2026-02-19 16:03:00,377 [INFO] --- [STEP 9/14] FIGURE 4: CONTAGION FORCE NETWORK ---
+2026-02-19 16:03:00,377 [INFO] FIG 4 hook in place (implement concrete function).
+2026-02-19 16:03:00,377 [INFO] --- [STEP 10/14] FIGURE 5: SYSTEMIC STRESS REPORT ---
+2026-02-19 16:03:00,386 [INFO] FIG 5 hook in place (implement concrete function).
+2026-02-19 16:03:00,386 [INFO] --- [STEP 11/14] FIGURE 6: MULTI-VIEW ALPHA DASHBOARD ---
+2026-02-19 16:03:01,152 [INFO] FIG 6 saved: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_160256/FIG6_ALPHA_DASHBOARD.png
+2026-02-19 16:03:01,152 [INFO] --- [STEP 12/14] FIGURE 7: CORPORATE SCALE ANALYSIS ---
+2026-02-19 16:03:01,152 [INFO] FIG 7 hook in place (implement concrete function).
+2026-02-19 16:03:01,152 [INFO] --- [STEP 13/14] FIGURE 8: GEOGRAPHIC RISK DONUT ---
+2026-02-19 16:03:01,152 [INFO] FIG 8 hook in place (implement concrete function).
+2026-02-19 16:03:01,152 [INFO] --- [STEP 14/14] WORKFLOW END. Archive: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_160256 ---

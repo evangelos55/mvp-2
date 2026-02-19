@@ -1,0 +1,44 @@
+2026-02-19 13:21:13,462 [INFO] --- [STEP 1/14] INITIALIZATION & CONTEXT SETUP ---
+2026-02-19 13:21:13,462 [INFO] Project root: /Users/evangelos/OMAV/mvp-2
+2026-02-19 13:21:13,462 [INFO] Archive directory: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_132113
+2026-02-19 13:21:13,764 [INFO] --- [STEP 2/14] SCHEMA VALIDATION (ZERO-TRUST) ---
+2026-02-19 13:21:15,003 [INFO] 🔒 Schema OK: geometry_data.csv
+2026-02-19 13:21:15,085 [INFO] 🔒 Schema OK: pca_loadings.csv
+2026-02-19 13:21:16,162 [INFO] 🔒 Schema OK: pca_factors.csv
+2026-02-19 13:21:16,211 [INFO] 🔒 Schema OK: continent_map.csv
+2026-02-19 13:21:16,259 [INFO] 🔒 Schema OK: sector_map.csv
+2026-02-19 13:21:16,259 [INFO] --- [STEP 2/14] ALL INPUT SCHEMAS PASSED ---
+2026-02-19 13:21:16,259 [INFO] --- [STEP 3/14] LOADING ALPHA GEOMETRIC ENGINE ---
+2026-02-19 13:21:16,264 [INFO] --- [STEP 4/14] EXTRACTING PC METADATA ---
+2026-02-19 13:21:16,272 [INFO] PC metadata ready for 93 dimensions.
+2026-02-19 13:21:16,273 [INFO] --- [STEP 5/14] COMPUTING RICCI MATRIX ---
+2026-02-19 13:21:16,288 [INFO] Ricci matrix computed successfully.
+2026-02-19 13:21:16,288 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-19 13:21:16,527 [ERROR] FIG 1 failed: plot_geometric_cone() missing 2 required positional arguments: 'labels' and 'save_path'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 169, in run_certified_pipeline
+    fig, ax = plot_geometric_cone(
+              ~~~~~~~~~~~~~~~~~~~^
+        Dp=Dp,
+        ^^^^^^
+    ...<2 lines>...
+        snapshot_date=run_date_str
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: plot_geometric_cone() missing 2 required positional arguments: 'labels' and 'save_path'
+2026-02-19 13:21:16,528 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-19 13:21:16,528 [INFO] FIG 2 hook in place (implement concrete function).
+2026-02-19 13:21:16,528 [INFO] --- [STEP 8/14] FIGURE 3: FULL RICCI TOMOGRAPHY ---
+2026-02-19 13:21:16,528 [INFO] FIG 3 hook in place (implement concrete function).
+2026-02-19 13:21:16,528 [INFO] --- [STEP 9/14] FIGURE 4: CONTAGION FORCE NETWORK ---
+2026-02-19 13:21:16,528 [INFO] FIG 4 hook in place (implement concrete function).
+2026-02-19 13:21:16,528 [INFO] --- [STEP 10/14] FIGURE 5: SYSTEMIC STRESS REPORT ---
+2026-02-19 13:21:16,536 [INFO] FIG 5 hook in place (implement concrete function).
+2026-02-19 13:21:16,537 [INFO] --- [STEP 11/14] FIGURE 6: MULTI-VIEW ALPHA DASHBOARD ---
+2026-02-19 13:21:17,454 [INFO] FIG 6 saved: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_132113/FIG6_ALPHA_DASHBOARD.png
+2026-02-19 13:21:17,454 [INFO] --- [STEP 12/14] FIGURE 7: CORPORATE SCALE ANALYSIS ---
+2026-02-19 13:21:17,454 [INFO] FIG 7 hook in place (implement concrete function).
+2026-02-19 13:21:17,454 [INFO] --- [STEP 13/14] FIGURE 8: GEOGRAPHIC RISK DONUT ---
+2026-02-19 13:21:17,454 [INFO] FIG 8 hook in place (implement concrete function).
+2026-02-19 13:21:17,454 [INFO] --- [STEP 14/14] WORKFLOW END. Archive: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_132113 ---

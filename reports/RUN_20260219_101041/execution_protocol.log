@@ -1,0 +1,135 @@
+2026-02-19 10:10:41,023 [INFO] --- [STEP 1/14] INITIALIZATION & CONTEXT SETUP ---
+2026-02-19 10:10:41,023 [INFO] Project root: /Users/evangelos/OMAV/mvp-2
+2026-02-19 10:10:41,023 [INFO] Archive directory: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_101041
+2026-02-19 10:10:41,455 [INFO] --- [STEP 2/14] SCHEMA VALIDATION (ZERO-TRUST) ---
+2026-02-19 10:10:42,701 [INFO] 🔒 Schema OK: geometry_data.csv
+2026-02-19 10:10:42,706 [ERROR] FATAL ERROR IN REPORTING PIPELINE: Schema validation failed for pca_loadings.csv, row 0: 'Ticker' is a required property
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 58, in validate_csv_schema
+    validate(instance=row.to_dict(), schema=schema)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/jsonschema/validators.py", line 1332, in validate
+    raise error
+jsonschema.exceptions.ValidationError: 'Ticker' is a required property
+
+Failed validating 'required' in schema:
+    {'type': 'object',
+     'required': ['Ticker'],
+     'properties': {'Ticker': {'type': 'string', 'minLength': 1}},
+     'patternProperties': {'^PC[0-9]+$': {'type': 'number'}},
+     'additionalProperties': False}
+
+On instance:
+    {'Unnamed: 0': 'PGHN.SW',
+     'PC1': 0.1265365298390042,
+     'PC2': -0.0380788592016839,
+     'PC3': 0.0442176800296243,
+     'PC4': -0.0764193667582899,
+     'PC5': 0.0525525615030559,
+     'PC6': -0.1159683087377644,
+     'PC7': 0.2701492097337784,
+     'PC8': -0.0477910934151869,
+     'PC9': 0.0247184895055695,
+     'PC10': -0.0479866178723688,
+     'PC11': -0.0165177416408414,
+     'PC12': 0.0121925713010033,
+     'PC13': 0.0435818074416944,
+     'PC14': -0.0504097636033786,
+     'PC15': 0.0304184720086799,
+     'PC16': 0.0356028548585761,
+     'PC17': -0.0042920873233758,
+     'PC18': 0.0543368471548785,
+     'PC19': 0.0946847208931261,
+     'PC20': -0.1391268040172709,
+     'PC21': -0.0988812205910815,
+     'PC22': 0.0057470355065526,
+     'PC23': 0.0423462543296467,
+     'PC24': 0.0257768383709632,
+     'PC25': -0.0855252788529165,
+     'PC26': 0.0666866438406233,
+     'PC27': -0.0884480880597504,
+     'PC28': 0.0799726344101658,
+     'PC29': -0.0723530320918829,
+     'PC30': 0.1313270766046497,
+     'PC31': -0.0011573964914889,
+     'PC32': 0.0053010123708107,
+     'PC33': 0.131716405941692,
+     'PC34': 0.1039233792254134,
+     'PC35': 0.1029042631080905,
+     'PC36': 0.0497015638705219,
+     'PC37': -0.1228536118020397,
+     'PC38': -0.0393964871547416,
+     'PC39': 0.1178094783619466,
+     'PC40': -0.0942982946755714,
+     'PC41': -0.0631065760038629,
+     'PC42': -0.1111628434142421,
+     'PC43': 0.1472905308201215,
+     'PC44': -0.0481542795232676,
+     'PC45': -0.2007512970438429,
+     'PC46': 0.0387447962826484,
+     'PC47': 0.0790549958662689,
+     'PC48': 0.056947792140454,
+     'PC49': 0.2243117569587134,
+     'PC50': -0.01069186473006,
+     'PC51': -0.1130199200891987,
+     'PC52': 0.0123578243611137,
+     'PC53': 0.1033768606507805,
+     'PC54': -0.2692138920043658,
+     'PC55': -0.166956001172052,
+     'PC56': 0.2378779499080434,
+     'PC57': -0.0579744614449991,
+     'PC58': 0.022386770614494,
+     'PC59': 0.2741336350960702,
+     'PC60': -0.2276592484434,
+     'PC61': -0.1163983445624142,
+     'PC62': -0.3176162821161969,
+     'PC63': 0.0365229724391087,
+     'PC64': 0.2133795247925597,
+     'PC65': 0.0207457875846883,
+     'PC66': -0.0893641304067163,
+     'PC67': 0.1161161791491842,
+     'PC68': -0.0154270841573031,
+     'PC69': -0.1708656793147568,
+     'PC70': -0.0889365400673129,
+     'PC71': -0.0402258660502569,
+     'PC72': 0.0953455271697352,
+     'PC73': -0.0137224679887694,
+     'PC74': -0.0873299371016229,
+     'PC75': -0.0201401473578939,
+     'PC76': 0.0366528771410381,
+     'PC77': -0.0229559275899078,
+     'PC78': -0.0185921814099742,
+     'PC79': 0.0123813344003337,
+     'PC80': -0.0378295352802856,
+     'PC81': -0.0262060124467696,
+     'PC82': 0.0109541438760373,
+     'PC83': 0.0345348689229508,
+     'PC84': -0.027609646255731,
+     'PC85': 0.0081823635480105,
+     'PC86': 0.0118547964462337,
+     'PC87': -0.0050173649879708,
+     'PC88': -0.0197259513702074,
+     'PC89': -9.979799341094428e-05,
+     'PC90': 0.0040842982419498,
+     'PC91': -0.0218709713971636,
+     'PC92': 0.0031572964547195,
+     'PC93': -0.0010999631399582}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 91, in run_certified_pipeline
+    validate_csv_schema(
+    ~~~~~~~~~~~~~~~~~~~^
+        PROJECT_ROOT / "data/reference/pca_loadings.csv",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        schema_dir / "pca_loadings_schema.json"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 60, in validate_csv_schema
+    raise ValueError(
+        f"Schema validation failed for {csv_path.name}, row {idx}: {e.message}"
+    )
+ValueError: Schema validation failed for pca_loadings.csv, row 0: 'Ticker' is a required property
+2026-02-19 10:10:42,709 [INFO] --- [STEP 14/14] WORKFLOW END. Archive: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_101041 ---

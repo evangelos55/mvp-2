@@ -1,0 +1,9 @@
+{
+    "validated": [
+        "data/processed/pc_business_profile.csv",
+        "internal_df:geometry_data_schema.json",
+        "data/processed/geometry_data.csv"
+    ],
+    "errors": [],
+    "timestamp": "2026-02-19T10:09:33.207481"
+}
