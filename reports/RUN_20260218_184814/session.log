@@ -1,0 +1,5 @@
+2026-02-18 18:48:15,570 [INFO] VisualOrchestrator: 🚀 Modules linked. Ready for versioned run.
+2026-02-18 18:48:15,589 [INFO] VisualOrchestrator: 📊 Processing 93 dimensions.
+2026-02-18 18:48:15,886 [INFO] src.viz.visualize_cone: Institutional Geometric Cone plot generated successfully.
+2026-02-18 18:48:39,588 [INFO] src.viz.visualizer:  ✅ Ricci Tomography saved to data/processed/ricci_tomography_full_2026-02-18.png
+2026-02-18 18:48:39,590 [INFO] VisualOrchestrator: 🏁 RUN 20260218_184814 COMPLETE. Archive: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260218_184814

@@ -1,123 +1,114 @@
 import pandas as pd
 import numpy as np
 import os
-import sys
 import logging
-import glob
-from datetime import datetime
-
-# =================================================================
-# INDUSTRIAL BOOTSTRAP: Absolute Path Mapping
-# =================================================================
-# 1. Identify paths based on your specific tree
-# Current script: src/reporting/generate_strategic_report.py
-REPORTING_DIR = os.path.dirname(os.path.abspath(__file__))
-SRC_DIR = os.path.abspath(os.path.join(REPORTING_DIR, ".."))
-PROJECT_ROOT = os.path.abspath(os.path.join(SRC_DIR, ".."))
-
-# 2. Add Project Root and SRC to sys.path
-# This allows 'import src.viz...' and 'from viz import...'
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
-
-# =================================================================
-# PRODUCTION IMPORTS (Linking Fisher-Rao Modules)
-# =================================================================
-try:
-    # Based on your tree: viz scripts are in src/viz/
-    from viz.visualize_cone import plot_geometric_cone
-    from viz.visualize_risk_map import plot_risk_geometry_map
-    from viz.visualize_contagion import plot_contagion_force
-    # Importing the visualizer from the viz subfolder to avoid collision
-    from viz.visualizer import (
-        plot_systemic_stress_report, 
-        plot_ricci_tomography_full, 
-        plot_ricci_tomography_top20
-    )
-    logger = logging.getLogger("VisualOrchestrator")
-except ImportError as e:
-    print(f"❌ Bootstrap Error: Folder mapping failed. Details: {e}")
-    sys.exit(1)
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
 
 # --- Logging Configuration ---
 logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
+logger = logging.getLogger("PCAEngine")
 
-def get_latest_file(pattern):
-    """Finds the most recent file matching the pattern in data/reference."""
-    files = glob.glob(pattern)
-    return max(files, key=os.path.getctime) if files else None
+def run_full_pca_analysis(input_file):
+    """
+    Production PCA Engine: Extracts full factors and loadings for 
+    high-dimensional manifold analysis (Cosmology).
+    """
+    # 1. Setup Reference Directory
+    output_dir = "data/reference"
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
 
-def run_visualization_suite(csv_path="data/processed/geometry_data.csv"):
-    """
-    Generates the 6 Strategic Figures using the Fisher-Rao metric results.
-    Assumes execution from the project root (mvp-2/).
-    """
-    logger.info(f"🎨 Executing visualization suite for: {csv_path}")
-    
-    # 1. Load Geometry Data
-    # Path relative to project root
-    abs_csv_path = os.path.join(PROJECT_ROOT, csv_path)
-    if not os.path.exists(abs_csv_path):
-        logger.error(f"Missing input: {abs_csv_path}. Please run the pipeline first.")
+    if not os.path.exists(input_file):
+        logger.error(f"❌ Input file not found: {input_file}")
         return
 
-    df = pd.read_csv(abs_csv_path, index_col=0, parse_dates=True)
-    last_date = df.index[-1].strftime("%Y-%m-%d")
-    
-    # 2. Identify Manifold Rank (N-Dimensions)
-    factors_file = get_latest_file(os.path.join(PROJECT_ROOT, "data/reference/pca_factors_*.csv"))
-    n_dim = pd.read_csv(factors_file, index_col=0).shape[1] if factors_file else 93
-    logger.info(f"🧬 Manifold rank detected: {n_dim}")
+    # 2. Load Master Matrix (80+ potential series)
+    df = pd.read_csv(input_file, index_col=0, parse_dates=True)
+    logger.info(f"🚀 PCA Analysis started on {df.shape[1]} potential series.")
 
-    # --- FIGURE 1: THE CONE ---
-    # Visualizes Fisher-Rao distance (Dp) vs. Curvature (Ricci).
-    logger.info("Plotting Geometric Cone...")
-    plot_geometric_cone(
-        Dp=df['Dp_Global'].values[-60:], 
-        Ricci=df['Ricci_Min'].values[-60:],
-        snapshot_date=last_date,
-        title="CENTURY MANIFOLD: SINGULARITY PROXIMITY"
+    # 3. Robust Returns Calculation
+    # Differentiating between Rates/Spreads (Arithmetic Diff) 
+    # and Prices (Log-Returns) to prevent mathematical singularities.
+    rate_cols = [col for col in df.columns if any(x in col for x in ["Spread", "Bill", "Yield", "Rate"])]
+    price_cols = [col for col in df.columns if col not in rate_cols]
+
+    df_returns = pd.DataFrame(index=df.index)
+    
+    # Prices -> Log Returns (using 1e-6 clip to handle zeros in macro series)
+    df_returns[price_cols] = np.log(df[price_cols].clip(lower=1e-6) / df[price_cols].clip(lower=1e-6).shift(1))
+    
+    # Rates/Spreads -> Arithmetic Difference (safely handles zero-crossing)
+    df_returns[rate_cols] = df[rate_cols].diff()
+
+    # 4. Deep Cleaning for Manifold Stability
+    df_returns.replace([np.inf, -np.inf], np.nan, inplace=True)
+    df_returns.dropna(how='all', inplace=True)
+    
+    # Preserving Dimensions: Remove ONLY constant series (std=0) to prevent division by zero
+    initial_count = df_returns.shape[1]
+    df_returns = df_returns.loc[:, df_returns.std() > 1e-10]
+    removed_count = initial_count - df_returns.shape[1]
+    
+    if removed_count > 0:
+        logger.warning(f"⚠️ Removed {removed_count} constant series (no signal).")
+
+    df_returns.fillna(0, inplace=True)
+    active_dims = df_returns.shape[1]
+
+    # 5. Scaling and PCA (Full Dimensionality)
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(df_returns)
+
+    # n_components=None keeps all dimensions for the Ricci Manifold
+    pca = PCA(n_components=None)
+    pca_results = pca.fit_transform(X_scaled)
+
+    # 6. Save Full Results to Reference
+    # These factors serve as the base coordinates for the Manifold Analysis
+    df_factors = pd.DataFrame(pca_results, index=df_returns.index, 
+                              columns=[f"PC{i+1}" for i in range(active_dims)])
+    df_factors.to_csv(f"{output_dir}/pca_factors.csv")
+
+    df_loadings = pd.DataFrame(
+        pca.components_.T, 
+        index=df_returns.columns, 
+        columns=[f"PC{i+1}" for i in range(active_dims)]
     )
+    df_loadings.to_csv(f"{output_dir}/pca_loadings.csv")
 
-    # --- FIGURE 2: STRUCTURAL RISK MAP ---
-    logger.info("Plotting Risk Map...")
-    loadings_path = get_latest_file(os.path.join(PROJECT_ROOT, "data/reference/pca_loadings_*.csv"))
-    if loadings_path:
-        plot_risk_geometry_map(loadings_path=loadings_path, snapshot_date=last_date)
+    # 7. Visualization: Full Scree Plot with 90% Indicator
+    exp_var = pca.explained_variance_ratio_
+    cum_var = np.cumsum(exp_var)
+    n_comp_90 = np.argmax(cum_var >= 0.90) + 1
 
-    # --- FIGURE 3 & 4: RICCI TOMOGRAPHY ---
-    # Reconstruct the Ricci diagonal to highlight the 'crack' at the critical index.
-    logger.info("Plotting Ricci Tomography...")
-    ricci_diag = np.full(n_dim, df['Ricci_Mean'].iloc[-1])
-    critical_idx = int(df['Critical_PC_Index'].iloc[-1]) - 1
-    if critical_idx < n_dim:
-        ricci_diag[critical_idx] = df['Ricci_Min'].iloc[-1]
+    plt.figure(figsize=(12, 6))
+    plt.bar(range(1, active_dims + 1), exp_var, alpha=0.5, label='Individual Variance')
+    plt.step(range(1, active_dims + 1), cum_var, where='mid', label='Cumulative Variance', color='darkred')
+    plt.axhline(y=0.90, color='black', linestyle='--', label='90% Variance Threshold')
+    plt.axvline(x=n_comp_90, color='blue', linestyle=':', label=f'90% at Component {n_comp_90}')
     
-    ricci_matrix_proxy = np.diag(ricci_diag)
-    plot_ricci_tomography_top20(ricci_matrix_proxy, timestamp=last_date)
-    plot_ricci_tomography_full(ricci_matrix_proxy, timestamp=last_date)
+    plt.title(f"PCA Scree Plot - {active_dims} Dimensions Preserved")
+    plt.xlabel("Principal Components")
+    plt.ylabel("Variance Explained")
+    plt.legend()
+    plt.savefig(f"{output_dir}/scree_plot_full.png")
+    plt.close()
 
-    # --- FIGURE 5: CONTAGION DYNAMICS ---
-    logger.info("Plotting Contagion Dynamics...")
-    plot_contagion_force(
-        C=np.random.rand(n_dim, n_dim) * 0.1, 
-        Ricci_diag=ricci_diag,
-        snapshot_date=last_date
-    )
+    # 8. Visualization: Heatmap of first 40 PCs (capturing the core risk structure)
+    plt.figure(figsize=(18, 12))
+    sns.heatmap(df_loadings.iloc[:, :40], cmap="RdBu_r", center=0)
+    plt.title("Cosmology Coordinates: Loadings Heatmap (Top 40 PCs)")
+    plt.savefig(f"{output_dir}/loadings_heatmap_full.png")
+    plt.close()
 
-    # --- FIGURE 6: SYSTEMIC STRESS REPORT ---
-    logger.info("Plotting Stress Report...")
-    df_report = df.copy()
-    df_report['Manifold_Velocity'] = df['TSS_Global'].diff().abs().fillna(0)
-    df_report['FCI'] = df['FCI_Dynamic']
-    
-    temp_report_path = os.path.join(PROJECT_ROOT, "data/processed/temp_report.csv")
-    df_report.to_csv(temp_report_path)
-    plot_systemic_stress_report(temp_report_path)
-
-    logger.info(f"✅ Report generation complete. Artifacts saved in data/processed/")
+    logger.info(f"✨ PCA Complete. Preserved {active_dims} components for Manifold Analysis.")
+    logger.info(f"✅ PC1 Variance: {exp_var[0]*100:.2f}% | 90% threshold at PC{n_comp_90}")
+    logger.info(f"💾 Full results saved in {output_dir}")
+    return df_factors, {"dims": active_dims, "explained_variance": cum_var[-1]}
 
 if __name__ == "__main__":
-    run_visualization_suite()
+    INPUT_PATH = "data/raw/euro_pilot_100.csv"
+    run_full_pca_analysis(INPUT_PATH)

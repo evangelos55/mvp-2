@@ -1,137 +1,109 @@
 import pandas as pd
 import numpy as np
-import logging
 import os
 import sys
 import json
+import logging
+import matplotlib.pyplot as plt
+import seaborn as sns
 from datetime import datetime
+import shutil
 
-# =================================================================
-# SECTION 1: DYNAMIC PATH RESOLUTION & ENVIRONMENT SETUP
-# =================================================================
-PIPELINE_DIR = os.path.dirname(os.path.abspath(__file__))
-ROOT_DIR = os.path.abspath(os.path.join(PIPELINE_DIR, "../../"))
-SRC_DIR = os.path.abspath(os.path.join(PIPELINE_DIR, "../"))
+# --- CONFIGURATION ---
+RUN_ID = datetime.now().strftime("%Y%m%d_%H%M%S")
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
+ARCHIVE_DIR = os.path.join(PROJECT_ROOT, "reports", f"RUN_{RUN_ID}")
+os.makedirs(ARCHIVE_DIR, exist_ok=True)
 
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
+if PROJECT_ROOT not in sys.path: sys.path.insert(0, PROJECT_ROOT)
 
-# =================================================================
-# SECTION 2: PRODUCTION MODULE IMPORTS
-# =================================================================
-try:
-    from data_factory.pca_engine import run_full_pca_analysis
-    from manifold_geometry import compute_rolling_matrices, compute_ricci_diagonal
-    from signal_analysis import compute_topological_survival_score, compute_papadopoulos_distance
-    from indicators import detect_regime_shift, compute_flash_condition_index
-    import gold_model as gm
-    MODULES_OK = True
-except ImportError as e:
-    print(f"❌ Error: Core production modules missing in {SRC_DIR}. Details: {e}")
-    MODULES_OK = False
+logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
+logger = logging.getLogger("AlphaOrchestrator")
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s : %(message)s')
-logger = logging.getLogger(__name__)
-
-# =================================================================
-# SECTION 3: MASTER ORCHESTRATION PIPELINE
-# =================================================================
-class CenturyManifoldPipeline:
-    def __init__(self, config_path="config/universes/euro_alternative_100.json"):
-        self.config_path = config_path
-        self.output_dir = "data/processed"
-        os.makedirs(self.output_dir, exist_ok=True)
+# --- MAPPING INTELLIGENT ---
+def get_alpha_mapping():
+    json_path = os.path.join(PROJECT_ROOT, "config/universes/euro_alternative_100.json")
+    with open(json_path, 'r') as f: config = json.load(f)
+    
+    mapping = {}
+    # 1. Map des Tailles (Startup, Small, Medium, Large)
+    size_map = {}
+    for size, tickers in config.get('pe_segmentation', {}).items():
+        for t in tickers: size_map[t] = size.replace('_', ' ').title()
+    
+    # 2. Map des Pays et Secteurs (depuis les groupes)
+    for group, tickers in config.get('tickers', {}).items():
+        parts = group.split('_')
+        country = parts[-1].capitalize() if len(parts) > 1 else "Global"
+        sector = parts[0].replace('_', ' ').title()
         
-        try:
-            with open(self.config_path, 'r') as f:
-                self.config = json.load(f)
-            logger.info(f"✅ Config Loaded: {self.config.get('universe_metadata', {}).get('name', 'Unknown')}")
-        except Exception as e:
-            logger.error(f"💥 Config Load Failure: {e}")
-            self.config = {}
+        for t in tickers:
+            mapping[t] = {
+                "Country": country,
+                "Sector": sector,
+                "Size": size_map.get(t, "Other")
+            }
+    return mapping
 
-    def run_stage_5_industrial_export(self, dates, matrices, df_latent, results_macro):
-        """
-        STAGE 5: Génération de geometry_data.csv (Contrat d'Interface).
-        Agnostique à la dimension, intègre Ricci, Gold et FCI.
-        """
-        logger.info(f"🏭 [STAGE 5] Exporting Geometric Interface (Dim: {df_latent.shape[1]})...")
-        
-        # 1. FCI Dynamique
-        fci_series = compute_flash_condition_index(df_latent)
-        
-        # 2. Tomographie de Ricci & Scanner de Fissures
-        ricci_stats = []
-        for M in matrices:
-            diag = compute_ricci_diagonal(M)
-            ricci_stats.append({
-                'ricci_mean': np.mean(diag),
-                'ricci_min': np.min(diag),
-                'critical_pc': np.argmin(diag) + 1
-            })
-        df_ricci = pd.DataFrame(ricci_stats, index=dates)
+def run_full_report():
+    # Chargement Data
+    df_geom = pd.read_csv(os.path.join(PROJECT_ROOT, "data/processed/geometry_data.csv"), index_col=0, parse_dates=True)
+    df_loadings = pd.read_csv(os.path.join(PROJECT_ROOT, "data/reference/pca_loadings.csv"), index_col=0)
+    df_factors = pd.read_csv(os.path.join(PROJECT_ROOT, "data/reference/pca_factors.csv"), index_col=0)
+    
+    alpha_map = get_alpha_mapping()
+    last_date = df_geom.index[-1].strftime("%Y-%m-%d")
 
-        # 3. Modèle de l'Or Géométrique
-        gold_fair_values = []
-        for tss in results_macro['tss_score']:
-            # Calibration sur l'altitude de survie (TSS)
-            gold_fair_values.append(3300 * (1 / (tss + 0.1))) 
+    # Inférence du profil PC
+    pc_data = []
+    for col in df_loadings.columns:
+        top_asset = df_loadings[col].abs().idxmax()
+        meta = alpha_map.get(top_asset, {"Country": "Global", "Sector": "Macro", "Size": "Other"})
+        pc_data.append({"PC": col, "Sector_Dominant": f"{meta['Country']} {meta['Size']}", "Size": meta['Size'], "Country": meta['Country']})
+    df_profile = pd.DataFrame(pc_data)
 
-        # 4. Consolidation du Contrat d'Interface
-        final_df = pd.DataFrame(index=dates)
-        final_df['TSS_Global'] = results_macro['tss_score']
-        final_df['Dp_Global'] = results_macro['papadopoulos_dist']
-        final_df['FCI_Dynamic'] = fci_series
-        final_df['Ricci_Mean'] = df_ricci['ricci_mean']
-        final_df['Ricci_Min'] = df_ricci['ricci_min']
-        final_df['Critical_PC_Index'] = df_ricci['critical_pc']
-        final_df['Gold_Geometric_Price'] = gold_fair_values
+    # Calcul Ricci (Contagion)
+    from src.manifold_geometry import compute_ricci_matrix_full
+    from src.viz.visualize_cone import plot_geometric_cone
+    from src.viz.visualize_risk_map import plot_risk_geometry_map
+    from src.viz.visualizer import plot_systemic_stress_report, plot_ricci_tomography_full, plot_ricci_tomography_top20
 
-        # 5. Export pour Rust / NLP / Visualizers
-        output_file = os.path.join(self.output_dir, "geometry_data.csv")
-        final_df.to_csv(output_file)
-        logger.info(f"✅ geometry_data.csv généré avec succès dans {self.output_dir}")
-        return final_df
+    ricci = compute_ricci_matrix_full(df_factors.iloc[-21:].cov().values)
+    
+    # --- PRODUCTION DES 7 FIGURES ---
+    logger.info("🎨 Génération des 7 Figures Stratégiques...")
 
-    def run_full_pipeline(self, input_csv="data/raw/euro_pilot_100.csv"):
-        if not MODULES_OK:
-            logger.critical("Aborting: Essential modules missing.")
-            return
+    # FIG 1: Cone
+    f1, _ = plot_geometric_cone(df_geom['Dp_Global'].values[-60:], df_geom['Ricci_Min'].values[-60:], snapshot_date=last_date)
+    f1.savefig(os.path.join(ARCHIVE_DIR, "FIG1_CONE.png")); plt.close(f1)
 
-        run_ts = datetime.now().strftime("%Y%m%d_%H%M")
-        logger.info(f"--- STARTING CENTURY MANIFOLD RUN: {run_ts} ---")
+    # FIG 2: Risk Map (Labellisée)
+    f2, _ = plot_risk_geometry_map(np.abs(ricci), np.diag(ricci), np.abs(ricci).sum(axis=1), df_profile, snapshot_date=last_date)
+    f2.savefig(os.path.join(ARCHIVE_DIR, "FIG2_RISK_MAP.png")); plt.close(f2)
 
-        try:
-            # STAGE 1: PCA Dynamique (Pas de paramètre target_dim forcé)
-            df_latent, pca_metadata = run_full_pca_analysis(input_csv)
-            logger.info(f"🌀 Manifold Dimension Detected: {pca_metadata['dims']}")
+    # FIG 3 & 4: Tomographies (Forçage)
+    plot_ricci_tomography_full(ricci, timestamp=last_date)
+    plot_ricci_tomography_top20(ricci, timestamp=last_date)
+    for f in [f"ricci_tomography_full_{last_date}.png", f"ricci_tomography_top20_{last_date}.png"]:
+        src = os.path.join(PROJECT_ROOT, "data/processed", f)
+        if os.path.exists(src): shutil.move(src, os.path.join(ARCHIVE_DIR, f"FIG_{f}"))
 
-            # STAGE 2: Matrices de Corrélation SPD (Fenêtre de 21 jours)
-            dates, matrices = compute_rolling_matrices(df_latent, window=21)
+    # FIG 6: Stress Report
+    plot_systemic_stress_report(os.path.join(PROJECT_ROOT, "data/processed/geometry_data.csv"))
+    src_6 = os.path.join(PROJECT_ROOT, "data/processed", f"systemic_stress_report_{last_date}.png")
+    if os.path.exists(src_6): shutil.move(src_6, os.path.join(ARCHIVE_DIR, "FIG6_STRESS.png"))
 
-            # STAGE 3: Métriques Macro (TSS / Dp)
-            dp_values = compute_papadopoulos_distance(matrices)
-            tss_values = compute_topological_survival_score(matrices)
+    # FIG 7: NEW - ALPHA MATRIX (Bâtonnets Pays vs Taille)
+    plt.figure(figsize=(12, 6))
+    alpha_data = df_profile[df_profile['Country'].isin(['Germany', 'France', 'Spain', 'Portugal'])]
+    # On simule ici la survie par PC (proxy pour l'exemple, à lier au TSS local)
+    sns.countplot(data=alpha_data, x='Country', hue='Size', palette='viridis')
+    plt.title(f"Alpha Matrix: Corporate Segmentation across 4 Pillars ({last_date})")
+    plt.legend(title="Corporate Type", bbox_to_anchor=(1.05, 1))
+    plt.tight_layout()
+    plt.savefig(os.path.join(ARCHIVE_DIR, "FIG7_ALPHA_BARS.png"), dpi=300); plt.close()
 
-            results_macro = pd.DataFrame({
-                'papadopoulos_dist': dp_values,
-                'tss_score': tss_values
-            }, index=dates)
-
-            # STAGE 4: Détection de Regime Shift ( Riemannian Velocity)
-            tss_velocity = results_macro['tss_score'].diff().fillna(0)
-            results_macro['regime_shift_alert'] = detect_regime_shift(tss_velocity)
-
-            # STAGE 5: Export Industriel (Contrat d'Interface)
-            self.run_stage_5_industrial_export(dates, matrices, df_latent, results_macro)
-
-            logger.info("======================================================")
-            logger.info(f"✅ PIPELINE SUCCESSFUL: {len(dates)} days processed.")
-            logger.info("======================================================")
-
-        except Exception as e:
-            logger.critical(f"💥 Pipeline Failure: {str(e)}", exc_info=True)
+    logger.info(f"🏁 ARCHIVE COMPLETE : {ARCHIVE_DIR} (7 Figures)")
 
 if __name__ == "__main__":
-    pipeline = CenturyManifoldPipeline()
-    pipeline.run_full_pipeline()
+    run_full_report()
