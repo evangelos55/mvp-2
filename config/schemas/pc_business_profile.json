@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "required": ["PC", "Business_Group", "Top_Asset"],
+  "properties": {
+    "PC": {
+      "type": "string",
+      "pattern": "^PC[0-9]+$"
+    },
+    "Business_Group": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Top_Asset": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

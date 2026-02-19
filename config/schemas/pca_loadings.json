@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "required": ["Ticker"],
+  "properties": {
+    "Ticker": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "patternProperties": {
+    "^PC[0-9]+$": {
+      "type": "number"
+    }
+  },
+  "additionalProperties": false
+}

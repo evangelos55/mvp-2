@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "required": ["Date"],
+  "properties": {
+    "Date": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "patternProperties": {
+    "^PC[0-9]+$": {
+      "type": "number"
+    }
+  },
+  "additionalProperties": false
+}

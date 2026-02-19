@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "required": [
+    "TSS_Global",
+    "Dp_Global",
+    "FCI_Dynamic",
+    "Ricci_Mean",
+    "Ricci_Min",
+    "Critical_PC_Index"
+  ],
+  "properties": {
+    "TSS_Global": { "type": "number" },
+    "Dp_Global": { "type": "number" },
+    "FCI_Dynamic": { "type": "number" },
+    "Ricci_Mean": { "type": "number" },
+    "Ricci_Min": { "type": "number" },
+    "Critical_PC_Index": { "type": "integer" }
+  },
+  "additionalProperties": true
+}

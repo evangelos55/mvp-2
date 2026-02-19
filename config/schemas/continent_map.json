@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "required": ["Asset", "Continent"],
+  "properties": {
+    "Asset": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Continent": {
+      "type": "string",
+      "enum": ["Europe", "Americas", "Asia", "Global"]
+    }
+  }
+}
