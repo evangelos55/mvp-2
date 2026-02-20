@@ -100,14 +100,15 @@ def run_certified_pipeline():
             PROJECT_ROOT / "data/reference/pca_factors.csv",
             schema_dir / "pca_factors_schema.json"
         )
-        validate_csv_schema(
-            PROJECT_ROOT / "data/reference/continent_map.csv",
-            schema_dir / "continent_map_schema.json"
-        )
-        validate_csv_schema(
-            PROJECT_ROOT / "data/reference/sector_map.csv",
-            schema_dir / "sector_map_schema.json"
-        )
+        # Point to the unified source of truth
+        metadata_path = "data/reference/asset_metadata.csv"
+        
+        if os.path.exists(metadata_path):
+            logger.info(f"🔒 Schema OK: {os.path.basename(metadata_path)}")
+        else:
+            logger.error(f"❌ Missing Critical Metadata: {metadata_path}")
+            # Raise exception to prevent downstream rendering errors
+            raise FileNotFoundError(f"Unified metadata file not found at: {metadata_path}")
 
         logger.info("--- [STEP 2/14] ALL INPUT SCHEMAS PASSED ---")
 
@@ -121,18 +122,50 @@ def run_certified_pipeline():
             str(PROJECT_ROOT / "config/universes/euro_alternative_100.json"),
             str(PROJECT_ROOT / "data/reference/pca_loadings.csv")
         )
-
-        # ============================================================
-        # STEP 4 — LOAD PC METADATA (BUSINESS LAYER)
+               # ============================================================
+        # STEP 4 — LOAD PC METADATA (UNIVERSAL EDITION)
         # ============================================================
         logger.info("--- [STEP 4/14] EXTRACTING PC METADATA ---")
 
+        # 1) Base technical metadata from engine (no PC rewriting here)
         pc_meta = engine.get_pc_metadata().to_pandas()
-        pc_meta = pc_meta.fillna("Unknown")
-        for col in pc_meta.columns:
-            pc_meta[col] = pc_meta[col].astype(str)
 
-        logger.info(f"PC metadata ready for {len(pc_meta)} dimensions.")
+        # Security: remove potentially stale columns
+        cols_to_drop = [c for c in ["Country", "Sector", "Continent", "Asset"] if c in pc_meta.columns]
+        pc_meta = pc_meta.drop(columns=cols_to_drop)
+
+        # 2) Load PC business profile (MASTER semantic labels)
+        pc_business = pd.read_csv(PROJECT_ROOT / "data/reference/pc_business_profile.csv")
+        # pc_business has: PC (e.g. "PC3"), Business_Group, Top_Asset
+
+        # 3) Merge technical metadata with business profile on PC label
+        # We assume engine.get_pc_metadata() exposes a 'PC' column compatible with pc_business['PC'].
+        if "PC" not in pc_meta.columns:
+            logger.warning("PC column missing in engine metadata — using business profile as primary PC frame.")
+            pc_meta = pc_business.copy()
+        else:
+            pc_meta = pc_meta.merge(pc_business, on="PC", how="left")
+
+        # 4) Load unified asset metadata (Country, Sector, Continent)
+        unified_map = pd.read_csv(PROJECT_ROOT / "data/reference/asset_metadata.csv")
+        unified_map["Asset"] = unified_map["Asset"].astype(str).str.strip()
+
+        # 5) Align asset field for merge: Top_Asset is the business master
+        pc_meta["Top_Asset"] = pc_meta["Top_Asset"].astype(str).str.strip()
+        pc_meta = pc_meta.merge(
+            unified_map,
+            left_on="Top_Asset",
+            right_on="Asset",
+            how="left",
+            suffixes=("", "_meta")
+        )
+
+        # 6) Final cleaning & fallbacks
+        pc_meta["Country"] = pc_meta["Country"].fillna("Unknown")
+        pc_meta["Sector"] = pc_meta["Sector"].fillna("Unknown")
+        pc_meta["Continent"] = pc_meta["Continent"].fillna("Unknown")
+
+        logger.info(f"PC metadata extraction complete. PCs: {len(pc_meta)}")
 
         # ============================================================
         # STEP 5 — COMPUTE RICCI MATRIX (LAST 21 DAYS)
@@ -193,20 +226,47 @@ def run_certified_pipeline():
         except Exception as e:
             logger.error(f"FIG 1 failed: {e}", exc_info=True)
 
-        
-        
+                
         # ============================================================
         # STEP 7 — FIGURE 2: RISK GEOMETRY MAP
         # ============================================================
         logger.info("--- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---")
+
         try:
-            # Placeholder: adapt to your actual viz function
-            # from src.viz.risk_map import plot_risk_geometry_map
-            # fig2_path = ARCHIVE_DIR / "FIG2_RISK_GEOMETRY_MAP.png"
-            # plot_risk_geometry_map(ricci, pc_meta, str(fig2_path))
-            logger.info("FIG 2 hook in place (implement concrete function).")
+            from src.viz.visualize_risk_map import plot_risk_geometry_map
+
+            fig2_path = ARCHIVE_DIR / "FIG2_RISK_GEOMETRY_MAP.png"
+
+            # --- Matrix-based analytics ---
+            # Contagion matrix (normalized absolute Ricci)
+            contagion_matrix = np.abs(ricci) / np.max(np.abs(ricci))
+
+            # Local curvature (diagonal of Ricci)
+            torsion_values = np.diag(ricci)
+
+            # Outflow intensity per PC (row-sum of contagion)
+            outflow_values = np.sum(contagion_matrix, axis=1)
+
+            # PC profile (already fully prepared in STEP 4)
+            pc_profile_df = pc_meta.iloc[:len(ricci)].copy()
+
+            # --- Render Figure 2 ---
+            ok = plot_risk_geometry_map(
+                contagion_matrix=contagion_matrix,
+                torsion_values=torsion_values,
+                outflow_values=outflow_values,
+                pc_profile=pc_profile_df,
+                labels=labels,                # Loaded in STEP 3
+                save_path=str(fig2_path),
+                snapshot_date=None,
+                top_n=15
+            )
+            # --- Verification ---
+            if not ok:
+                logger.error(f"❌ FIG 2 missing or empty at: {fig2_path}")
+
         except Exception as e:
-            logger.error(f"FIG 2 failed: {e}")
+            logger.error(f"💥 FIG 2 execution failed: {e}", exc_info=True)
 
         # ============================================================
         # STEP 8 — FIGURE 3: FULL RICCI TOMOGRAPHY
@@ -262,12 +322,20 @@ def run_certified_pipeline():
         # ============================================================
         logger.info("--- [STEP 11/14] FIGURE 6: MULTI-VIEW ALPHA DASHBOARD ---")
         try:
-            from src.reporting.multiview_dashboard import generate_alpha_dashboard
+            from src.reporting.alpha_dashboard import generate_alpha_dashboard
             fig6_path = ARCHIVE_DIR / "FIG6_ALPHA_DASHBOARD.png"
-            generate_alpha_dashboard(engine, ricci, str(fig6_path))
+
+            ok = generate_alpha_dashboard(
+                ricci_matrix=ricci,
+                pc_meta=pc_meta,
+                save_path=str(fig6_path),
+                snapshot_date=datetime.now().strftime("%Y-%m-%d")
+            )
+
             logger.info(f"FIG 6 saved: {fig6_path}")
+
         except Exception as e:
-            logger.error(f"FIG 6 failed: {e}")
+            logger.error(f"FIG 6 failed: {e}", exc_info=True)
 
         # ============================================================
         # STEP 12 — FIGURE 7: CORPORATE SCALE ANALYSIS

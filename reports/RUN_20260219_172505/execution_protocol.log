@@ -1,0 +1,35 @@
+2026-02-19 17:25:05,622 [INFO] --- [STEP 1/14] INITIALIZATION & CONTEXT SETUP ---
+2026-02-19 17:25:05,622 [INFO] Project root: /Users/evangelos/OMAV/mvp-2
+2026-02-19 17:25:05,622 [INFO] Archive directory: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_172505
+2026-02-19 17:25:05,972 [INFO] --- [STEP 2/14] SCHEMA VALIDATION (ZERO-TRUST) ---
+2026-02-19 17:25:07,205 [INFO] 🔒 Schema OK: geometry_data.csv
+2026-02-19 17:25:07,283 [INFO] 🔒 Schema OK: pca_loadings.csv
+2026-02-19 17:25:08,362 [INFO] 🔒 Schema OK: pca_factors.csv
+2026-02-19 17:25:08,412 [INFO] 🔒 Schema OK: continent_map.csv
+2026-02-19 17:25:08,461 [INFO] 🔒 Schema OK: sector_map.csv
+2026-02-19 17:25:08,462 [INFO] --- [STEP 2/14] ALL INPUT SCHEMAS PASSED ---
+2026-02-19 17:25:08,462 [INFO] --- [STEP 3/14] LOADING ALPHA GEOMETRIC ENGINE ---
+2026-02-19 17:25:08,479 [INFO] --- [STEP 4/14] EXTRACTING PC METADATA ---
+2026-02-19 17:25:08,598 [ERROR] FATAL ERROR IN REPORTING PIPELINE: 'Asset'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 3641, in get_loc
+    return self._engine.get_loc(casted_key)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "pandas/_libs/index.pyx", line 168, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 197, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7668, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7676, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'Asset'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 150, in run_certified_pipeline
+    pc_meta["Country_Dominant"] = pc_meta["Asset"].apply(infer_country)
+                                  ~~~~~~~^^^^^^^^^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/core/frame.py", line 4378, in __getitem__
+    indexer = self.columns.get_loc(key)
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 3648, in get_loc
+    raise KeyError(key) from err
+KeyError: 'Asset'
+2026-02-19 17:25:08,635 [INFO] --- [STEP 14/14] WORKFLOW END. Archive: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_172505 ---

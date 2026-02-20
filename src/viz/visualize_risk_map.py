@@ -1,184 +1,291 @@
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
-import networkx as nx
+from matplotlib.lines import Line2D
 import logging
 from datetime import datetime
-from matplotlib.lines import Line2D
-import matplotlib.patheffects as pe
 
 logger = logging.getLogger(__name__)
 
-# ------------------------------------------------------------
-#  Institutional Graphical Configuration - MVP2 / 50M Calcs
-# ------------------------------------------------------------
-CONTINENT_SHAPES = {
-    "Americas": "s",    # Square
-    "Europe": "o",      # Circle (Contagion Target)
-    "Asia": "^",        # Triangle Up
-    "EMEA": "p",        # Pentagon (Epicenter - Saudi/Gulf)
-    "Africa": "D",      # Diamond
-    "LatAm": "h",       # Hexagon
-    "Unknown": "v"      # Triangle Down
-}
-
-# Unified Palette - PC33 identified as EU-Banking (Indigo)
-SECTOR_PALETTE = {
-    # EPICENTER: Sovereign & Energy Stress (Reds)
-    "Energy": "#FF0000", "MSCI_Energy": "#FF0000", "WTI_Crude": "#FF0000",
-    "Commodities": "#D73027", "Gold": "#D73027", "Carbon_Price": "#7F0000",
-    
-    # TRANSMISSION: Financial & Credit (Oranges/Browns)
-    "Financials": "#F46D43", "MSCI_Financials": "#F46D43",
-    "Credit": "#FDAE61", "Credit_Spread": "#FDAE61",
-    "Real Estate": "#A65628", "MSCI_Real_Estate": "#A65628",
-    
-    # SYSTEMIC LIQUIDITY: EU-Banking (Deep Indigo)
-    "EU-Banking": "#30336b", "PC33": "#30336b", "Liquidity": "#30336b",
-    
-    # LIQUIDITY & FX: Pegs and Yields (Yellows/Greens)
-    "FX": "#FEE08B", "SAR_USD": "#FEE08B", "AED_USD": "#FEE08B",
-    "Rates": "#D9EF8B", "SA_3M_Proxy": "#D9EF8B", "US_3M_Bill": "#D9EF8B",
-    "Volatility": "#A6D96A", "VIX_Index": "#A6D96A",
-    
-    # EQUITY & REGIONAL (Blues)
-    "MSCI_Eurozone": "#4575B4", "Equity Eurozone": "#4575B4",
-    "MSCI_China": "#1B9E77", "Equity China": "#1B9E77",
-    
-    # DEFAULT
-    "Unknown": "#000000" 
-}
-
-def radial_layout(G, stress_dict, seed=42):
+def plot_risk_geometry_map(ricci_matrix, pc_profile, labels, save_path,**kwargs):
     """
-    Thresholds configured for MVP2.
+    Figure 2: Risk Geometry Map.
+    FINAL RESTORATION: Semantic IDs + Contagion Flows + Top N Filtering.
     """
-    rng = np.random.default_rng(seed)
-    nodes_sorted = sorted(G.nodes(), key=lambda n: stress_dict[n], reverse=True)
-    stresses = np.array([stress_dict[n] for n in nodes_sorted])
-    stresses_norm = (stresses - stresses.min()) / (stresses.max() - stresses.min() + 1e-9)
-    
-    pos = {}
-    angles = np.linspace(0, 2 * np.pi, len(nodes_sorted), endpoint=False)
-    for i, node in enumerate(nodes_sorted):
-        s = stresses_norm[i]
-        # Geometry of the Singularity
-        if s >= 0.75: r = 0.15      # CORE
-        elif s >= 0.40: r = 0.45    # INDUCED (Orange Zone)
-        else: r = 0.85              # PERIPHERY
-        
-        theta = angles[i] + rng.normal(0, 0.04)
-        jitter_r = r + rng.normal(0, 0.02)
-        pos[node] = np.array([jitter_r * np.cos(theta), jitter_r * np.sin(theta)])
-    return pos
-
-def plot_risk_geometry_map(contagion_matrix, torsion_values, outflow_values, pc_profile, 
-                           snapshot_date=None, max_links_per_pc=3, **kwargs):
     try:
-        # 1. Selection logic
-        stress_score = outflow_values - 0.5 * torsion_values
-        top_idx = np.argsort(stress_score)[-15:]
-        pc_sub = pc_profile.iloc[top_idx].copy().reset_index(drop=True)
-        C = contagion_matrix[top_idx][:, top_idx]
-        pcs = pc_sub["PC"].tolist()
+        # 1. Inputs
+        ricci_matrix = ricci_matrix  # Global matrix (not used directly here)
+        pc_profile = pc_profile            # Metadata with PC IDs
+        labels = labels
+        save_path = save_path
+        contagion_matrix = kwargs.get('contagion_matrix')  # The Force Flow Matrix
+        top_n = kwargs.get('top_n', 15)
+        outflow_values = kwargs.get('outflow_values')
+        # FIX DATE: On garantit une date valide pour le titre
+        snapshot_date = kwargs.get('snapshot_date')
+        if not snapshot_date:
+            snapshot_date = datetime.now().strftime("%Y-%m-%d")
+        analysis_date = snapshot_date
+        
+       
+        analysis_date = snapshot_date  # keep naming consistent with footer/title
 
-        G = nx.DiGraph()
-        G.add_nodes_from(pcs)
-        edges = []
-        for i in range(len(pcs)):
-            # Force EU-Banking Label (PC33)
-            if pc_sub.loc[i, "PC"] == "PC33":
-                pc_sub.loc[i, "Sector_Dominant"] = "EU-Banking"
-                pc_sub.loc[i, "Continent_Dominant"] = "Europe"
+        # 2. Safety Check for Columns (Handling Step 4 output)
+        stability_col = next(
+            (c for c in pc_profile.columns if 'Stability' in c or 'Ricci' in c),
+            None
+        )
+        # 3. Filtrage : On cherche le stress entre PC1 et PC60
+        # --- BLOC DE SÉLECTION ALPHA (BULLET-PROOF) ---
+        
+        # A. Extraction robuste du numéro de PC pour le filtrage PC1-PC60
+        full_scan_df = pc_profile.copy()
+        def extract_pc_num(pc_val):
+            try:
+                # Gère 'PC1', 'PC 01', 1, ou 1.0
+                digits = ''.join(filter(str.isdigit, str(pc_val)))
+                return int(digits) if digits else 999
+            except:
+                return 999
+
+        full_scan_df['pc_num_idx'] = full_scan_df['PC'].apply(extract_pc_num)
+        
+        # B. Filtrage du périmètre : Uniquement les 60 premières dimensions
+        target_range = full_scan_df[full_scan_df['pc_num_idx'] <= 60].copy()
+
+        # C. Identification et Nettoyage de la colonne de Stress (Ricci/Stability)
+        stability_col = next((c for c in target_range.columns if 'Stability' in c or 'Ricci' in c), None)
+
+        if stability_col:
+            # Conversion forcée en numérique pour éviter les erreurs de tri
+            target_range[stability_col] = pd.to_numeric(target_range[stability_col], errors='coerce')
             
-            # Force PC18 Epicenter
-            if pc_sub.loc[i, "PC"] == "PC18":
-                pc_sub.loc[i, "Sector_Dominant"] = "Energy"
-                pc_sub.loc[i, "Continent_Dominant"] = "EMEA"
-                
-            # Targets Overrides
-            if pc_sub.loc[i, "PC"] in ["PC24", "PC38"]:
-                pc_sub.loc[i, "Continent_Dominant"] = "Europe"
-
-            top_j = np.argsort(C[i])[-max_links_per_pc:]
-            for j in top_j:
-                if C[i][j] > 0: edges.append((pcs[i], pcs[j], C[i][j]))
-        
-        G.add_weighted_edges_from(edges)
-        stress_dict = {pcs[i]: outflow_values[top_idx[i]] for i in range(len(pcs))}
-        pos = radial_layout(G, stress_dict)
-
-        # 2. Figure Setup
-        fig = plt.figure(figsize=(16, 24), facecolor='white')
-        ax = fig.add_axes([0.05, 0.35, 0.90, 0.60])
-        ax.set_aspect("equal")
-        ax.axis("off")
-        
-        # TITLE
-        ax.set_title("EconoSysmographe - MVP2, 50 Millions Calculus\nSingularity Alert: June 2026 Sovereign Liquidity Collapse", 
-                     fontsize=28, fontweight="bold", pad=55)
-
-        # Draw Risk Zones (Corrected to #ff7f00 Orange)
-        for r, c in [(0.15, "#ff4d4d"), (0.45, "#ff7f00"), (0.85, "#4da6ff")]:
-            ax.add_artist(plt.Circle((0, 0), r, color=c, fill=False, linewidth=3, alpha=0.4, linestyle='--'))
-
-        # 3. Draw Flux
-        if edges:
-            max_w = max([w for _, _, w in edges])
-            for u, v, w in edges:
-                thickness = 7.0 * (w / max_w)
-                nx.draw_networkx_edges(G, pos, edgelist=[(u, v)], width=thickness, 
-                                       arrowstyle="-|>", arrowsize=35, 
-                                       edge_color="#2c3e50", alpha=0.4, ax=ax)
-
-        # 4. Draw Geometry Nodes
-        for i, pc in enumerate(pcs):
-            sector = str(pc_sub.loc[i, "Sector_Dominant"])
-            continent = pc_sub.loc[i, "Continent_Dominant"]
-            color = SECTOR_PALETTE.get(sector, SECTOR_PALETTE.get(f"MSCI_{sector}", "#000000"))
-            shape = CONTINENT_SHAPES.get(continent, "o")
-            size = 2500 * (outflow_values[top_idx[i]] / (outflow_values.max() + 1e-9)) + 1200
+            # Suppression des NaNs pour ne pas fausser le Top N
+            target_range = target_range.dropna(subset=[stability_col])
             
-            ax.scatter(pos[pc][0], pos[pc][1], s=size, c=color, marker=shape, 
-                       edgecolors="#1a1a1a", linewidths=2.5, zorder=5)
+            # Tri par Stress Maximum (Ricci le plus négatif = Instabilité maximale)
+            plot_df = target_range.sort_values(stability_col, ascending=True).head(top_n).copy()
+            logger.info(f"✅ Alpha Discovery: Top {top_n} stressed PCs selected from range PC1-PC60.")
+        else:
+            # Fallback sécurisé si aucune métrique de stress n'est trouvée
+            plot_df = target_range.head(top_n).copy()
+            logger.warning("⚠️ No Ricci/Stability column found. Falling back to default order.")
+
+        # --- CALCUL DES COORDONNÉES (GÉOMÉTRIE DE RICCI) ---
+
+        if stability_col and not plot_df[stability_col].empty:
+            s_vals = plot_df[stability_col].values
+            s_min, s_max = s_vals.min(), s_vals.max()
             
-            ax.text(pos[pc][0], pos[pc][1], pc, fontsize=14, color="white", fontweight="bold", 
-                    ha="center", va="center", zorder=6,
-                    path_effects=[pe.withStroke(linewidth=4, foreground="black")])
+            # Delta de sécurité pour éviter la division par zéro
+            denom = (s_max - s_min) if s_max != s_min else 1.0
+            
+            # LOGIQUE : Plus la valeur est négative (Stress), plus le point est proche de 0.9 (Périphérie)
+            # Plus la valeur est élevée (Stabilité), plus le point est proche de 0.2 (Centre)
+            radii = 0.2 + 0.7 * (1.0 - (s_vals - s_min) / denom)
+        else:
+            radii = np.linspace(0.8, 0.2, len(plot_df))
 
-        # 5. LEGEND & FOOTER (Harmonized Orange)
-        footer = fig.add_axes([0.05, 0.05, 0.90, 0.25])
-        footer.axis("off")
-        
-        # Sector Legend
-        used_sectors = sorted(list(set(pc_sub["Sector_Dominant"])))
-        sec_handles = [Line2D([0], [0], marker='o', color='white', markerfacecolor=SECTOR_PALETTE.get(s, "#000000"), 
-                              markersize=12, label=s, linestyle='') for s in used_sectors]
-        
-        leg1 = footer.legend(handles=sec_handles, title="ACTIVE SECTOR HEATMAP", loc="upper left", 
-                             bbox_to_anchor=(0.0, 1.05), ncol=2, fontsize=10, frameon=False)
-        footer.add_artist(leg1)
+        theta = np.linspace(0, 2 * np.pi, len(plot_df), endpoint=False)
+        plot_df['x'] = radii * np.cos(theta)
+        plot_df['y'] = radii * np.sin(theta)
 
-        # Geography Legend
-        cont_handles = [Line2D([0], [0], marker=CONTINENT_SHAPES[c], color='black', markerfacecolor='white', 
-                               markersize=12, label=c, linestyle='') for c in sorted(CONTINENT_SHAPES.keys())]
-        
-        leg2 = footer.legend(handles=cont_handles, title="GEOGRAPHIC ORIGIN", loc="upper left", 
-                             bbox_to_anchor=(0.45, 1.05), ncol=1, fontsize=10, frameon=False)
-        footer.add_artist(leg2)
+        # 4. Figure Setup (Matching Fig 1 standards)
+        fig, ax = plt.subplots(figsize=(12, 12), facecolor='white')
+        ax.set_aspect('equal')
 
-        # Systemic Legend (Restored Flux & Harmonized Orange)
-        risk_handles = [
-            Line2D([0], [0], color="#ff4d4d", lw=5, label="CORE: Sudden Stop Impact"),
-            Line2D([0], [0], color="#ff7f00", lw=5, label="INDUCED: Transmission Zone"),
-            Line2D([0], [0], color="#4da6ff", lw=5, label="PERIPHERY: Targeted Assets"),
-            Line2D([0], [0], color="#2c3e50", lw=2, marker='>', markersize=10, label="CONTAGION FLUX (Attack)")
-        ]
-        
-        footer.legend(handles=risk_handles, title="SYSTEMIC DYNAMICS", loc="upper left", 
-                      bbox_to_anchor=(0.70, 1.05), fontsize=10, frameon=False)
+        # Draw Background Radial Zones
+        config = labels['layouts']['fig2_radial']
+        for zone in config.values():
+            circle = plt.Circle(
+                (0, 0),
+                zone['radius'],
+                color=zone['color'],
+                fill=False,
+                ls='--',
+                alpha=0.3
+            )
+            ax.add_artist(circle)
+            # ax.text(0, zone['radius'] + 0.02, zone['label'],
+            #         color=zone['color'], weight='bold',
+            #         ha='center', fontsize=9)
 
-        return fig, ax
+        # 5. Position Calculation
+        stability_vals = (
+            plot_df[stability_col].values
+            if stability_col
+            else np.linspace(0, 1, len(plot_df))
+        )
+        radii = 0.15 + 0.75 * (
+            1.0 - (stability_vals - stability_vals.min())
+            / (stability_vals.max() - stability_vals.min() + 1e-9)
+        )
+        theta = np.linspace(0, 2 * np.pi, len(plot_df), endpoint=False)
+
+        plot_df['x'] = radii * np.cos(theta)
+        plot_df['y'] = radii * np.sin(theta)
+
+        # Create a mapping for contagion lines [PC_ID -> Coordinates]
+        coords = {(row['PC']): (row['x'], row['y']) for _, row in plot_df.iterrows()}
+        pc_list = plot_df['PC'].tolist()
+
+        # 6. Restore Contagion Flows (Aligned with Fig1 logic)
+        if contagion_matrix is not None:
+            all_pcs = pc_profile['PC'].tolist()
+
+            # Dynamic normalisation
+            abs_mat = np.abs(contagion_matrix)
+            fmin, fmax = abs_mat.min(), abs_mat.max()
+            threshold = np.percentile(abs_mat, 85)  # Top 15% of forces
+
+            for i_id in pc_list:
+                for j_id in pc_list:
+                    if all_pcs.index(i_id) < all_pcs.index(j_id):
+
+                        idx_i = all_pcs.index(i_id)
+                        idx_j = all_pcs.index(j_id)
+
+                        force = abs_mat[idx_i, idx_j]
+                        if force < threshold:
+                            continue
+
+                        # Normalisation
+                        force_norm = (force - fmin) / (fmax - fmin + 1e-9)
+
+                        # Institutional style (line width and transparency)
+                        lw = 1 + 4 * force_norm
+                        alpha = 0.25 + 0.55 * force_norm
+
+                        # Determine direction based on outflow (higher → lower)
+                        if outflow_values is not None and outflow_values[idx_i] > outflow_values[idx_j]:
+                            src, dst = coords[i_id], coords[j_id]
+                        else:
+                            src, dst = coords[j_id], coords[i_id]
+
+                        # Draw directional contagion arrow
+                        ax.annotate(
+                            "",
+                            xy=dst,
+                            xytext=src,
+                            arrowprops=dict(
+                                arrowstyle="->",
+                                color="gray",
+                                lw=lw,
+                                alpha=alpha
+                            ),
+                            zorder=1
+                        )
+
+        # 7. Render Semantic Nodes
+        for _, row in plot_df.iterrows():
+            sector_color = labels['sectors'].get(
+                row['Sector'],
+                labels['sectors']['Unknown']
+            )
+            marker_style = labels['continents'].get(
+                row['Country'],
+                labels['continents'].get(
+                    row['Continent'],
+                    labels['continents']['Unknown']
+                )
+            )
+
+            ax.scatter(
+                row['x'], row['y'],
+                c=sector_color,
+                marker=marker_style,
+                s=800,
+                edgecolors='black',
+                zorder=5
+            )
+            ax.text(
+                row['x'], row['y'],
+                str((row['PC'])),
+                color='white',
+                ha='center', va='center',
+                weight='bold', fontsize=11,
+                zorder=6
+            )
+
+        # 8. Legend & Footer
+        _add_legend(ax, labels)
+        _add_footer(fig, labels, analysis_date)
+
+        ax.set_xlim(-1.1, 1.1)
+        ax.set_ylim(-1.3, 1.1)
+        ax.axis('off')
+
+        plt.title(
+            f"{labels['titles']['fig2']}\nRisk Snapshot: {analysis_date}",
+            fontsize=18,
+            weight='bold',
+            pad=30
+        )
+
+        plt.savefig(save_path, dpi=300, bbox_inches='tight')
+        plt.close()
+        logger.info(f"✅ FIG 2 successfully restored with Contagion Flows: {save_path}")
+        return True
+
     except Exception as e:
-        logger.error(f"Render Error: {e}")
-        return None, None
+        logger.error(f"💥 FIG 2 failed: {e}", exc_info=True)
+        return False
+
+
+def _add_legend(ax, labels):
+    s_el = [
+        Line2D(
+            [0], [0],
+            marker='o',
+            color='w',
+            label=s,
+            mfc=c,
+            ms=10
+        )
+        for s, c in labels['sectors'].items()
+        if s != "Unknown"
+    ]
+
+    g_el = [
+        Line2D(
+            [0], [0],
+            marker=m,
+            color='w',
+            label=g,
+            mfc='gray',
+            ms=10,
+            mec='k'
+        )
+        for g, m in labels['continents'].items()
+        if g not in ["Unknown", "Global"]
+    ]
+
+    l1 = ax.legend(
+        handles=s_el,
+        title="Sectors",
+        loc="lower left",
+        bbox_to_anchor=(-0.1, -0.18),
+        ncol=2,
+        fontsize=8
+    )
+    ax.add_artist(l1)
+
+    ax.legend(
+        handles=g_el,
+        title="Geography",
+        loc="lower right",
+        bbox_to_anchor=(1.1, -0.18),
+        ncol=2,
+        fontsize=8
+    )
+
+
+def _add_footer(fig, labels, date):
+    f_text = f"{labels['footer']['source']} | {labels['footer']['generated_prefix']}: {date}"
+    fig.text(
+        0.5, 0.04,
+        f_text,
+        ha='center',
+        fontsize=10,
+        color='gray',
+        weight='bold'
+    )

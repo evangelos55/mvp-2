@@ -1,0 +1,35 @@
+2026-02-19 18:34:52,394 [INFO] --- [STEP 1/14] INITIALIZATION & CONTEXT SETUP ---
+2026-02-19 18:34:52,394 [INFO] Project root: /Users/evangelos/OMAV/mvp-2
+2026-02-19 18:34:52,394 [INFO] Archive directory: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_183452
+2026-02-19 18:34:52,763 [INFO] --- [STEP 2/14] SCHEMA VALIDATION (ZERO-TRUST) ---
+2026-02-19 18:34:54,038 [INFO] 🔒 Schema OK: geometry_data.csv
+2026-02-19 18:34:54,117 [INFO] 🔒 Schema OK: pca_loadings.csv
+2026-02-19 18:34:55,198 [INFO] 🔒 Schema OK: pca_factors.csv
+2026-02-19 18:34:55,247 [INFO] 🔒 Schema OK: continent_map.csv
+2026-02-19 18:34:55,295 [INFO] 🔒 Schema OK: sector_map.csv
+2026-02-19 18:34:55,295 [INFO] --- [STEP 2/14] ALL INPUT SCHEMAS PASSED ---
+2026-02-19 18:34:55,295 [INFO] --- [STEP 3/14] LOADING ALPHA GEOMETRIC ENGINE ---
+2026-02-19 18:34:55,310 [INFO] --- [STEP 4/14] EXTRACTING PC METADATA ---
+2026-02-19 18:34:55,356 [ERROR] FATAL ERROR IN REPORTING PIPELINE: 'Country'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 3641, in get_loc
+    return self._engine.get_loc(casted_key)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "pandas/_libs/index.pyx", line 168, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 197, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7668, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7676, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'Country'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 177, in run_certified_pipeline
+    pc_meta["Country"] = pc_meta["Country"].fillna("Unknown")
+                         ~~~~~~~^^^^^^^^^^^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/core/frame.py", line 4378, in __getitem__
+    indexer = self.columns.get_loc(key)
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 3648, in get_loc
+    raise KeyError(key) from err
+KeyError: 'Country'
+2026-02-19 18:34:55,376 [INFO] --- [STEP 14/14] WORKFLOW END. Archive: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_183452 ---

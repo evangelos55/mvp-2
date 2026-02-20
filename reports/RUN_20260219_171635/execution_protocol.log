@@ -1,0 +1,41 @@
+2026-02-19 17:16:35,009 [INFO] --- [STEP 1/14] INITIALIZATION & CONTEXT SETUP ---
+2026-02-19 17:16:35,010 [INFO] Project root: /Users/evangelos/OMAV/mvp-2
+2026-02-19 17:16:35,010 [INFO] Archive directory: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_171635
+2026-02-19 17:16:35,347 [INFO] --- [STEP 2/14] SCHEMA VALIDATION (ZERO-TRUST) ---
+2026-02-19 17:16:36,567 [INFO] 🔒 Schema OK: geometry_data.csv
+2026-02-19 17:16:36,645 [INFO] 🔒 Schema OK: pca_loadings.csv
+2026-02-19 17:16:37,740 [INFO] 🔒 Schema OK: pca_factors.csv
+2026-02-19 17:16:37,793 [INFO] 🔒 Schema OK: continent_map.csv
+2026-02-19 17:16:37,845 [INFO] 🔒 Schema OK: sector_map.csv
+2026-02-19 17:16:37,845 [INFO] --- [STEP 2/14] ALL INPUT SCHEMAS PASSED ---
+2026-02-19 17:16:37,845 [INFO] --- [STEP 3/14] LOADING ALPHA GEOMETRIC ENGINE ---
+2026-02-19 17:16:37,881 [INFO] --- [STEP 4/14] EXTRACTING PC METADATA ---
+2026-02-19 17:16:37,920 [ERROR] FATAL ERROR IN REPORTING PIPELINE: [Errno 2] No such file or directory: '/Users/evangelos/OMAV/mvp-2/data/reference/country_map.csv'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 136, in run_certified_pipeline
+    country_map = pd.read_csv(PROJECT_ROOT / "data/reference/country_map.csv")
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 873, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 300, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1645, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1904, in _make_engine
+    self.handles = get_handle(
+                   ~~~~~~~~~~^
+        f,
+        ^^
+    ...<6 lines>...
+        storage_options=self.options.get("storage_options", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/common.py", line 926, in get_handle
+    handle = open(
+        handle,
+    ...<3 lines>...
+        newline="",
+    )
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/evangelos/OMAV/mvp-2/data/reference/country_map.csv'
+2026-02-19 17:16:37,947 [INFO] --- [STEP 14/14] WORKFLOW END. Archive: /Users/evangelos/OMAV/mvp-2/reports/RUN_20260219_171635 ---

@@ -1,7 +1,7 @@
 {
   "titles": {
     "fig1": "Global Geometric Cone",
-    "fig2": "Risk Geometry Map",
+    "fig2": "Risk Geometry Map (Global-to-Local)",
     "fig3": "Full Ricci Tomography",
     "fig4": "Contagion Force Network",
     "fig5": "Systemic Stress Report",
@@ -26,6 +26,9 @@
     "Rates": "#D9EF8B",
     "Volatility": "#A6D96A",
     "Equity": "#4575B4",
+    "PE_STARTUP_FLOW": "#9b59b6",
+    "BANKING_LIQUIDITY": "#30336b",
+    "Private Equity": "#9b59b6",
     "Unknown": "#000000"
   },
 
@@ -36,11 +39,28 @@
     "EMEA": "p",
     "Africa": "D",
     "LatAm": "h",
+    "Global": "8",
+    "USA": "s",
+    "Germany": "o",
+    "France": "o",
+    "Spain": "o",
+    "Portugal": "o",
+    "United Kingdom": "o",
+    "Switzerland": "o",
+    "Belgium": "o",
     "Unknown": "v"
   },
 
+  "layouts": {
+    "fig2_radial": {
+      "core": {"threshold": 0.75, "radius": 0.15, "color": "#ff0000", "label": "CORE"},
+      "induced": {"threshold": 0.40, "radius": 0.45, "color": "#ff7f00", "label": "INDUCED"},
+      "periphery": {"threshold": 0.0, "radius": 0.85, "color": "#4da6ff", "label": "PERIPHERY"}
+    }
+  },
+
   "footer": {
-    "source": "Risk Geometry Analytics",
-    "generated_prefix": "Generated"
+    "source": "Alpha Geometric Engine | Risk Analytics",
+    "generated_prefix": "Analysis Date"
   }
 }
