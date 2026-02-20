@@ -1,0 +1,20 @@
+2026-02-20 15:54:37,133 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_20260220_155437 ---
+2026-02-20 15:54:37,133 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-20 15:54:37,148 [INFO] ✅ Data Vault initialized (Arrow-ready structure).
+2026-02-20 15:54:37,148 [INFO] --- [STEP 2/14] SCHEMA VALIDATION ---
+2026-02-20 15:54:37,149 [INFO] 🔒 Zero-Trust Validation: OK.
+2026-02-20 15:54:37,149 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-20 15:54:37,157 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-20 15:54:37,158 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: plot_geometric_cone() missing 1 required positional argument: 'pc_meta'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 96, in run_strategic_pipeline
+    plot_geometric_cone(
+    ~~~~~~~~~~~~~~~~~~~^
+        Dp=np.abs(pc_enriched['Stability'].values),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        snapshot_date=analysis_date
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: plot_geometric_cone() missing 1 required positional argument: 'pc_meta'

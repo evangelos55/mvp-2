@@ -61,6 +61,8 @@
 
   "footer": {
     "source": "Alpha Geometric Engine | Risk Analytics",
-    "generated_prefix": "Analysis Date"
+    "generated_prefix": "Analysis Date",
+    "confidentiality": "Confidential - Institutional Use Only",
+    "disclaimer": "Radius (r): 0 = Geometric Rest | 1 = Singularity Wall"
   }
 }

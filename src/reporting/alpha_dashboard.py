@@ -1,90 +1,75 @@
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
-import seaborn as sns
+import pandas as pd
+from datetime import datetime
+import logging
 
-def generate_alpha_dashboard(ricci_matrix, pc_meta, save_path, snapshot_date):
+logger = logging.getLogger(__name__)
+
+def generate_alpha_dashboard(ricci_matrix, pc_meta, save_path, **kwargs):
     """
-    Alpha Geometry Dashboard – Structural Risk & Resilience for Asset Management.
+    Figure 6: Multi-View Alpha Dashboard.
+    FINAL TQM INTEGRATION: Uses enriched metadata and Ricci-driven alerts.
     """
     try:
-        plt.style.use("seaborn-v0_8-darkgrid")
-        fig = plt.figure(figsize=(16, 11))
-        gs = fig.add_gridspec(2, 2, height_ratios=[1, 1], hspace=0.3)
+        # 1. DATA PREPARATION (Uses enriched data from orchestrator)
+        df = pc_meta.copy()
+        analysis_date = kwargs.get('snapshot_date') or datetime.now().strftime("%Y-%m-%d")
+        
+        # Ensure Stability column exists (from Ricci diagonal) 
+        stability_col = next((c for c in df.columns if 'Stability' in c or 'Ricci' in c), None)
+        
+        # 2. ALPHA SCAN (PC1-PC60) - Select Top 10 most critical components
+        df['pc_idx'] = df['PC'].apply(lambda x: int(''.join(filter(str.isdigit, str(x)))) if any(c.isdigit() for c in str(x)) else 999)
+        alpha_pool = df[df['pc_idx'] <= 60].copy()
+        
+        # Sort by maximum stress (most negative Ricci) 
+        critical_pcs = alpha_pool.sort_values(stability_col, ascending=True).head(10)
 
-        # DATA PREPARATION
-        ricci_diag = np.diag(ricci_matrix)
-        df_ricci = pd.DataFrame({
-            "PC": np.arange(1, len(ricci_diag) + 1),
-            "Ricci": ricci_diag
-        })
-        df_merged = df_ricci.merge(pc_meta[["PC", "Asset", "Country", "Sector"]], on="PC", how="left")
+        # 3. FIGURE LAYOUT (3-Pane Strategy)
+        fig = plt.figure(figsize=(20, 14), facecolor='white')
+        gs = fig.add_gridspec(2, 2, height_ratios=[1.2, 1], hspace=0.3)
 
-        # --------------------------------------------------------
-        # 1) CROSS-COUNTRY RISK MAP (Ricci Connectivity)
-        # --------------------------------------------------------
+        # --- PANE A: GEOMETRIC RESILIENCE (Ricci Spectrum) ---
         ax1 = fig.add_subplot(gs[0, 0])
-        df_geo_matrix = pd.DataFrame(ricci_matrix, 
-                                     index=pc_meta['Country'][:len(ricci_matrix)], 
-                                     columns=pc_meta['Country'][:len(ricci_matrix)])
-        geo_pivot = df_geo_matrix.groupby(level=0).mean().T.groupby(level=0).mean()
-        
-        sns.heatmap(geo_pivot, cmap="RdYlGn", center=0.0, annot=True, fmt=".2f", ax=ax1)
-        ax1.set_title("CROSS-COUNTRY RISK MAP (Geometric Stability)", fontsize=12, fontweight='bold')
+        resilience = alpha_pool.sort_values('pc_idx')
+        ax1.fill_between(resilience['pc_idx'], resilience[stability_col], color='#4A90E2', alpha=0.3)
+        ax1.plot(resilience['pc_idx'], resilience[stability_col], color='#1B1464', lw=2, marker='o', ms=4)
+        ax1.axhline(y=0, color='black', linestyle='-', alpha=0.5)
+        ax1.set_title("Systemic Geometric Resilience (PC1-PC60)", fontsize=14, weight='bold')
+        ax1.set_ylabel("Ricci Curvature (Stability)")
 
-        # --------------------------------------------------------
-        # 2) SYSTEMIC HEALTH (Ricci Curvature Distribution)
-        # --------------------------------------------------------
+        # --- PANE B: CRITICAL ALPHA SIGNALS (Top Stressed) ---
         ax2 = fig.add_subplot(gs[0, 1])
-        sns.kdeplot(df_merged['Ricci'], fill=True, color="steelblue", ax=ax2)
-        ax2.axvline(0, color='red', linestyle='--', label="Fragility Threshold")
-        ax2.set_title("SYSTEMIC HEALTH (Curvature Distribution)", fontsize=12)
-        ax2.set_xlabel("Ricci Index")
-        ax2.legend()
+        ax2.axis('off')
+        ax2.set_title("Strategic Allocation Signals (Top Stress)", fontsize=14, weight='bold')
         
-        # --------------------------------------------------------
-        # 3) GEOMETRIC RESILIENCE BY MARKET
-        # --------------------------------------------------------
-        ax3 = fig.add_subplot(gs[1, 0])
-        target_countries = ['Germany', 'France', 'Spain', 'Portugal', 'United Kingdom', 'Global']
-        df_target = df_merged[df_merged['Country'].isin(target_countries)]
-        
-        country_resilience = df_target.groupby("Country")["Ricci"].mean().sort_values()
-        colors = ['#e74c3c' if x < 0 else '#2ecc71' for x in country_resilience]
-        
-        country_resilience.plot(kind="barh", ax=ax3, color=colors)
-        ax3.set_title("GEOMETRIC RESILIENCE BY MARKET (Higher = Safer)", fontsize=12, fontweight='bold')
-        ax3.set_xlabel("Ricci Stability Index")
+        # Table data: PC, Sector, Stability Score
+        table_data = critical_pcs[['PC', 'Sector', stability_col]].values.tolist()
+        table = ax2.table(cellText=table_data, colLabels=['Component', 'Sector', 'Stress Score'], 
+                          loc='center', cellLoc='center')
+        table.auto_set_font_size(False)
+        table.set_fontsize(10)
+        table.scale(1, 2)
 
-        # --------------------------------------------------------
-        # 4) ALPHA SIGNALS: STRATEGIC ALLOCATION
-        # --------------------------------------------------------
-        ax4 = fig.add_subplot(gs[1, 1])
-        ax4.axis("off")
-        
-        df_alpha = df_merged.sort_values("Ricci")
-        
-        ax4.text(0.0, 0.95, "STRATEGIC ALLOCATION SIGNALS", fontsize=13, fontweight="bold", color="#2c3e50")
-        
-        # RISK ZONE
-        ax4.text(0.0, 0.82, "🚨 CRITICAL ALERTS (Exit / Hedge)", fontweight="bold", color="#c0392b")
-        stress = df_alpha.head(3)
-        for i, (_, row) in enumerate(stress.iterrows()):
-            ax4.text(0.05, 0.74 - (i*0.07), f"• {row['Asset']} ({row['Country']}): Structural Fragility Identified", fontsize=11)
+        # --- PANE C: CONTAGION SUMMARY (Placeholder for Outflow) ---
+        ax3 = fig.add_subplot(gs[1, :])
+        # Simple bar chart showing the stress impact per sector
+        sector_stress = alpha_pool.groupby('Sector')[stability_col].mean().sort_values()
+        sector_stress.plot(kind='barh', color='#A3CB38', ax=ax3)
+        ax3.set_title("Average Geometric Stress by Sector", fontsize=14, weight='bold')
+        ax3.set_xlabel("Mean Ricci Curvature")
 
-        # OPPORTUNITY ZONE
-        ax4.text(0.0, 0.50, "💎 ALPHA OPPORTUNITIES (Buy / Overweight)", fontweight="bold", color="#27ae60")
-        stable = df_alpha.tail(3)
-        for i, (_, row) in enumerate(stable.iterrows()):
-            ax4.text(0.05, 0.42 - (i*0.07), f"• {row['Asset']} ({row['Country']}): Robust Market Structure", fontsize=11)
-            
-        ax4.text(0.0, 0.15, f"Source: AlphaGeometricEngine | Snapshot: {snapshot_date}", fontsize=9, style='italic')
+        # 4. FOOTER & BRANDING
+        plt.suptitle(f"ALPHA STRATEGIC DASHBOARD | {analysis_date}", fontsize=22, weight='bold', y=0.96)
+        plt.figtext(0.5, 0.02, "Alpha Geometric Engine | Risk Analytics Division | Confidential", 
+                    ha='center', fontsize=12, weight='bold', color='gray')
 
-        plt.tight_layout()
-        fig.savefig(save_path, dpi=300)
-        plt.close(fig)
+        plt.savefig(save_path, dpi=300, bbox_inches='tight')
+        plt.close()
+        logger.info(f"FIG 6 Dashboard generated successfully: {save_path}")
         return True
 
     except Exception as e:
-        print(f"[ERROR] Alpha dashboard failed: {e}")
+        logger.error(f"Error generating Alpha Dashboard: {e}", exc_info=True)
         return False

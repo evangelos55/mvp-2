@@ -1,0 +1,31 @@
+2026-02-20 15:47:35,627 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_20260220_154735 ---
+2026-02-20 15:47:35,628 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-20 15:47:35,629 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: [Errno 2] No such file or directory: '/Users/evangelos/OMAV/mvp-2/data/geometry_data.csv'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 48, in run_strategic_pipeline
+    "geometry": pd.read_csv(DATA_DIR / "geometry_data.csv"),
+                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 873, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 300, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1645, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1904, in _make_engine
+    self.handles = get_handle(
+                   ~~~~~~~~~~^
+        f,
+        ^^
+    ...<6 lines>...
+        storage_options=self.options.get("storage_options", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/common.py", line 926, in get_handle
+    handle = open(
+        handle,
+    ...<3 lines>...
+        newline="",
+    )
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/evangelos/OMAV/mvp-2/data/geometry_data.csv'
