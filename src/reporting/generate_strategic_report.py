@@ -21,6 +21,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SRC_PATH = PROJECT_ROOT / "src"
 
+
 # Injection du dossier source pour les imports (manifold_geometry, visualize_cone, etc.)
 if str(SRC_PATH) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -42,15 +43,19 @@ def load_runtime_config(runtime_filename="run_euro_alternative_100.json"):
         return json.load(f)
 
 # --- LOGGING SETUP ---
-# On initialise un logger temporaire avant d'avoir le RUN_ID du runtime
 logger = logging.getLogger("TQM_REPORTING")
 logger.setLevel(logging.INFO)
+
 
 def run_strategic_pipeline():
     try:
         # --- INITIALISATION VIA RUNTIME ---
         runtime = load_runtime_config()
-        RUN_ID = runtime["runtime_id"]
+
+        # Ajout de l'horodatage (format: YYYYMMDD_HHMMSS)
+        # On préserve le RUN_ID d'origine (ex: RUN_EURO_ALT_100_V1) tout en le rendant unique
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        RUN_ID = f"{runtime['runtime_id']}_{timestamp}"
 
         # Configuration des dossiers à partir du runtime
         DATA_DIR = PROJECT_ROOT / Path(runtime["paths"]["vault_root"])
@@ -182,7 +187,19 @@ def run_strategic_pipeline():
         else:
             pc_enriched = df_biz # Fallback if disabled
 
+        # DIAGNOSTIC DES DONNÉES BRUTES (À insérer après le Step 4 ou 5)
+        dp_raw = vault["business_enriched"].to_pandas()['Dp'].values
+        ricci_raw = vault["business_enriched"].to_pandas()['Stability'].values
 
+        logger.info("--- [DEBUG] RAW GEOMETRIC DATA CHECK ---")
+        logger.info(f"📊 Dp (Rao) -> Min: {np.min(dp_raw):.6f} | Max: {np.max(dp_raw):.6f} | Mean: {np.mean(dp_raw):.6f}")
+        logger.info(f"📊 Dp Std Dev: {np.std(dp_raw):.8f}")
+        logger.info(f"📊 Ricci (Stability) -> Min: {np.min(ricci_raw):.2e} | Max: {np.max(ricci_raw):.2e}")
+
+        # Affichage des 5 premiers PC pour vérifier l'alignement
+        sample_check = vault["business_enriched"].to_pandas()[['PC', 'Dp', 'Stability']].head(5)
+        print("\n[SAMPLE DATA VIEW]")
+        print(sample_check)
         # ============================================================
         # STEP 6 — FIGURE 1: GEOMETRIC CONE
         # ============================================================

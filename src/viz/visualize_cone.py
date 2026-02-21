@@ -22,33 +22,41 @@ def plot_geometric_cone(pc_meta, **kwargs):
         Ricci = pc_meta['Stability'].values
         pc_labels = pc_meta['PC'].tolist()
         N = len(Dp)
-        # Extraction sécurisée des paramètres optionnels
+
+        # Secure extraction of optional parameters
         snapshot_date = kwargs.get('snapshot_date', datetime.today().strftime("%Y-%m-%d"))
 
-        # Strict normalization: Wall = 1
-        Dp_max = np.max(Dp) if np.max(Dp) > 1e-7 else 1.0
-        r = Dp / Dp_max  # Normalized radius in [0, 1]
+        # --- DIFFERENTIAL RELIEF CORRECTION (THE "BREATH" FIX) ---
+        # 1. We switch to differential mapping to reveal the 0.4% variance
+        dp_min, dp_max = np.min(Dp), np.max(Dp)
+        dp_range = dp_max - dp_min
 
-        # Dynamic point size (larger near the wall)
+        if dp_range > 1e-7:
+            # We map the relative spread [min, max] to the visual radius [0.15, 0.95]
+            # This forces the most stable PC to the center and the most stressed to the wall
+            r_linear = 0.15 + 0.80 * ((Dp - dp_min) / dp_range)
+        else:
+            r_linear = np.ones(N) * 0.5 # Fallback for uniform data
+
+        # 2. Riemannian expansion to avoid overcrowding near the wall
+        r = np.power(r_linear, 0.8)
+
+        # 3. Dynamic size for 93 points (Smaller scale to prevent overlaps)
         survival = 1 - r
-        size = 800 * (1 / (survival + 0.1)) # Optimized scale for 44 series
-        size = np.clip(size, 150,1000)
-        # Angular placement
-        theta = np.linspace(0, 2 * np.pi, N, endpoint=False)
-        
-        # Ricci Diverging Palette (Fragility vs Resilience)
-        rc_min, rc_max = float(np.min(Ricci)), float(np.max(Ricci))
-        # On utilise un percentile ou un seuil de robustesse pour éviter l'écrasement par les outliers
-        # On définit une limite symétrique basée sur la déviation standard ou les extrêmes raisonnables
-        limit = max(abs(rc_min), abs(rc_max), 1e-5)
-        # Si une singularité est détectée (ex: -1e9), on capte l'échelle pour garder du détail
-        # sur les PC moins stressés.
-        if limit > 100:
-                limit = np.percentile(np.abs(Ricci), 95) # On sature les 5% les plus extrêmes pour voir le reste
-        vmin = rc_min if rc_min < 0 else -1e-6
-        vmax = rc_max if rc_max > 0 else 1e-6
+        size = 450 * (1 / (survival + 0.2))
+        size = np.clip(size, 80, 550)
 
-        norm = TwoSlopeNorm(vcenter=0, vmin=vmin, vmax=vmax)
+        # 4. RESTORATION OF THETA (Angular placement for 93 PC)
+        # This defines the circular distribution around the Barycentre
+        theta = np.linspace(0, 2 * np.pi, N, endpoint=False)
+
+        # --- RICCI COLOR CONTRAST (THE "STRETCH" FIX) ---
+        # Your Ricci values are huge (-5e10). We must use a robust percentile
+        # to ensure PC4, PC5 etc. aren't just white points.
+        rc_limit = np.percentile(np.abs(Ricci), 90)
+        if rc_limit < 1e-5: rc_limit = 1e-3
+
+        norm = TwoSlopeNorm(vcenter=0, vmin=-rc_limit, vmax=rc_limit)
         cmap = plt.cm.seismic
 
         # 2. Figure Setup (Institutional Layout)
@@ -58,7 +66,7 @@ def plot_geometric_cone(pc_meta, **kwargs):
         ax.axis("off")
 
         # Upper Title
-        ax.set_title(f"EconoSysmographe - MVP2, 50 Millions Calculus\nStability Cone: Singularities & Topological Walls", 
+        ax.set_title(f"EconoSysmographe - MVP2, 100 Millions Calculus\nStability Cone: Singularities & Topological Walls",
                      fontsize=26, fontweight="bold", pad=45)
 
         # 3. Drawing the Geometry
@@ -70,6 +78,11 @@ def plot_geometric_cone(pc_meta, **kwargs):
         # Stability Wall (r = 1)
         wall = plt.Circle((0, 0), 1, color="#e41a1c", fill=False, linewidth=3.5, linestyle="--", alpha=0.8)
         ax.add_artist(wall)
+
+        # --- CRITICAL: Set limits to ensure the circle is not clipped ---
+        ax.set_xlim(-1.1, 1.1)
+        ax.set_ylim(-1.1, 1.1)
+
         ax.text(0, -1.15, "STABILITY WALL (r = 1)", ha="center", va="top", 
                 color="#e41a1c", fontsize=15, fontweight="bold")
 
@@ -91,7 +104,7 @@ def plot_geometric_cone(pc_meta, **kwargs):
                     path_effects=[pe.withStroke(linewidth=2, foreground="black" if text_col=="white" else "white")])
 
         # 4. Institutional Footer
-        footer = fig.add_axes([0.05, 0.05, 0.90, 0.25])
+        footer = fig.add_axes([0.05, 0.02, 0.90, 0.25])
         footer.axis("off")
 
         # Centered Source Line
@@ -118,15 +131,15 @@ def plot_geometric_cone(pc_meta, **kwargs):
             Line2D([0], [0], marker='o', color='white', markerfacecolor='#2166ac', markersize=12, label='Resilience (Expansion)')
         ]
         footer.legend(handles=risk_h, title="CURVATURE DYNAMICS", loc="upper left", 
-                      bbox_to_anchor=(0.42, 0.88), fontsize=10, frameon=False)
+                      bbox_to_anchor=(0.40, 0.88), fontsize=10, frameon=False)
 
         # Column 3: The Wall definition
         wall_h = [Line2D([0], [0], color="#e41a1c", lw=3, linestyle="--", label="Critical Singularity Wall")]
         footer.legend(handles=wall_h, title="SAFETY THRESHOLD", loc="upper left", 
-                      bbox_to_anchor=(0.75, 0.88), fontsize=10, frameon=False)
+                      bbox_to_anchor=(0.73, 0.88), fontsize=10, frameon=False)
 
         # Colorbar integrated on the side of the footer for technical precision
-        cax = fig.add_axes([0.92, 0.38, 0.02, 0.54])
+        cax = fig.add_axes([1.0, 0.38, 0.02, 0.54])
         cbar = plt.colorbar(sc, cax=cax)
         cbar.set_label("Ricci Curvature Value", fontsize=11, fontweight="bold")
 
