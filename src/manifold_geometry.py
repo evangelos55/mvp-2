@@ -5,6 +5,11 @@ from scipy.linalg import logm, expm
 import geomstats.geometry.spd_matrices as spd
 from geomstats.learning.frechet_mean import FrechetMean
 
+import numpy as np
+import logging
+
+
+
 
 # --- Setup Logger ---
 logger = logging.getLogger(__name__)
@@ -307,3 +312,42 @@ def compute_dp_per_factor(matrix_any_dim):
         distances[i] = abs(np.log(var_i) - np.log(mean_var))
 
     return distances
+
+
+def compute_rao_distance_per_pc(spd_matrix):
+    """
+    Computes the Riemannian Rao Distance for each Principal Component.
+    Measures the geodesic distance on the SPD manifold between the
+    Identity matrix and the variance contribution of each PC.
+    """
+    try:
+        dim = spd_matrix.shape[0]
+        # Initialize the SPD space and the Affine-Invariant metric (Rao)
+        spd_space = spd.SPDMatrices(n=dim)
+        metric = spd.SPDAffineMetric(space=spd_space)
+
+        # Reference point: Identity matrix (Barycenter of total diversification)
+        identity = np.eye(dim)
+
+        distances = np.zeros(dim)
+        epsilon = 1e-6 # Numerical safeguard for SPD manifold boundary
+
+        for i in range(dim):
+            # Isolate the contribution of PC_i
+            # We build a rank-1 matrix from the variance of the PC
+            pc_var = spd_matrix[i, i]
+            e_i = np.zeros((dim, 1))
+            e_i[i, 0] = 1.0
+
+            # Construct a valid SPD point by adding epsilon to the rank-1 projection
+            pc_point = (pc_var * np.outer(e_i, e_i)) + (identity * epsilon)
+
+            # Compute the Geodesic Rao Distance
+            distances[i] = metric.dist(identity, pc_point)
+
+        logger.info(f"✅ Rao distances computed for {dim} dimensions.")
+        return distances
+
+    except Exception as e:
+        logger.error(f"Rao distance calculation failed: {e}")
+        return np.zeros(spd_matrix.shape[0])

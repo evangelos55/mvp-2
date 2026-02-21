@@ -1,0 +1,34 @@
+{
+  "runtime_id": "RUN_EURO_ALT_100_V1",
+  "project_metadata": {
+    "name": "Euro Alternative 100 Analysis",
+    "description": "Analyse du manifold S&P 500 via 100 séries Euro-Global",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "project_definition": "config/universes/euro_alternative_100.json",
+    "schema_registry": "config/schema/",
+    "vault_root": "data/processed/",
+    "reference_data": "data/reference/",
+    "output_reports": "reports/EURO_ALT_100/"
+  },
+  "vault_mapping": {
+    "pca_factors": "../reference/pca_factors.csv",
+    "geometry_data": "geometry_data.csv",
+    "business_profile": "../reference/pc_business_profile.csv",
+    "asset_metadata": "asset_metadata.csv"
+  },
+  "execution_control": {
+    "enable_validation": true,
+    "enable_geometric_enrichment": true,
+    "enable_ricci_computation": true,
+    "enable_contagion_analysis": true,
+    "enable_plotting": true,
+    "config_id": "Series_1"
+  },
+  "analytics_params": {
+    "ricci_threshold": -0.5,
+    "contagion_mode": "outbound_flow",
+    "dynamic_dimensions": true
+  }
+}

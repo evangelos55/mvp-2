@@ -1,18 +1,15 @@
 {
+  "version": "2.1.0",
+  "description": "Dynamic manifold validation - Supports N-dimensions",
   "type": "object",
-  "required": ["PC", "Business_Group", "Top_Asset"],
+  "required": ["PC", "Top_Asset", "Sector", "Config_ID"],
   "properties": {
     "PC": {
       "type": "string",
       "pattern": "^PC[0-9]+$"
     },
-    "Business_Group": {
-      "type": "string",
-      "minLength": 1
-    },
-    "Top_Asset": {
-      "type": "string",
-      "minLength": 1
-    }
+    "Config_ID": { "type": "string" },
+    "Top_Asset": { "type": "string", "minLength": 1 },
+    "Sector": { "type": "string", "minLength": 1 }
   }
 }

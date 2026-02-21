@@ -1,0 +1,244 @@
+2026-02-21 07:03:36,979 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 07:03:36,979 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 07:03:36,979 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 07:03:36,980 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: [Errno 2] Failed to open local file '/Users/evangelos/OMAV/mvp-2/data/processed/pca_factors.csv'. Detail: [errno 2] No such file or directory
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 70, in run_strategic_pipeline
+    "factors": pv.read_csv(DATA_DIR / runtime["vault_mapping"]["pca_factors"]).to_table(),
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_csv.pyx", line 1255, in pyarrow._csv.read_csv
+  File "pyarrow/_csv.pyx", line 1115, in pyarrow._csv._get_reader
+  File "pyarrow/io.pxi", line 2183, in pyarrow.lib.get_input_stream
+  File "pyarrow/io.pxi", line 2154, in pyarrow.lib.get_native_file
+  File "pyarrow/io.pxi", line 1240, in pyarrow.lib.OSFile.__cinit__
+  File "pyarrow/io.pxi", line 1252, in pyarrow.lib.OSFile._open_readable
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+FileNotFoundError: [Errno 2] Failed to open local file '/Users/evangelos/OMAV/mvp-2/data/processed/pca_factors.csv'. Detail: [errno 2] No such file or directory
+2026-02-21 07:43:08,154 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 07:43:08,154 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 07:43:08,154 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 07:43:08,188 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: 'pyarrow.lib.Table' object has no attribute 'to_table'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 70, in run_strategic_pipeline
+    "factors": pv.read_csv(DATA_DIR / runtime["vault_mapping"]["pca_factors"]).to_table(),
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'pyarrow.lib.Table' object has no attribute 'to_table'
+2026-02-21 07:45:16,290 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 07:45:16,290 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 07:45:16,290 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 07:45:16,317 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: [Errno 2] Failed to open local file '/Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv'. Detail: [errno 2] No such file or directory
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 72, in run_strategic_pipeline
+    "business": pv.read_csv(DATA_DIR / runtime["vault_mapping"]["business_profile"]),
+                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_csv.pyx", line 1255, in pyarrow._csv.read_csv
+  File "pyarrow/_csv.pyx", line 1115, in pyarrow._csv._get_reader
+  File "pyarrow/io.pxi", line 2183, in pyarrow.lib.get_input_stream
+  File "pyarrow/io.pxi", line 2154, in pyarrow.lib.get_native_file
+  File "pyarrow/io.pxi", line 1240, in pyarrow.lib.OSFile.__cinit__
+  File "pyarrow/io.pxi", line 1252, in pyarrow.lib.OSFile._open_readable
+  File "pyarrow/error.pxi", line 155, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 92, in pyarrow.lib.check_status
+FileNotFoundError: [Errno 2] Failed to open local file '/Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv'. Detail: [errno 2] No such file or directory
+2026-02-21 07:46:56,843 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 07:46:56,843 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 07:46:56,843 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 07:46:56,857 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 07:46:56,857 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 07:46:56,857 [INFO] 🔒 Basic checks passed.
+2026-02-21 07:46:56,857 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 07:46:56,858 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 07:46:56,858 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 07:46:56,858 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 07:47:00,499 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 07:47:00,500 [INFO] FIG1: Stability Cone task dispatched.
+2026-02-21 07:47:00,500 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 07:47:00,500 [INFO] FIG2: Risk Map task dispatched.
+2026-02-21 07:47:00,500 [INFO] --- [STEP 11/14] FIGURE 6: ALPHA DASHBOARD ---
+2026-02-21 07:47:00,500 [INFO] ✅ FIG 6 Alpha Dashboard ready.
+2026-02-21 07:47:00,500 [INFO] --- [STEP 14/14] WORKFLOW SUCCESSFUL | Archive: /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1 ---
+2026-02-21 08:46:51,549 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 08:46:51,549 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 08:46:51,549 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 08:46:51,566 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 08:46:51,566 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 08:46:51,566 [INFO] 🔒 Basic checks passed.
+2026-02-21 08:46:51,566 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 08:46:51,567 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 08:46:51,567 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 08:46:51,567 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: No module named 'src'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 120, in run_strategic_pipeline
+    from src.manifold_geometry import compute_rao_distance_per_pc
+ModuleNotFoundError: No module named 'src'
+2026-02-21 08:49:51,793 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 08:49:51,793 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 08:49:51,793 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 08:49:51,807 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 08:49:51,807 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 08:49:51,807 [INFO] 🔒 Basic checks passed.
+2026-02-21 08:49:51,808 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 08:49:51,808 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 08:49:51,808 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 08:49:51,808 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: No module named 'src'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 120, in run_strategic_pipeline
+    from src.manifold_geometry import compute_rao_distance_per_pc
+ModuleNotFoundError: No module named 'src'
+2026-02-21 08:52:14,154 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 08:52:14,154 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 08:52:14,155 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 08:52:14,167 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 08:52:14,167 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 08:52:14,167 [INFO] 🔒 Basic checks passed.
+2026-02-21 08:52:14,167 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 08:52:14,168 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 08:52:14,168 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 08:52:14,168 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: No module named 'manifold_geometry'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 120, in run_strategic_pipeline
+    from manifold_geometry import compute_rao_distance_per_pc
+ModuleNotFoundError: No module named 'manifold_geometry'
+2026-02-21 09:43:41,201 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 09:43:41,202 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 09:43:41,202 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 09:43:41,230 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 09:43:41,230 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 09:43:41,230 [INFO] 🔒 Basic checks passed.
+2026-02-21 09:43:41,230 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 09:43:41,231 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 09:43:41,231 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 09:43:41,247 [INFO] ✅ Rao Dp Mapping complete (93 PCs).
+2026-02-21 09:43:41,247 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 09:43:41,260 [INFO] ✅ Ricci Stability computed. Manifold ready for visualization.
+2026-02-21 09:43:41,260 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 09:43:41,927 [INFO] ✅ FIG1: Stability Cone generated at /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1
+2026-02-21 09:43:41,927 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 09:43:41,927 [INFO] FIG2: Risk Map task dispatched.
+2026-02-21 09:43:41,927 [INFO] --- [STEP 11/14] FIGURE 6: ALPHA DASHBOARD ---
+2026-02-21 09:43:41,927 [INFO] ✅ FIG 6 Alpha Dashboard ready.
+2026-02-21 09:43:41,927 [INFO] --- [STEP 14/14] WORKFLOW SUCCESSFUL | Archive: /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:09:38,257 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:09:38,257 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 10:09:38,257 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 10:09:38,270 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 10:09:38,270 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 10:09:38,270 [INFO] 🔒 Basic checks passed.
+2026-02-21 10:09:38,270 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 10:09:38,271 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 10:09:38,271 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 10:09:38,355 [INFO] ✅ Rao Dp Mapping complete (93 PCs).
+2026-02-21 10:09:38,355 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 10:09:38,361 [INFO] ✅ Ricci Stability computed. Manifold ready for visualization.
+2026-02-21 10:09:38,361 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 10:09:38,552 [INFO] ✅ FIG1: Stability Cone generated at /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1
+2026-02-21 10:09:38,552 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 10:09:38,552 [INFO] FIG2: Risk Map task dispatched.
+2026-02-21 10:09:38,552 [INFO] --- [STEP 11/14] FIGURE 6: ALPHA DASHBOARD ---
+2026-02-21 10:09:38,552 [INFO] ✅ FIG 6 Alpha Dashboard ready.
+2026-02-21 10:09:38,552 [INFO] --- [STEP 14/14] WORKFLOW SUCCESSFUL | Archive: /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:18:27,951 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:18:27,951 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 10:18:27,951 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 10:18:27,970 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 10:18:27,970 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 10:18:27,970 [INFO] 🔒 Basic checks passed.
+2026-02-21 10:18:27,970 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 10:18:27,971 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 10:18:27,971 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 10:18:28,051 [INFO] ✅ Rao Dp Mapping complete (93 PCs).
+2026-02-21 10:18:28,051 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 10:18:28,059 [INFO] ✅ Ricci Stability computed. Manifold ready for visualization.
+2026-02-21 10:18:28,059 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 10:18:28,059 [ERROR] ❌ Failed to generate/save Figure 1: No module named 'viz'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 185, in run_strategic_pipeline
+    from viz.visualize_cone import plot_geometric_cone
+ModuleNotFoundError: No module named 'viz'
+2026-02-21 10:18:28,060 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 10:18:28,060 [INFO] FIG2: Risk Map task dispatched.
+2026-02-21 10:18:28,060 [INFO] --- [STEP 11/14] FIGURE 6: ALPHA DASHBOARD ---
+2026-02-21 10:18:28,060 [INFO] ✅ FIG 6 Alpha Dashboard ready.
+2026-02-21 10:18:28,060 [INFO] --- [STEP 14/14] WORKFLOW SUCCESSFUL | Archive: /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:19:51,464 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:19:51,464 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 10:19:51,464 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 10:19:51,479 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 10:19:51,479 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 10:19:51,479 [INFO] 🔒 Basic checks passed.
+2026-02-21 10:19:51,479 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 10:19:51,480 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 10:19:51,480 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 10:19:51,559 [INFO] ✅ Rao Dp Mapping complete (93 PCs).
+2026-02-21 10:19:51,559 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 10:19:51,565 [INFO] ✅ Ricci Stability computed. Manifold ready for visualization.
+2026-02-21 10:19:51,565 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 10:19:52,714 [ERROR] ❌ Failed to generate/save Figure 1: name 'plt' is not defined
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 197, in run_strategic_pipeline
+    plt.close(fig) # Libération immédiate de la mémoire RAM
+    ^^^
+NameError: name 'plt' is not defined
+2026-02-21 10:19:52,715 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 10:19:52,715 [INFO] FIG2: Risk Map task dispatched.
+2026-02-21 10:19:52,715 [INFO] --- [STEP 11/14] FIGURE 6: ALPHA DASHBOARD ---
+2026-02-21 10:19:52,715 [INFO] ✅ FIG 6 Alpha Dashboard ready.
+2026-02-21 10:19:52,715 [INFO] --- [STEP 14/14] WORKFLOW SUCCESSFUL | Archive: /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:21:54,498 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:21:54,499 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 10:21:54,499 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 10:21:54,513 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 10:21:54,513 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 10:21:54,513 [INFO] 🔒 Basic checks passed.
+2026-02-21 10:21:54,513 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 10:21:54,514 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 10:21:54,514 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 10:21:54,593 [INFO] ✅ Rao Dp Mapping complete (93 PCs).
+2026-02-21 10:21:54,593 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 10:21:54,599 [INFO] ✅ Ricci Stability computed. Manifold ready for visualization.
+2026-02-21 10:21:54,599 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 10:21:55,339 [INFO] ✅ FIG1: Stability Cone saved to /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1/FIG1_GEOMETRIC_CONE.png
+2026-02-21 10:21:55,339 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 10:21:55,339 [INFO] FIG2: Risk Map task dispatched.
+2026-02-21 10:21:55,339 [INFO] --- [STEP 11/14] FIGURE 6: ALPHA DASHBOARD ---
+2026-02-21 10:21:55,339 [INFO] ✅ FIG 6 Alpha Dashboard ready.
+2026-02-21 10:21:55,339 [INFO] --- [STEP 14/14] WORKFLOW SUCCESSFUL | Archive: /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:37:20,358 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:37:20,358 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 10:37:20,358 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 10:37:20,375 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 10:37:20,376 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 10:37:20,376 [INFO] 🔒 Basic checks passed.
+2026-02-21 10:37:20,376 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 10:37:20,377 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 10:37:20,377 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 10:37:20,459 [INFO] ✅ Rao Dp Mapping complete (93 PCs).
+2026-02-21 10:37:20,459 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 10:37:20,467 [INFO] ✅ Ricci Stability computed. Manifold ready for visualization.
+2026-02-21 10:37:20,467 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 10:37:20,468 [ERROR] ❌ FIG1: Plotting function returned None objects.
+2026-02-21 10:37:20,468 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 10:37:20,468 [INFO] FIG2: Risk Map task dispatched.
+2026-02-21 10:37:20,468 [INFO] --- [STEP 11/14] FIGURE 6: ALPHA DASHBOARD ---
+2026-02-21 10:37:20,468 [INFO] ✅ FIG 6 Alpha Dashboard ready.
+2026-02-21 10:37:20,469 [INFO] --- [STEP 14/14] WORKFLOW SUCCESSFUL | Archive: /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:47:00,126 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1 ---
+2026-02-21 10:47:00,126 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 10:47:00,126 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 10:47:00,140 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 10:47:00,140 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 10:47:00,140 [INFO] 🔒 Basic checks passed.
+2026-02-21 10:47:00,140 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 10:47:00,141 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 10:47:00,141 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 10:47:00,222 [INFO] ✅ Rao Dp Mapping complete (93 PCs).
+2026-02-21 10:47:00,222 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 10:47:00,229 [INFO] ✅ Ricci Stability computed. Manifold ready for visualization.
+2026-02-21 10:47:00,229 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 10:47:00,971 [INFO] ✅ FIG1: Stability Cone saved to /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1/FIG1_GEOMETRIC_CONE.png
+2026-02-21 10:47:00,971 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 10:47:00,971 [INFO] FIG2: Risk Map task dispatched.
+2026-02-21 10:47:00,971 [INFO] --- [STEP 11/14] FIGURE 6: ALPHA DASHBOARD ---
+2026-02-21 10:47:00,971 [INFO] ✅ FIG 6 Alpha Dashboard ready.
+2026-02-21 10:47:00,971 [INFO] --- [STEP 14/14] WORKFLOW SUCCESSFUL | Archive: /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1 ---

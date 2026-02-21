@@ -1,4 +1,6 @@
 {
+  "version": "2.1.0",
+  "description": "Global Health Metrics - Agnostic to PC count",
   "type": "object",
   "required": [
     "TSS_Global",
