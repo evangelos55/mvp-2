@@ -132,24 +132,32 @@ def run_strategic_pipeline():
         logger.info("--- [STEP 4/14] GEOMETRIC ENRICHMENT ---")
 
         if runtime["execution_control"]["enable_geometric_enrichment"]:
-            # Extract latest variance state from Arrow Vault
+            # 1. Extract latest variance state from Arrow Vault
             # factors: [Date, PC1, ..., PC93]
+            # Ensure data is cast to float64 for Riemannian precision [cite: 10]
             latest_factors = vault["factors"].to_pandas().iloc[-1, 1:].values.astype(float)
             dim = len(latest_factors)
 
-            # Reconstruction of the local SPD state (Diagonal representation)
-            current_spd = np.diag(latest_factors**2) + (np.eye(dim) * 1e-5)
-
-            # Compute Rao Distances using your certified module
+            # 2. Reconstruction of the local SPD state
+            # We use actual variances (factors^2) to ensure geometric relief
+            # Adding a smaller epsilon (1e-6) to maintain SPD property without flattening the manifold
+            current_spd = np.diag(latest_factors**2) + (np.eye(dim) * 1e-6)
+            # 3. Compute Rao Distances using the certified module [cite: 18]
+            # This measures the geodesic distance from each PC to the identity (market equilibrium)
             rao_vector = compute_rao_distance_per_pc(current_spd)
-
-            # Map back to Business Profile
+            # 4. Map back to Business Profile (Semantic Alignment)
             df_biz = vault["business"].to_pandas()
-            df_biz['Dp'] = rao_vector[:len(df_biz)]
-
-            logger.info(f"✅ Rao Dp Mapping complete ({dim} PCs).")
+            # Safety Check: Align Rao vector with the number of components in the business profile
+            if len(rao_vector) >= len(df_biz):
+                df_biz['Dp'] = rao_vector[:len(df_biz)]
+            else:
+                logger.warning(f"Dimension mismatch: Rao({len(rao_vector)}) < Biz({len(df_biz)}). Padding applied.")
+                df_biz['Dp'] = np.pad(rao_vector, (0, len(df_biz) - len(rao_vector)), 'edge')
+                logger.info(f"✅ Rao Dp Mapping complete ({dim} PCs). Geometric depth restored.")
         else:
+            # Fallback if enrichment is disabled
             df_biz = vault["business"].to_pandas()
+            logger.warning("⚠️ Geometric enrichment disabled. Using raw business profile.")
 
         # ============================================================
         # STEP 5 — ANALYTIC READINESS (RICCI DIAGONAL)

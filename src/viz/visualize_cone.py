@@ -11,7 +11,7 @@ import logging
 # ---------------------------------------------------------------------
 logger = logging.getLogger(__name__)
 
-def plot_geometric_cone(pc_meta, labels, save_path, **kwargs):
+def plot_geometric_cone(pc_meta,  **kwargs):
     """
     Institutional Radial Geometric Cone visualization (Bloomberg Style).
     Supports 100 series and aligns with the Risk Geometry Map layout.
@@ -28,11 +28,8 @@ def plot_geometric_cone(pc_meta, labels, save_path, **kwargs):
         snapshot_date = kwargs.get('snapshot_date', datetime.today().strftime("%Y-%m-%d"))
 
         # Strict normalization: Wall = 1
-        Dp_max = np.max(Dp) if np.max(Dp) > 1e-4 else 1.0
-        r_linear = Dp / Dp_max  # Normalized radius in [0, 1]
-
-        # 2. Éclatement (Manifold Stretch) : On dilate l'espace près du centre
-        r = np.power(r_linear, 0.5)
+        Dp_max = np.max(Dp) if np.max(Dp) > 0 else 1.0
+        r = Dp / Dp_max  # Normalized radius in [0, 1]
 
         # Dynamic point size (larger near the wall)
         survival = 1 - r
