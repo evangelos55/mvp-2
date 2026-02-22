@@ -1,152 +1,168 @@
 import numpy as np
 import pandas as pd
 import logging
-# La métrique Affine-Invariante (Rao-Fisher) est maintenant ici :
-from geomstats.geometry.pullback_metric import PullbackMetric
 
-from geomstats.geometry.spd_matrices import SPDMatrices
+from src.analysis.riemann_engine import RiemannGeometryEngine  # ton moteur certifié
 
-# --- Logger Configuration ---
 logger = logging.getLogger("AlphaEngine")
+
 
 class AlphaGeometricEngine:
     """
-    Certified Production Engine - Dimension Agnostic Version.
-    Uses Geomstats for Rao-Fisher Geodesics and Shannon Entropy.
+    Alpha Engine 2.0
+    - Wrapper géométrique autour de RiemannGeometryEngine (SPD certifié)
+    - Produit les métriques nécessaires aux figures Phase 3 :
+        * metrics (Dp, Stability, Outflow, Shannon)
+        * contagion_matrix (Rao distances)
+        * entropy (Shannon)
     """
 
-    def __init__(self, epsilon=1e-6):
-        """
-        Initialize the Engine. Space and Metric are instantiated dynamically
-        based on input data dimensions.
-        """
+    def __init__(self, epsilon=1e-6, window=63, step=5):
         self.epsilon = epsilon
-        self.space = None
-        self.metric = None
+        self.window = window
+        self.step = step
+        self.geom_engine = RiemannGeometryEngine()
 
-    def _initialize_geometry(self, dim):
-        """
-        Instantiates the SPD Manifold and Metric for a specific dimension.
-        Ensures the engine is dimension agnostic.
-        """
-        target_shape = (dim, dim)
-        if self.space is None or self.space.n_dim != dim:
-            logger.info(f"🌐 Initializing SPD Manifold for dimension: {dim}")
-            self.space = SPDMatrices(n=dim)
-            self.metric = self.space.metric
+    # ---------------------- UTILITAIRES DE BASE ----------------------
 
-    def compute_rao_distance_matrix(self, factors_df):
+    def _compute_shannon_entropy(self, data_matrix):
         """
-        Calculates the Geodesic Distance Matrix on the SPD Manifold.
-        Dimension is inferred from factors_df.
+        Shannon Entropy sur le spectre de la covariance.
         """
         try:
-            # 1. Infer dimension and initialize geometry
-            data = factors_df.drop(columns=['Date']).values if 'Date' in factors_df.columns else factors_df.values
-            n_samples, n_dim = data.shape
-            self._initialize_geometry(n_dim)
-
-            logger.info(f"📐 Computing Rao-Fisher Geodesics (dim={n_dim})...")
-
-            # 2. Compute the System State (SPD Matrix)
-            cov = np.cov(data, rowvar=False)
-            spd_matrix = cov + np.eye(n_dim) * self.epsilon
-
-            # 3. Component separation analysis
-            # We treat each component's variance signature as a point on the manifold
-            variances = np.var(data, axis=0)
-            rao_matrix = np.zeros((n_dim, n_dim))
-
-            for i in range(n_dim):
-                for j in range(n_dim):
-                    if variances[i] > 0 and variances[j] > 0:
-                        # Riemannian Rao distance for univariate spectral components
-                        rao_matrix[i, j] = np.sqrt(2) * np.abs(np.log(np.sqrt(variances[i]) / np.sqrt(variances[j])))
-
-            return rao_matrix
-        except Exception as e:
-            logger.error(f"❌ Geomstats Torsion Failure: {e}")
-            raise
-
-    def compute_shannon_entropy(self, factors_df):
-        """
-        Calculates Shannon Entropy (Information Divergence).
-        """
-        try:
-            data = factors_df.drop(columns=['Date']).values if 'Date' in factors_df.columns else factors_df.values
-            eigvals = np.linalg.eigvalsh(np.cov(data, rowvar=False))
+            cov = np.cov(data_matrix, rowvar=False)
+            eigvals = np.linalg.eigvalsh(cov)
+            eigvals = eigvals[eigvals > 0]
             p = eigvals / np.sum(eigvals)
-            p = p[p > 0]
-            return -np.sum(p * np.log(p))
+            return float(-np.sum(p * np.log(p)))
         except Exception as e:
             logger.error(f"❌ Shannon Metric Failure: {e}")
             return 0.0
 
-    def compute_flow_metrics(self, rao_matrix, shannon_entropy, pc_labels):
+    def _compute_rao_distance_matrix_from_spd(self, spd_matrices):
         """
-        Maps Rao Geodesics and Shannon Entropy to Cone coordinates.
-        Semantic: Entropy (TSS) drives the apex aspiration (r -> 0).
+        Construit une matrice de distances géodésiques Rao entre états successifs
+        à partir d'une trajectoire SPD(t).
         """
         try:
-            n_dim = len(pc_labels)
-            dp_raw = np.mean(rao_matrix, axis=1)
+            dates = np.arange(len(spd_matrices))
+            velocity_series, _ = self.geom_engine.compute_manifold_stats(spd_matrices, dates)
 
-            # Entropy pilot: Lower entropy (concentration) = Point closer to apex (r=0)
-            max_h = np.log(n_dim)
-            expansion_factor = shannon_entropy / max_h if max_h > 0 else 0
+            # On transforme la série de vitesses en matrice de "contagion"
+            # Simplement : distance cumulée entre états (approximation géodésique)
+            v = velocity_series.values
+            n = len(v) + 1
+            dist_matrix = np.zeros((n, n))
 
-            r = dp_raw * expansion_factor
-            # Final Normalization to the Stability Wall (r=1)
-            r_norm = r / np.max(r) if np.max(r) > 0 else r
+            # Distance cumulée le long de la trajectoire
+            cumulative = np.zeros(n)
+            for i in range(1, n):
+                cumulative[i] = cumulative[i-1] + (v[i-1] if not np.isnan(v[i-1]) else 0.0)
 
-            return pd.DataFrame({
-                'PC': pc_labels,
-                'Dp': r_norm,
-                'Outflow': r_norm,
-                'Stability': 1.0 / (np.std(rao_matrix, axis=1) + self.epsilon),
-                'Shannon': [shannon_entropy] * n_dim
-            })
+            for i in range(n):
+                for j in range(n):
+                    dist_matrix[i, j] = abs(cumulative[i] - cumulative[j])
+
+            return dist_matrix
         except Exception as e:
-            logger.error(f"❌ Flow Metrics Mapping Failure: {e}")
+            logger.error(f"❌ Rao Distance Matrix Failure: {e}")
             return None
+
+    # ---------------------- PIPELINE PRINCIPAL ----------------------
 
     def execute_alpha_pipeline(self, factors_df, loadings_df, sector_tss, pc_to_group):
         """
-        Main entry point for the Alpha Engine.
-        Injects macro relief (TSS) into micro loadings before computing torsion.
-        Comments in English for production code.
+        Alpha Engine 2.0 :
+        - Warp des loadings par TSS (comme avant)
+        - Construction d'une trajectoire SPD sur les facteurs
+        - Extraction :
+            * Entropie de Shannon
+            * Matrice de distances géodésiques (contagion_matrix)
+            * Dp / Stability / Outflow à partir de la géométrie SPD
         """
         try:
-            # --- THE LOOP IS NOW HERE (Inside the Engine) ---
-            # We warp the loadings BEFORE any geometric calculation
+            # 1. Extraction des données numériques
+            if 'Date' in factors_df.columns:
+                data = factors_df.drop(columns=['Date']).values
+                pc_labels = [c for c in factors_df.columns if c != 'Date']
+            else:
+                data = factors_df.values
+                pc_labels = list(factors_df.columns)
+
+            n_samples, n_dim = data.shape
+
+            # 2. Warp des loadings par TSS (logique existante conservée)
             for pc_id in loadings_df.columns:
                 group = pc_to_group.get(pc_id)
                 tss = sector_tss.get(group, 0.0)
-
                 if tss > 0:
-                    # Inplace modification of the loadings to break symmetry
                     loadings_df[pc_id] = loadings_df[pc_id] * (1 + (tss / 100.0))
                     if tss > 20:
                         logger.info(f"✨ Geometric relief applied to {pc_id} ({group}): +{tss:.2f}%")
 
-            # --- GEOMSTATS CALCULATION ---
-            # Now compute Rao distance on already 'warped' data
-            rao_matrix = self.compute_rao_distance_matrix(factors_df)
+            # 3. Construction d'une trajectoire SPD(t) sur les facteurs
+            # On travaille ici dans l'espace des PC (déjà orthogonaux)
+            df_factors_numeric = pd.DataFrame(data, columns=pc_labels)
+            dates_idx = np.arange(len(df_factors_numeric))
+            _, spd_matrices = self.geom_engine.compute_rolling_matrices(
+                df_returns=df_factors_numeric,
+                window=self.window
+            )
+            if spd_matrices is None or len(spd_matrices) == 0:
+                raise ValueError("SPD trajectory could not be constructed from factors.")
 
-            # --- SHANNON CALCULATION ---
-            shannon_h = self.compute_shannon_entropy(factors_df)
+            # 4. Entropie de Shannon (globale)
+            shannon_h = self._compute_shannon_entropy(data)
 
-            # --- FLOW METRICS ---
-            # Mapping Rao + Shannon to the final Dp coordinates for the Cone
-            pc_labels = [c for c in factors_df.columns if c != 'Date']
-            metrics = self.compute_flow_metrics(rao_matrix, shannon_h, pc_labels)
+            # 5. Matrice de distances géodésiques (contagion_matrix)
+            contagion_matrix = self._compute_rao_distance_matrix_from_spd(spd_matrices)
+            if contagion_matrix is None:
+                raise ValueError("Contagion matrix could not be computed.")
+
+            # 6. Ricci + Dp par facteur sur la moyenne SPD
+            # On prend la moyenne géométrique (Frechet ou fallback) sur la trajectoire
+            _, f_mean = self.geom_engine.compute_manifold_stats(spd_matrices, dates_idx[:len(spd_matrices)])
+            if f_mean is None:
+                raise ValueError("Frechet mean could not be computed.")
+
+            # Dp par facteur (log-euclidien sur SPD(n))
+            dp_vec = self.geom_engine.compute_dp_per_factor(f_mean)
+
+            # Ricci diagonale (fragilité directionnelle)
+            ricci_diag = self.geom_engine.compute_ricci_diagonal(f_mean)
+
+            # 7. Mapping vers les métriques pour le cône
+            # - Dp : distance géométrique par facteur (normalisée)
+            # - Stability : -Ricci (plus Ricci est négatif, plus c'est fragile)
+            # - Outflow : on peut réutiliser Dp comme intensité de flux
+            dp_norm = dp_vec / np.max(dp_vec) if np.max(dp_vec) > 0 else dp_vec
+            stability_raw = -ricci_diag  # plus c'est grand, plus c'est stable
+            stability_norm = stability_raw / np.max(stability_raw) if np.max(stability_raw) > 0 else stability_raw
+
+            metrics = pd.DataFrame({
+                "PC": pc_labels[:len(dp_norm)],
+                "Dp": dp_norm,
+                "Outflow": dp_norm,
+                "Stability": stability_norm,
+                "Shannon": [shannon_h] * len(dp_norm)
+            })
 
             return {
                 "metrics": metrics,
-                "contagion_matrix": rao_matrix,
+                "contagion_matrix": contagion_matrix,
                 "entropy": shannon_h
             }
 
         except Exception as e:
-            logger.error(f"💥 Alpha Engine Pipeline Crash: {e}")
+            logger.error(f"💥 Alpha Engine 2.0 Pipeline Crash: {e}", exc_info=True)
             return None
+
+    class AlphaGeometricEngine:
+        ...
+
+    def compute_shannon_entropy(self, factors_df):
+        if 'Date' in factors_df.columns:
+            data = factors_df.drop(columns=['Date']).values
+        else:
+            data = factors_df.values
+        return self._compute_shannon_entropy(data)

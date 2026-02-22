@@ -5,12 +5,8 @@ import logging
 from datetime import datetime
 from pathlib import Path
 
-# Import du moteur certifié
-try:
-    from src.analysis.riemann_engine import RiemannManifoldAnalyzer
-except ImportError:
-    # Fallback pour exécution directe
-    from riemann_engine import RiemannManifoldAnalyzer
+from src.analysis.riemann_engine import RiemannGeometryEngine
+
 
 logger = logging.getLogger("GeometryAnalysis")
 
@@ -67,7 +63,7 @@ class RegionalGeometryWrapper:
                     # 3. Appel au moteur certifié Riemann
                     # On initialise le moteur avec les données du secteur
                     # Note: On adapte ici l'appel pour utiliser la logique interne de Ricci/TSS
-                    analyzer = RiemannManifoldAnalyzer()
+                    analyzer = RiemannGeometryEngine()
 
                     # Calcul de la matrice SPD et du TSS (Topological Survival Score)
                     # Basé sur le ratio min/max des valeurs propres du moteur original

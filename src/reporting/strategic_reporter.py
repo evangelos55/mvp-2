@@ -216,38 +216,32 @@ class StrategicReporter:
             logger.error(f"💥 Step 5 Torsion Failure: {str(e)}")
             raise e
     def _step_6_viz_geometric_cone(self):
-        """[STEP 6] FIGURE 1: GEOMETRIC CONE (Restoration du relief différentiel)"""
-        from src.viz.cone_viz_old import plot_geometric_cone
-        import numpy as np
+        from src.viz.cone_viz import plot_geometric_cone
 
         target_path = self.report_dir / "fig1_cone.png"
 
-        # 1. Extraction et Amplification du contraste
         viz_df = self.vault["metrics"].copy()
 
-        # On applique une transformation logarithmique ou exponentielle
-        # pour restaurer la "courbure" visuelle si les écarts sont trop fins
-        viz_df['Dp'] = viz_df['Outflow']
-        viz_df['Stability'] = viz_df['Inflow']
-
-        # 2. On passe les labels du secteur pour retrouver les couleurs par catégories
-        # Si ton atlas contient les secteurs, on les mappe ici
-
+        # Pas de transformation inutile : AlphaEngine 2.0 fournit déjà Outflow et Stability
         plot_geometric_cone(
             viz_df,
             save_path=str(target_path),
             report_dir=self.report_dir,
             snapshot_date=datetime.now().strftime("%Y-%m-%d")
         )
+
         logger.info("✅ FIG1: Relief géométrique restauré.")
+
     def _step_7_viz_risk_geometry_map(self):
         from src.viz.risk_map import plot_risk_geometry_map
 
         plot_risk_geometry_map(
             pc_meta=self.vault["metrics"],
             contagion_matrix=self.vault["contagion_matrix"],
+            labels=self.vault["pc_to_group"],
             save_path=self.report_dir / "fig2_risk_map.png"
         )
+
 
     def _step_8_viz_sector_heatmaps(self): pass
     def _step_9_viz_systemic_stress(self): pass

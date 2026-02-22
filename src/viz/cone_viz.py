@@ -68,11 +68,25 @@ def plot_geometric_cone(pc_meta, **kwargs):
         ax.text(0, -1.05, "STABILITY WALL (r = 1)", ha="center", va="top",
                 color="#e41a1c", fontsize=14, fontweight="bold")
 
-        # Conversion Cartésienne
-        x = r * np.cos(theta)
-        y = r * np.sin(theta)
+        # --- DISPERSION GEOMETRIQUE SPD ---
+        r = pc_meta['Outflow'].values
+        stability = pc_meta['Stability'].values
 
-        # Points
+        # Combinaison géométrique Dp + Ricci
+        alpha = 0.65
+        r_final = alpha * r + (1 - alpha) * (1 - stability)
+
+        # Aucun point ne peut sortir du cercle
+        r_final = np.minimum(r_final, 1.0)
+
+        # Séparation angulaire pour lisibilité
+        theta_offset = theta + np.linspace(0, 0.05, len(theta))
+
+        # Coordonnées finales
+        x = r_final * np.cos(theta_offset)
+        y = r_final * np.sin(theta_offset)
+
+# Points
         sc = ax.scatter(x, y, c=Ricci, s=size, cmap=cmap, norm=norm,
                         edgecolors="black", linewidths=1.2, zorder=4)
 

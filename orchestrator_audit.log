@@ -398,3 +398,92 @@
 2026-02-22 15:29:50,577 [INFO] 📊 Syncing PC Profile with Atlas Sectors...
 2026-02-22 15:29:50,582 [INFO] ✅ Profile saved and synced: /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
 2026-02-22 15:29:50,582 [INFO] 🏆 [PHASE 2] SUCCESSFUL
+2026-02-22 19:45:44,300 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 19:56:32,227 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 19:56:34,140 [INFO] 🚀 [PHASE 2] Starting Pipeline for euro_alternative_100...
+2026-02-22 19:56:34,167 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 19:56:34,968 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 19:56:35,014 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 19:56:35,017 [ERROR] ❌ Error in sector PE_STARTUP_FLOW: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,017 [ERROR] ❌ Error in sector REAL_ESTATE_GERMANY: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,017 [ERROR] ❌ Error in sector REAL_ESTATE_FRANCE: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,018 [ERROR] ❌ Error in sector REAL_ESTATE_SPAIN: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,018 [ERROR] ❌ Error in sector REAL_ESTATE_PORTUGAL: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,018 [ERROR] ❌ Error in sector BANKING_LIQUIDITY_SOUTH: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,018 [ERROR] ❌ Error in sector BANKING_LIQUIDITY_NORTH: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,018 [ERROR] ❌ Error in sector MACRO_GLOBAL_SENSORS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,019 [ERROR] ❌ Error in sector FIXED_INCOME_FRICTION: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,019 [ERROR] ❌ Error in sector ENERGY_CONTAGION_AXIS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,019 [ERROR] ❌ Error in sector GLOBAL_RETURN_ANCHORS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,019 [ERROR] ❌ Error in sector EQUITY_BENCHMARKS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,020 [ERROR] ❌ Error in sector GLOBAL_MACRO_OVERLAY_ADDITIONS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 19:56:35,021 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_195634.json
+2026-02-22 19:56:35,024 [INFO] 📊 Syncing PC Profile with Atlas Sectors...
+2026-02-22 19:56:35,028 [INFO] ✅ Profile saved and synced: /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
+2026-02-22 19:56:35,028 [INFO] 🏆 [PHASE 2] SUCCESSFUL
+2026-02-22 20:01:13,325 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 20:01:15,203 [INFO] 🚀 [PHASE 2] Starting Pipeline for euro_alternative_100...
+2026-02-22 20:01:15,221 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 20:01:15,806 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 20:01:15,858 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 20:01:15,858 [ERROR] ❌ Error in sector PE_STARTUP_FLOW: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,859 [ERROR] ❌ Error in sector REAL_ESTATE_GERMANY: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,859 [ERROR] ❌ Error in sector REAL_ESTATE_FRANCE: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,859 [ERROR] ❌ Error in sector REAL_ESTATE_SPAIN: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,859 [ERROR] ❌ Error in sector REAL_ESTATE_PORTUGAL: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,860 [ERROR] ❌ Error in sector BANKING_LIQUIDITY_SOUTH: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,860 [ERROR] ❌ Error in sector BANKING_LIQUIDITY_NORTH: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,861 [ERROR] ❌ Error in sector MACRO_GLOBAL_SENSORS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,861 [ERROR] ❌ Error in sector FIXED_INCOME_FRICTION: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,861 [ERROR] ❌ Error in sector ENERGY_CONTAGION_AXIS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,861 [ERROR] ❌ Error in sector GLOBAL_RETURN_ANCHORS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,862 [ERROR] ❌ Error in sector EQUITY_BENCHMARKS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,862 [ERROR] ❌ Error in sector GLOBAL_MACRO_OVERLAY_ADDITIONS: 'RiemannGeometryEngine' object has no attribute 'compute_spd_matrix'
+2026-02-22 20:01:15,862 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_200115.json
+2026-02-22 20:01:15,866 [INFO] 📊 Syncing PC Profile with Atlas Sectors...
+2026-02-22 20:01:15,869 [INFO] ✅ Profile saved and synced: /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
+2026-02-22 20:01:15,869 [INFO] 🏆 [PHASE 2] SUCCESSFUL
+2026-02-22 20:03:42,442 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 20:03:44,172 [INFO] 🚀 [PHASE 2] Starting Pipeline for euro_alternative_100...
+2026-02-22 20:03:44,188 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 20:03:44,750 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 20:03:44,792 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 20:03:44,794 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 20:03:44,795 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 20:03:44,795 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 20:03:44,795 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 20:03:44,796 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 20:03:44,796 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 20:03:44,796 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 20:03:44,797 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 20:03:44,797 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 20:03:44,798 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 20:03:44,798 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 20:03:44,798 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 20:03:44,799 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 20:03:44,800 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_200344.json
+2026-02-22 20:03:44,803 [INFO] 📊 Syncing PC Profile with Atlas Sectors...
+2026-02-22 20:03:44,807 [INFO] ✅ Profile saved and synced: /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
+2026-02-22 20:03:44,807 [INFO] 🏆 [PHASE 2] SUCCESSFUL
+2026-02-22 21:12:57,199 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 21:12:59,121 [INFO] 🚀 [PHASE 2] Starting Pipeline for euro_alternative_100...
+2026-02-22 21:12:59,142 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 21:12:59,722 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 21:12:59,767 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 21:12:59,770 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 21:12:59,771 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 21:12:59,771 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 21:12:59,771 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 21:12:59,772 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 21:12:59,772 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 21:12:59,773 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 21:12:59,773 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 21:12:59,773 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 21:12:59,774 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 21:12:59,774 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 21:12:59,775 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 21:12:59,775 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 21:12:59,777 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_211259.json
+2026-02-22 21:12:59,781 [INFO] 📊 Syncing PC Profile with Atlas Sectors...
+2026-02-22 21:12:59,784 [INFO] ✅ Profile saved and synced: /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
+2026-02-22 21:12:59,784 [INFO] 🏆 [PHASE 2] SUCCESSFUL
