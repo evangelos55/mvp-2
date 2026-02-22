@@ -7,127 +7,100 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-def plot_risk_geometry_map(ricci_matrix=None, pc_profile=None, labels=None, save_path=None, **kwargs):
+def plot_risk_geometry_map(pc_meta, labels, save_path, **kwargs):
     """
     Figure 2: Risk Geometry Map.
-    Optimized for Alpha Generation: Scans PC1-PC60 and uses Ricci for topology.
+    Zero-Copy Architecture: Reads directly from the pc_meta pointer.
+    Agnostic Dimension: Auto-detects PC range (e.g., PC1-PC93).
     """
     try:
-        # 1. PARAMETERS & INPUTS (Flexible extraction)
-        # Allows both positional and keyword arguments from the orchestrator
-        ricci_matrix = ricci_matrix if ricci_matrix is not None else kwargs.get('ricci_matrix')
-        pc_profile = pc_profile if pc_profile is not None else kwargs.get('pc_profile')
-        labels = labels if labels is not None else kwargs.get('labels')
-        save_path = save_path if save_path is not None else kwargs.get('save_path')
-        
-        contagion_matrix = kwargs.get('contagion_matrix')
-        outflow_values = kwargs.get('outflow_values')
-        top_n = kwargs.get('top_n', 15)
-        
-        # Ensure institutional date formatting
-        snapshot_date = kwargs.get('snapshot_date')
-        if not snapshot_date:
-            snapshot_date = datetime.now().strftime("%Y-%m-%d")
-        analysis_date = snapshot_date
+        # 1. AGNOSTIC DIMENSION DETECTION
+        # No more hardcoded PC60 limit. We scan the Vault data directly.
+        available_pcs = pc_meta['PC'].tolist()
+        max_pc_idx = len(available_pcs)
+        logger.info(f"Agnostic Scan: {max_pc_idx} dimensions detected for Paper 3 Analysis.")
 
-        # 2. DYNAMIC RICCI INJECTION & ALPHA SCAN (PC1-PC60)
-        df = pc_profile.copy()
-        
+        # Data extraction (Zero-copy principle: we use the pointer pc_meta)
+        df = pc_meta
+
         # Identify the stress column (Stability or Ricci)
-        stability_col = next((c for c in df.columns if 'Stability' in c or 'Ricci' in c), None)
-        
-        # Injection: If the column is missing in CSVs, inject directly from Ricci Matrix diagonal
-        if stability_col is None and ricci_matrix is not None:
-            # Ricci diagonal represents the self-stability of each dimension
-            df['Stability'] = ricci_matrix.diagonal()[:len(df)]
-            stability_col = 'Stability'
-            logger.info("Ricci Matrix diagonal injected into PC profile for alpha selection.")
+        stability_col = next((c for c in df.columns if 'Stability' in c or 'Ricci' in c), 'Stability')
+        top_n = kwargs.get('top_n', 15)
 
-        # Robust PC index extraction for the PC1-PC60 range filter
-        df['pc_idx'] = df['PC'].apply(
-            lambda x: int(''.join(filter(str.isdigit, str(x)))) if any(c.isdigit() for c in str(x)) else 999
-        )
-        
-        # Filter range: focusing on deep stress components
-        target_range = df[df['pc_idx'] <= 60].copy()
-        
-        # Selection: Pick the top N components with the most negative Ricci (Maximum Stress)
-        if stability_col:
-            target_range[stability_col] = pd.to_numeric(target_range[stability_col], errors='coerce')
-            plot_df = target_range.sort_values(stability_col, ascending=True).head(top_n).copy()
-            logger.info(f"Alpha Selection: {top_n} stressed PCs identified.")
-        else:
-            plot_df = target_range.head(top_n).copy()
+        # Ensure institutional date formatting
+        snapshot_date = kwargs.get('snapshot_date', datetime.now().strftime("%Y-%m-%d"))
 
-        # 3. GEOMETRIC POSITIONING (RICCI TOPOLOGY)
-        # Stressed components (negative Ricci) are projected to the outer boundary (r=0.9)
+        # 2. ALPHA SELECTION & DIFFERENTIAL TOPOLOGY
+        # Sorting by most negative Ricci (Maximum Stress) across ALL dimensions
+        df[stability_col] = pd.to_numeric(df[stability_col], errors='coerce')
+        plot_df = df.sort_values(stability_col, ascending=True).head(top_n).copy()
+
+        # Differential Relief Logic (Handle extreme Ricci scale -5e10)
         s_vals = plot_df[stability_col].values
         s_min, s_max = s_vals.min(), s_vals.max()
-        denom = (s_max - s_min) if s_max != s_min else 1.0
-        radii = 0.2 + 0.7 * (1.0 - (s_vals - s_min) / denom)
-        
+        s_range = (s_max - s_min) if s_max != s_min else 1.0
+
+        # Mapping variance to radius: Stress -> Wall (r=0.95), Stability -> Center (r=0.25)
+        # We use sqrt expansion to ensure visibility in the 93 PC manifold
+        r_linear = 0.25 + 0.70 * (1.0 - (s_vals - s_min) / s_range)
+        radii = np.sqrt(r_linear)
+
         theta = np.linspace(0, 2 * np.pi, len(plot_df), endpoint=False)
         plot_df['x'], plot_df['y'] = radii * np.cos(theta), radii * np.sin(theta)
 
-        # 4. GRAPHICAL RENDERING
-        fig, ax = plt.subplots(figsize=(14, 16), facecolor='white')
+        # 3. GRAPHICAL RENDERING
+        fig, ax = plt.subplots(figsize=(14, 18), facecolor='white') # Increased height for footer
         ax.set_aspect('equal')
-        
+
         # Radial Stability Zones (Background)
         for r_zone in [0.3, 0.6, 0.9]:
             ax.add_artist(plt.Circle((0, 0), r_zone, color='gray', fill=False, ls='--', alpha=0.2))
 
-        # 5. CONTAGION FLOWS (HEDGE RELATIONSHIPS)
+        # 4. CONTAGION FLOWS (HEDGE RELATIONSHIPS)
         coords = {row['PC']: (row['x'], row['y']) for _, row in plot_df.iterrows()}
+        contagion_matrix = kwargs.get('contagion_matrix')
         if contagion_matrix is not None:
-            all_pcs = pc_profile['PC'].tolist()
             abs_mat = np.abs(contagion_matrix)
-            # Filter for the most significant systemic forces (90th percentile)
-            threshold = np.percentile(abs_mat, 90) 
-            
+            threshold = np.percentile(abs_mat, 90)
             for i_id in plot_df['PC']:
                 for j_id in plot_df['PC']:
                     if i_id == j_id: continue
                     try:
-                        idx_i, idx_j = all_pcs.index(i_id), all_pcs.index(j_id)
+                        idx_i, idx_j = available_pcs.index(i_id), available_pcs.index(j_id)
                         if abs_mat[idx_i, idx_j] > threshold:
-                            # Directional logic: flow moves from higher outflow to lower
-                            if outflow_values is not None and outflow_values[idx_i] > outflow_values[idx_j]:
-                                src, dst = coords[i_id], coords[j_id]
-                            else:
-                                src, dst = coords[j_id], coords[i_id]
-                            
-                            ax.annotate("", xy=dst, xytext=src, 
+                            src, dst = coords[i_id], coords[j_id]
+                            ax.annotate("", xy=dst, xytext=src,
                                         arrowprops=dict(arrowstyle="->", color="gray", alpha=0.3, lw=1.5))
                     except ValueError: continue
 
-        # 6. NODES & INSTITUTIONAL LABELS
+        # 5. NODES & INSTITUTIONAL LABELS
         for _, row in plot_df.iterrows():
-            # Colors and markers mapped from labels and metadata
             sec_color = labels['sectors'].get(row['Sector'], 'gray')
-            # Fallback hierarchy for markers: Country -> Continent -> Default
-            geo_marker = labels['continents'].get(row.get('Country'), 
-                         labels['continents'].get(row.get('Continent'), 'o'))
-            
-            ax.scatter(row['x'], row['y'], c=sec_color, marker=geo_marker, 
+            geo_marker = labels['continents'].get(row.get('Country'),
+                                                  labels['continents'].get(row.get('Continent'), 'o'))
+
+            ax.scatter(row['x'], row['y'], c=sec_color, marker=geo_marker,
                        s=1100, edgecolors='black', linewidths=1.2, zorder=5)
-            
-            ax.text(row['x'], row['y'], str(row['PC']), color='white', 
+
+            ax.text(row['x'], row['y'], str(row['PC']), color='white',
                     ha='center', va='center', weight='bold', fontsize=9, zorder=6)
 
-        # Add Legend Blocks (Sectors & Geography)
+        # 6. INSTITUTIONAL FOOTER ADJUSTMENTS
+        # Lowering the legend block by 30px (y = -0.25) and shifting Geography right (x = 1.15)
         _add_institutional_legends(ax, labels)
 
         # Final Formatting
-        plt.title(f"{labels['titles']['fig2']}\nRisk Snapshot: {analysis_date}", 
+        plt.title(f"{labels['titles']['fig2']}\nRisk Snapshot: {snapshot_date}",
                   fontsize=22, weight='bold', pad=40)
-        ax.set_xlim(-1.1, 1.1)
-        ax.set_ylim(-1.3, 1.1)
+
+        # Ensure circular frame is not clipped
+        ax.set_xlim(-1.15, 1.15)
+        ax.set_ylim(-1.40, 1.15)
         ax.axis('off')
-        
+
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
         plt.close()
-        logger.info(f"FIG 2 generated successfully: {save_path}")
+        logger.info(f"✅ FIG2 (Risk Map) generated for {max_pc_idx} dimensions: {save_path}")
         return True
 
     except Exception as e:
@@ -135,16 +108,16 @@ def plot_risk_geometry_map(ricci_matrix=None, pc_profile=None, labels=None, save
         return False
 
 def _add_institutional_legends(ax, labels):
-    """Adds professional legend blocks for Sectors and Geography."""
-    # Sector Legend (Bottom Left)
-    s_h = [Line2D([0], [0], marker='o', color='w', label=s, mfc=c, ms=10) 
-            for s, c in labels['sectors'].items() if s != "Unknown"]
-    l1 = ax.legend(handles=s_h, title="Sectors", loc="lower left", 
-                   bbox_to_anchor=(-0.1, -0.15), ncol=3, fontsize=8)
+    """Adds professional legend blocks with Paper 3 alignment."""
+    # Sector Legend: Shifted down (y = -0.25)
+    s_h = [Line2D([0], [0], marker='o', color='w', label=s, mfc=c, ms=10)
+           for s, c in labels['sectors'].items() if s != "Unknown"]
+    l1 = ax.legend(handles=s_h, title="SECTORIAL EXPOSURE", loc="lower left",
+                   bbox_to_anchor=(-0.1, -0.25), ncol=3, fontsize=9, frameon=False)
     ax.add_artist(l1)
-    
-    # Geography Legend (Bottom Right)
-    g_h = [Line2D([0], [0], marker=m, color='w', label=g, mfc='gray', ms=10, mec='k') 
-            for g, m in labels['continents'].items() if g not in ["Unknown", "Global"]]
-    ax.legend(handles=g_h, title="Geography", loc="lower right", 
-              bbox_to_anchor=(1.1, -0.15), ncol=2, fontsize=8)
+
+    # Geography Legend: Shifted right (x = 1.15) and down (y = -0.25)
+    g_h = [Line2D([0], [0], marker=m, color='w', label=g, mfc='gray', ms=10, mec='k')
+           for g, m in labels['continents'].items() if g not in ["Unknown", "Global"]]
+    ax.legend(handles=g_h, title="GEOGRAPHIC ORIGIN", loc="lower right",
+              bbox_to_anchor=(1.15, -0.25), ncol=2, fontsize=9, frameon=False)

@@ -1,0 +1,40 @@
+2026-02-21 19:41:48,938 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1_20260221_194148 ---
+2026-02-21 19:41:48,938 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 19:41:48,938 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 19:41:48,954 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 19:41:48,954 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 19:41:48,954 [INFO] 🔒 Basic checks passed.
+2026-02-21 19:41:48,954 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 19:41:48,955 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 19:41:48,955 [INFO] --- [STEP A] LOADING STATIC CONTEXT & MAPPINGS ---
+2026-02-21 19:41:48,956 [ERROR] ❌ Failed to load static context: [Errno 2] No such file or directory: '/Users/evangelos/OMAV/mvp-2/src/data/sector_map.csv'
+2026-02-21 19:41:48,956 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: [Errno 2] No such file or directory: '/Users/evangelos/OMAV/mvp-2/src/data/sector_map.csv'
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 153, in run_strategic_pipeline
+    static_context = StaticDataManager.load_context(PROJECT_ROOT, universe_id)
+  File "/Users/evangelos/OMAV/mvp-2/src/data/helpers.py", line 29, in load_context
+    sector_map = pd.read_csv(base_path / "src/data/sector_map.csv")
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 873, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 300, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1645, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1904, in _make_engine
+    self.handles = get_handle(
+                   ~~~~~~~~~~^
+        f,
+        ^^
+    ...<6 lines>...
+        storage_options=self.options.get("storage_options", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/evangelos/OMAV/mvp-2/env/lib/python3.13/site-packages/pandas/io/common.py", line 926, in get_handle
+    handle = open(
+        handle,
+    ...<3 lines>...
+        newline="",
+    )
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/evangelos/OMAV/mvp-2/src/data/sector_map.csv'

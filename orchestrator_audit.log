@@ -1,0 +1,257 @@
+2026-02-22 07:08:52,839 [INFO] 🚀 Starting Phase 2: Geometric Analytics...
+2026-02-22 07:08:52,878 [INFO] ✅ Riemann Engine Initialized: 93 assets.
+2026-02-22 07:08:52,878 [INFO] 🛡️ Slicing Riemannian Manifold for euro_alternative_100...
+2026-02-22 07:08:52,888 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   2.91%
+2026-02-22 07:08:52,889 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   6.44%
+2026-02-22 07:08:52,890 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:  11.61%
+2026-02-22 07:08:52,891 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   8.56%
+2026-02-22 07:08:52,891 [INFO] 🔴 REAL_ESTATE_PORTUGAL      | TSS:   5.45%
+2026-02-22 07:08:52,892 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   0.52%
+2026-02-22 07:08:52,892 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   2.77%
+2026-02-22 07:08:52,892 [INFO] 🔴 MACRO_GLOBAL_SENSORS      | TSS:   0.04%
+2026-02-22 07:08:52,893 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   1.89%
+2026-02-22 07:08:52,893 [INFO] 🟢 ENERGY_CONTAGION_AXIS     | TSS:  33.46%
+2026-02-22 07:08:52,894 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.16%
+2026-02-22 07:08:52,894 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   2.23%
+2026-02-22 07:08:52,895 [INFO] 🟡 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:  18.88%
+2026-02-22 07:08:52,896 [INFO] ✅ Analytics Artifacts Saved: /Users/evangelos/OMAV/mvp-2/data/processed/euro_alternative_100/riemann_metrics.json
+2026-02-22 07:08:52,896 [INFO] ✅ Phase 2 Successful.
+2026-02-22 07:13:51,573 [INFO] 🚀 Starting Phase 2: Geometric Analytics...
+2026-02-22 07:13:51,603 [INFO] ✅ Riemann Engine Initialized: 93 assets.
+2026-02-22 07:13:51,603 [INFO] 🛡️ Slicing Riemannian Manifold for euro_alternative_100...
+2026-02-22 07:13:51,605 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   2.91%
+2026-02-22 07:13:51,606 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   6.44%
+2026-02-22 07:13:51,606 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:  11.61%
+2026-02-22 07:13:51,607 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   8.56%
+2026-02-22 07:13:51,608 [INFO] 🔴 REAL_ESTATE_PORTUGAL      | TSS:   5.45%
+2026-02-22 07:13:51,608 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   0.52%
+2026-02-22 07:13:51,609 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   2.77%
+2026-02-22 07:13:51,610 [INFO] 🔴 MACRO_GLOBAL_SENSORS      | TSS:   0.04%
+2026-02-22 07:13:51,616 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   1.89%
+2026-02-22 07:13:51,617 [INFO] 🟢 ENERGY_CONTAGION_AXIS     | TSS:  33.46%
+2026-02-22 07:13:51,617 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.16%
+2026-02-22 07:13:51,618 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   2.23%
+2026-02-22 07:13:51,619 [INFO] 🟡 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:  18.88%
+2026-02-22 07:13:51,620 [INFO] ✅ Analytics Archived: riemann_metrics_20260222_071351.json
+2026-02-22 07:13:51,620 [INFO] ✅ Reference Updated: riemann_metrics.json
+2026-02-22 07:13:51,620 [INFO] ✅ Phase 2 Successful.
+2026-02-22 07:19:16,936 [INFO] 🚀 Starting Phase 1: Data Extraction...
+2026-02-22 07:19:16,939 [INFO] 📂 Universe [euro_alternative_100] loaded: 100 unique tickers.
+2026-02-22 07:19:16,939 [INFO] 🚀 Harvesting 100 dimensions from Yahoo Finance...
+2026-02-22 07:19:19,560 [ERROR] $DEM.DE: possibly delisted; no timezone found
+2026-02-22 07:19:19,561 [ERROR] 
+1 Failed download:
+2026-02-22 07:19:19,562 [ERROR] ['DEM.DE']: possibly delisted; no timezone found
+2026-02-22 07:19:21,502 [ERROR] $ORP.PA: possibly delisted; no timezone found
+2026-02-22 07:19:21,507 [ERROR] 
+1 Failed download:
+2026-02-22 07:19:21,508 [ERROR] ['ORP.PA']: possibly delisted; no timezone found
+2026-02-22 07:19:22,217 [ERROR] $MERL.MC: possibly delisted; no timezone found
+2026-02-22 07:19:22,228 [ERROR] 
+1 Failed download:
+2026-02-22 07:19:22,228 [ERROR] ['MERL.MC']: possibly delisted; no timezone found
+2026-02-22 07:19:22,516 [ERROR] $LAR.MC: possibly delisted; no timezone found
+2026-02-22 07:19:22,518 [ERROR] 
+1 Failed download:
+2026-02-22 07:19:22,519 [ERROR] ['LAR.MC']: possibly delisted; no timezone found
+2026-02-22 07:19:22,775 [ERROR] $METR.MC: possibly delisted; no timezone found
+2026-02-22 07:19:22,776 [ERROR] 
+1 Failed download:
+2026-02-22 07:19:22,776 [ERROR] ['METR.MC']: possibly delisted; no timezone found
+2026-02-22 07:19:38,646 [ERROR] 
+1 Failed download:
+2026-02-22 07:19:38,646 [ERROR] ['IWDA.L']: TypeError("'NoneType' object is not subscriptable")
+2026-02-22 07:19:38,925 [ERROR] $X13E.DE: possibly delisted; no timezone found
+2026-02-22 07:19:38,932 [ERROR] 
+1 Failed download:
+2026-02-22 07:19:38,933 [ERROR] ['X13E.DE']: possibly delisted; no timezone found
+2026-02-22 07:19:39,186 [ERROR] $EMHY.L: possibly delisted; no timezone found
+2026-02-22 07:19:39,194 [ERROR] 
+1 Failed download:
+2026-02-22 07:19:39,195 [ERROR] ['EMHY.L']: possibly delisted; no timezone found
+2026-02-22 07:19:44,821 [INFO] ✅ Raw Data Archived: raw_series_20260222_071944.csv
+2026-02-22 07:19:44,954 [INFO] ✅ Interim Archived: series_nettoyees_20260222_071944.csv
+2026-02-22 07:19:44,954 [INFO] ✅ Interim Reference Updated: series_nettoyees.csv
+2026-02-22 07:19:44,954 [INFO] ✅ Phase 1 Successful.
+2026-02-22 07:21:11,397 [INFO] 🚀 Starting Phase 1: Data Extraction...
+2026-02-22 07:21:11,401 [INFO] 📂 Universe [euro_alternative_100] loaded: 100 unique tickers.
+2026-02-22 07:21:11,401 [INFO] 🚀 Harvesting 100 dimensions from Yahoo Finance...
+2026-02-22 07:21:13,094 [ERROR] $DEM.DE: possibly delisted; no timezone found
+2026-02-22 07:21:13,106 [ERROR] 
+1 Failed download:
+2026-02-22 07:21:13,106 [ERROR] ['DEM.DE']: possibly delisted; no timezone found
+2026-02-22 07:21:14,442 [ERROR] $ORP.PA: possibly delisted; no timezone found
+2026-02-22 07:21:14,454 [ERROR] 
+1 Failed download:
+2026-02-22 07:21:14,454 [ERROR] ['ORP.PA']: possibly delisted; no timezone found
+2026-02-22 07:21:14,812 [ERROR] $MERL.MC: possibly delisted; no timezone found
+2026-02-22 07:21:14,823 [ERROR] 
+1 Failed download:
+2026-02-22 07:21:14,823 [ERROR] ['MERL.MC']: possibly delisted; no timezone found
+2026-02-22 07:21:14,829 [ERROR] $LAR.MC: possibly delisted; no timezone found
+2026-02-22 07:21:14,840 [ERROR] 
+1 Failed download:
+2026-02-22 07:21:14,840 [ERROR] ['LAR.MC']: possibly delisted; no timezone found
+2026-02-22 07:21:14,844 [ERROR] $METR.MC: possibly delisted; no timezone found
+2026-02-22 07:21:14,853 [ERROR] 
+1 Failed download:
+2026-02-22 07:21:14,853 [ERROR] ['METR.MC']: possibly delisted; no timezone found
+2026-02-22 07:21:20,596 [ERROR] $X13E.DE: possibly delisted; no timezone found
+2026-02-22 07:21:20,608 [ERROR] 
+1 Failed download:
+2026-02-22 07:21:20,608 [ERROR] ['X13E.DE']: possibly delisted; no timezone found
+2026-02-22 07:21:20,611 [ERROR] $EMHY.L: possibly delisted; no timezone found
+2026-02-22 07:21:20,623 [ERROR] 
+1 Failed download:
+2026-02-22 07:21:20,623 [ERROR] ['EMHY.L']: possibly delisted; no timezone found
+2026-02-22 07:21:34,622 [ERROR] 
+1 Failed download:
+2026-02-22 07:21:34,622 [ERROR] ['JPY=X']: TypeError("'NoneType' object is not subscriptable")
+2026-02-22 07:21:36,006 [INFO] ✅ Raw Data Archived: raw_series_20260222_072135.csv
+2026-02-22 07:21:36,138 [INFO] ✅ Interim Archived: series_nettoyees_20260222_072135.csv
+2026-02-22 07:21:36,138 [INFO] ✅ Interim Reference Updated: series_nettoyees.csv
+2026-02-22 07:21:36,139 [INFO] ✅ Phase 1 Successful.
+2026-02-22 07:22:13,480 [INFO] 🚀 Starting Phase 2: Geometric Analytics...
+2026-02-22 07:22:13,539 [INFO] ✅ Riemann Engine Initialized: 92 assets.
+2026-02-22 07:22:13,539 [INFO] 🛡️ Slicing Riemannian Manifold for euro_alternative_100...
+2026-02-22 07:22:13,541 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   2.91%
+2026-02-22 07:22:13,542 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   6.44%
+2026-02-22 07:22:13,542 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:  11.61%
+2026-02-22 07:22:13,543 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   8.56%
+2026-02-22 07:22:13,543 [INFO] 🔴 REAL_ESTATE_PORTUGAL      | TSS:   5.45%
+2026-02-22 07:22:13,544 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   0.52%
+2026-02-22 07:22:13,544 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   2.77%
+2026-02-22 07:22:13,545 [INFO] 🔴 MACRO_GLOBAL_SENSORS      | TSS:   0.04%
+2026-02-22 07:22:13,546 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   1.89%
+2026-02-22 07:22:13,546 [INFO] 🟢 ENERGY_CONTAGION_AXIS     | TSS:  33.46%
+2026-02-22 07:22:13,547 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.16%
+2026-02-22 07:22:13,548 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   2.23%
+2026-02-22 07:22:13,549 [INFO] 🟡 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:  18.67%
+2026-02-22 07:22:13,550 [INFO] ✅ Analytics Archived: riemann_metrics_20260222_072213.json
+2026-02-22 07:22:13,550 [INFO] ✅ Reference Updated: riemann_metrics.json
+2026-02-22 07:22:13,550 [INFO] ✅ Phase 2 Successful.
+2026-02-22 08:31:04,100 [INFO] 🚀 Launching Phase 1 for euro_alternative_100
+2026-02-22 08:31:04,992 [INFO] 📂 Universe [euro_alternative_100] loaded: 100 unique tickers.
+2026-02-22 08:31:04,992 [INFO] 🚀 Harvesting 100 dimensions from Yahoo Finance...
+2026-02-22 08:31:07,617 [ERROR] $DEM.DE: possibly delisted; no timezone found
+2026-02-22 08:31:07,623 [ERROR] 
+1 Failed download:
+2026-02-22 08:31:07,623 [ERROR] ['DEM.DE']: possibly delisted; no timezone found
+2026-02-22 08:31:09,578 [ERROR] $ORP.PA: possibly delisted; no timezone found
+2026-02-22 08:31:09,583 [ERROR] 
+1 Failed download:
+2026-02-22 08:31:09,583 [ERROR] ['ORP.PA']: possibly delisted; no timezone found
+2026-02-22 08:31:10,295 [ERROR] $MERL.MC: possibly delisted; no timezone found
+2026-02-22 08:31:10,300 [ERROR] 
+1 Failed download:
+2026-02-22 08:31:10,301 [ERROR] ['MERL.MC']: possibly delisted; no timezone found
+2026-02-22 08:31:10,583 [ERROR] $LAR.MC: possibly delisted; no timezone found
+2026-02-22 08:31:10,589 [ERROR] 
+1 Failed download:
+2026-02-22 08:31:10,589 [ERROR] ['LAR.MC']: possibly delisted; no timezone found
+2026-02-22 08:31:10,839 [ERROR] $METR.MC: possibly delisted; no timezone found
+2026-02-22 08:31:10,845 [ERROR] 
+1 Failed download:
+2026-02-22 08:31:10,845 [ERROR] ['METR.MC']: possibly delisted; no timezone found
+2026-02-22 08:31:17,200 [ERROR] $X13E.DE: possibly delisted; no timezone found
+2026-02-22 08:31:17,207 [ERROR] 
+1 Failed download:
+2026-02-22 08:31:17,208 [ERROR] ['X13E.DE']: possibly delisted; no timezone found
+2026-02-22 08:31:17,577 [ERROR] $EMHY.L: possibly delisted; no timezone found
+2026-02-22 08:31:17,581 [ERROR] 
+1 Failed download:
+2026-02-22 08:31:17,581 [ERROR] ['EMHY.L']: possibly delisted; no timezone found
+2026-02-22 08:31:23,209 [INFO] ✅ Raw Data Archived: raw_series_20260222_083123.csv
+2026-02-22 08:31:23,345 [INFO] ✅ Interim Archived: series_nettoyees_20260222_083123.csv
+2026-02-22 08:31:23,345 [INFO] ✅ Interim Reference Updated: series_nettoyees.csv
+2026-02-22 08:31:47,654 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 08:31:54,065 [INFO] 开启 [PHASE 2] Pipeline for euro_alternative_100...
+2026-02-22 08:31:54,065 [INFO] --- Step 2a: Principal Component Analysis ---
+2026-02-22 08:31:54,109 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 08:31:54,781 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 08:31:54,782 [INFO] ✅ Step 2a completed: Factors, Loadings and Scalers saved.
+2026-02-22 08:31:54,782 [INFO] --- Step 2b: Riemannian Manifold Slicing ---
+2026-02-22 08:31:54,809 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 08:31:54,809 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   0.00%
+2026-02-22 08:31:54,810 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   0.01%
+2026-02-22 08:31:54,810 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   0.22%
+2026-02-22 08:31:54,811 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   0.07%
+2026-02-22 08:31:54,811 [INFO] 🔴 REAL_ESTATE_PORTUGAL      | TSS:   0.01%
+2026-02-22 08:31:54,811 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   0.00%
+2026-02-22 08:31:54,812 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   0.03%
+2026-02-22 08:31:54,812 [INFO] 🔴 MACRO_GLOBAL_SENSORS      | TSS:   0.00%
+2026-02-22 08:31:54,813 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   0.00%
+2026-02-22 08:31:54,813 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   0.27%
+2026-02-22 08:31:54,813 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.00%
+2026-02-22 08:31:54,814 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   0.36%
+2026-02-22 08:31:54,814 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   0.00%
+2026-02-22 08:31:54,815 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_083154.json
+2026-02-22 08:31:54,816 [INFO] ✅ Step 2b completed: Geometry Atlas generated.
+2026-02-22 08:31:54,816 [INFO] 🏆 [PHASE 2] SUCCESSFUL for euro_alternative_100
+2026-02-22 08:54:51,018 [INFO] 🚀 Launching Phase 1 for euro_alternative_100
+2026-02-22 08:54:51,811 [INFO] 📂 Universe [euro_alternative_100] loaded: 100 unique tickers.
+2026-02-22 08:54:51,811 [INFO] 🚀 Harvesting 100 dimensions from Yahoo Finance...
+2026-02-22 08:54:54,502 [ERROR] $DEM.DE: possibly delisted; no timezone found
+2026-02-22 08:54:54,511 [ERROR] 
+1 Failed download:
+2026-02-22 08:54:54,511 [ERROR] ['DEM.DE']: possibly delisted; no timezone found
+2026-02-22 08:54:56,401 [ERROR] $ORP.PA: possibly delisted; no timezone found
+2026-02-22 08:54:56,404 [ERROR] 
+1 Failed download:
+2026-02-22 08:54:56,404 [ERROR] ['ORP.PA']: possibly delisted; no timezone found
+2026-02-22 08:54:57,296 [ERROR] $MERL.MC: possibly delisted; no timezone found
+2026-02-22 08:54:57,302 [ERROR] 
+1 Failed download:
+2026-02-22 08:54:57,303 [ERROR] ['MERL.MC']: possibly delisted; no timezone found
+2026-02-22 08:54:57,636 [ERROR] $LAR.MC: possibly delisted; no timezone found
+2026-02-22 08:54:57,640 [ERROR] 
+1 Failed download:
+2026-02-22 08:54:57,640 [ERROR] ['LAR.MC']: possibly delisted; no timezone found
+2026-02-22 08:54:57,900 [ERROR] $METR.MC: possibly delisted; no timezone found
+2026-02-22 08:54:57,902 [ERROR] 
+1 Failed download:
+2026-02-22 08:54:57,903 [ERROR] ['METR.MC']: possibly delisted; no timezone found
+2026-02-22 08:55:04,413 [ERROR] $X13E.DE: possibly delisted; no timezone found
+2026-02-22 08:55:04,413 [ERROR] 
+1 Failed download:
+2026-02-22 08:55:04,414 [ERROR] ['X13E.DE']: possibly delisted; no timezone found
+2026-02-22 08:55:04,659 [ERROR] $EMHY.L: possibly delisted; no timezone found
+2026-02-22 08:55:04,666 [ERROR] 
+1 Failed download:
+2026-02-22 08:55:04,666 [ERROR] ['EMHY.L']: possibly delisted; no timezone found
+2026-02-22 08:55:10,538 [INFO] ✅ Raw Data Archived: raw_series_20260222_085510.csv
+2026-02-22 08:55:10,673 [INFO] ✅ Interim Archived: series_nettoyees_20260222_085510.csv
+2026-02-22 08:55:10,673 [INFO] ✅ Interim Reference Updated: series_nettoyees.csv
+2026-02-22 08:55:19,726 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 08:55:21,118 [INFO] 开启 [PHASE 2] Pipeline for euro_alternative_100...
+2026-02-22 08:55:21,118 [INFO] --- Step 2a: Principal Component Analysis ---
+2026-02-22 08:55:21,151 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 08:55:21,728 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 08:55:21,728 [INFO] ✅ Step 2a completed: Factors, Loadings and Scalers saved.
+2026-02-22 08:55:21,728 [INFO] --- Step 2b: Riemannian Manifold Slicing ---
+2026-02-22 08:55:21,728 [ERROR] ❌ Input missing: /Users/evangelos/OMAV/mvp-2/data/interim/euro_alternative_100/normalized_returns.csv
+2026-02-22 08:55:21,728 [ERROR] ❌ Échec de la Step 2b (Geometry).
+2026-02-22 09:15:28,020 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 09:15:30,117 [INFO] 开启 [PHASE 2] Pipeline for euro_alternative_100...
+2026-02-22 09:15:30,118 [INFO] --- Step 2a: Principal Component Analysis ---
+2026-02-22 09:15:30,143 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 09:15:30,759 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 09:15:30,759 [INFO] ✅ Step 2a completed: Factors, Loadings and Scalers saved.
+2026-02-22 09:15:30,759 [INFO] --- Step 2b: Riemannian Manifold Slicing ---
+2026-02-22 09:15:30,820 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 09:15:30,826 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 09:15:30,826 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 09:15:30,827 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 09:15:30,827 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 09:15:30,828 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 09:15:30,828 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 09:15:30,828 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 09:15:30,829 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 09:15:30,829 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 09:15:30,829 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 09:15:30,830 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 09:15:30,830 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 09:15:30,831 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 09:15:30,832 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_091530.json
+2026-02-22 09:15:30,832 [INFO] ✅ Step 2b completed: Geometry Atlas generated.
+2026-02-22 09:15:30,832 [INFO] 🏆 [PHASE 2] SUCCESSFUL for euro_alternative_100

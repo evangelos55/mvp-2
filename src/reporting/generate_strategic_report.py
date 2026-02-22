@@ -30,6 +30,15 @@ if str(SRC_PATH) not in sys.path:
 try:
     from src.manifold_geometry import compute_rao_distance_per_pc, compute_ricci_diagonal
     from src.viz.visualize_cone import plot_geometric_cone
+
+    from src.data.helpers import StaticDataManager
+    from src.data.entity_manager import ArrowEntityManager
+    from src.reporting.helpers import AlphaHelper
+    from src.reporting.alpha_engine import AlphaSignalEngine
+
+    # Import du module que nous venons de finaliser
+    from src.viz.visualize_risk_map import plot_risk_geometry_map
+    from src.reporting.geometry_tools import RiemannianGeometryEngine
 except ImportError as e:
     print(f"❌ Critical Import Error: {e}")
     sys.exit(1)
@@ -130,76 +139,61 @@ def run_strategic_pipeline():
             logger.info(f"✅ Dynamic Validation OK: {len(pc_cols)} dimensions aligned.")
         else:
             logger.warning("⚠️ Validation disabled via Runtime configuration.")
+        # ============================================================
+        # STEP A — STATIC CONTEXT LOADING
+        # ============================================================
+        logger.info("--- [STEP A] LOADING STATIC CONTEXT & MAPPINGS ---")
 
+        # On utilise PROJECT_ROOT (déjà défini en Step 0) au lieu de runtime["paths"]["root"]
+        # Et on récupère l'ID de l'univers (ex: "euro_alternative_100")
+        universe_id = runtime["runtime_id"].replace("RUN_", "").replace("_V1", "").lower()
+
+        try:
+            # Appel du helper avec le chemin absolu et l'ID de l'univers
+            static_context = StaticDataManager.load_context(PROJECT_ROOT, universe_id)
+
+            # Injection des labels dans le runtime pour les étapes suivantes (Fig 2)
+            runtime["labels"] = static_context["labels"]
+            logger.info(f"✅ Static context initialized for: {universe_id}")
+
+        except Exception as e:
+            logger.error(f"❌ Failed to load static context: {e}")
+            raise
         # ============================================================
-        # STEP 4 — GEOMETRIC ENRICHMENT (RAO DISTANCE)
+        # STEP 4 — GEOMETRIC & FLOW ENRICHMENT (ARROW INJECTION)
         # ============================================================
-        logger.info("--- [STEP 4/14] GEOMETRIC ENRICHMENT ---")
+        logger.info("--- [STEP 4/14] FLOW DYNAMICS & TENSION ENRICHMENT ---")
 
         if runtime["execution_control"]["enable_geometric_enrichment"]:
-            # 1. Extract latest variance state from Arrow Vault
-            # factors: [Date, PC1, ..., PC93]
-            # Ensure data is cast to float64 for Riemannian precision [cite: 10]
-            latest_factors = vault["factors"].to_pandas().iloc[-1, 1:].values.astype(float)
-            dim = len(latest_factors)
+            # Using the bullet-proof ArrowEntityManager to inject Flow data
+            # This replaces the old manual Rao calculation with the full Contagion Matrix
+            vault = ArrowEntityManager.enrich_flow_dynamics(vault)
 
-            # 2. Reconstruction of the local SPD state
-            # We use actual variances (factors^2) to ensure geometric relief
-            # Adding a smaller epsilon (1e-6) to maintain SPD property without flattening the manifold
-            current_spd = np.diag(latest_factors**2) + (np.eye(dim) * 1e-6)
-            # 3. Compute Rao Distances using the certified module [cite: 18]
-            # This measures the geodesic distance from each PC to the identity (market equilibrium)
-            rao_vector = compute_rao_distance_per_pc(current_spd)
-            # 4. Map back to Business Profile (Semantic Alignment)
-            df_biz = vault["business"].to_pandas()
-            # Safety Check: Align Rao vector with the number of components in the business profile
-            if len(rao_vector) >= len(df_biz):
-                df_biz['Dp'] = rao_vector[:len(df_biz)]
+            if vault.get("flow_status") == "FAILED":
+                logger.error("❌ Critical: Flow Enrichment failed. Figure 2 will lack tension data.")
             else:
-                logger.warning(f"Dimension mismatch: Rao({len(rao_vector)}) < Biz({len(df_biz)}). Padding applied.")
-                df_biz['Dp'] = np.pad(rao_vector, (0, len(df_biz) - len(rao_vector)), 'edge')
-                logger.info(f"✅ Rao Dp Mapping complete ({dim} PCs). Geometric depth restored.")
+                # Business table is now enriched with 'Outflow', 'Inflow', and 'Perturbation_Rank'
+                # without any memory duplication (Zero-Copy)
+                logger.info("✅ Flow Enrichment complete: Inflow/Outflow/Rank injected into Arrow.")
         else:
-            # Fallback if enrichment is disabled
-            df_biz = vault["business"].to_pandas()
-            logger.warning("⚠️ Geometric enrichment disabled. Using raw business profile.")
+            logger.warning("⚠️ Geometric enrichment skipped via Runtime configuration.")
 
         # ============================================================
-        # STEP 5 — ANALYTIC READINESS (RICCI DIAGONAL)
+        # STEP 5 — ALPHA SIGNAL EXTRACTION
         # ============================================================
-        logger.info("--- [STEP 5/14] ANALYTIC READINESS LAYER ---")
+        logger.info("--- [STEP 5/14] STRATEGIC ALPHA & ZONE ANALYSIS ---")
+        logger.info("--- [STEP 5/14] STRATEGIC ALPHA & ZONE ANALYSIS ---")
 
-        if runtime["execution_control"]["enable_ricci_computation"]:
-            # Compute Ricci Curvature for each PC (The 'Stability' metric)
-            # This identifies which sector is currently stretching the manifold
-            ricci_vector = compute_ricci_diagonal(current_spd)
+        # Calling the AlphaHelper to segment the 93 dimensions
+        alpha_context = AlphaHelper.process_alpha_zones(vault, top_n=15)
 
-            df_biz['Stability'] = ricci_vector[:len(df_biz)]
+        # Storing the strategic context for the final visual rendering
+        vault["alpha_context"] = alpha_context
 
-            # Final Merge with Metadata (Sectors/Countries)
-            df_meta = vault["metadata"].to_pandas()
-            pc_enriched = df_biz.merge(df_meta, left_on="Top_Asset", right_on="Asset", how="left")
-
-            # Re-sync back to Arrow for the next steps
-            vault["business_enriched"] = pa.Table.from_pandas(pc_enriched)
-
-            logger.info(f"✅ Ricci Stability computed. Manifold ready for visualization.")
-        else:
-            pc_enriched = df_biz # Fallback if disabled
-
-        # DIAGNOSTIC DES DONNÉES BRUTES (À insérer après le Step 4 ou 5)
-        dp_raw = vault["business_enriched"].to_pandas()['Dp'].values
-        ricci_raw = vault["business_enriched"].to_pandas()['Stability'].values
-
-        logger.info("--- [DEBUG] RAW GEOMETRIC DATA CHECK ---")
-        logger.info(f"📊 Dp (Rao) -> Min: {np.min(dp_raw):.6f} | Max: {np.max(dp_raw):.6f} | Mean: {np.mean(dp_raw):.6f}")
-        logger.info(f"📊 Dp Std Dev: {np.std(dp_raw):.8f}")
-        logger.info(f"📊 Ricci (Stability) -> Min: {np.min(ricci_raw):.2e} | Max: {np.max(ricci_raw):.2e}")
-
-        # Affichage des 5 premiers PC pour vérifier l'alignement
-        sample_check = vault["business_enriched"].to_pandas()[['PC', 'Dp', 'Stability']].head(5)
-        print("\n[SAMPLE DATA VIEW]")
-        print(sample_check)
+        # Extracting the Epicenter for the Execution Protocol
+        epicenter_name = alpha_context["epicenter_id"]
+        logger.info(f"🎯 SYSTEMIC EPICENTER: {epicenter_name}")
+        logger.info(f"✅ Strategic Zones localized for {len(vault['factors'].columns)} dimensions.")
         # ============================================================
         # STEP 6 — FIGURE 1: GEOMETRIC CONE
         # ============================================================
@@ -227,12 +221,39 @@ def run_strategic_pipeline():
 
             except Exception as e:
                 logger.error(f"❌ Failed to generate/save Figure 1: {e}", exc_info=True)
+
         # ============================================================
         # STEP 7 — FIGURE 2: RISK GEOMETRY MAP
         # ============================================================
         logger.info("--- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---")
+
         if runtime["execution_control"]["enable_plotting"]:
-            # plot_risk_geometry_map(...)
+            # 1. Extraction du pointeur pc_meta (Aro-Ready / Zero-Copy)
+            # On utilise la même vue que pour la Figure 1
+            pc_meta_pointer = vault["business_enriched"].to_pandas()
+            # Mapping correct : 'labels' est à la racine de runtime d'après votre JSON
+            # FIX: On récupère 'labels' peu importe où il est caché (root ou sous 'config')
+            labels_data = runtime.get("labels", runtime.get("config", {}).get("labels", {}))
+
+            # 2. Définition du chemin de sauvegarde unique
+            # Utilise l'ARCHIVE_DIR horodaté défini à l'initialisation
+            save_path_fig2 = ARCHIVE_DIR / "FIG2_RISK_GEOMETRY_MAP.png"
+
+            # 3. Appel du module de dessin agnostique
+            # On passe les matrices de contagion via les **kwargs
+            success = plot_risk_geometry_map(
+                pc_meta=pc_meta_pointer,
+                labels= labels_data,
+                save_path=save_path_fig2,
+                snapshot_date=datetime.now().strftime("%Y-%m-%d"),
+                contagion_matrix=vault.get("contagion_matrix"), # Facultatif
+                top_n=15 # Les 15 PC les plus instables (Ricci min)
+            )
+            if success:
+                logger.info(f"✅ FIG2: Risk Geometry Map saved to {save_path_fig2}")
+            else:
+                logger.warning("⚠️ FIG2: Risk Map generation failed (check logs).")
+
             logger.info("FIG2: Risk Map task dispatched.")
 
         # ============================================================

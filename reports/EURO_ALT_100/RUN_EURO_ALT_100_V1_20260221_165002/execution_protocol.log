@@ -1,0 +1,24 @@
+2026-02-21 16:50:02,162 [INFO] --- STARTING ALPHA STRATEGIC PIPELINE | RUN_EURO_ALT_100_V1_20260221_165002 ---
+2026-02-21 16:50:02,162 [INFO] Project Definition: config/universes/euro_alternative_100.json
+2026-02-21 16:50:02,162 [INFO] --- [STEP 1/14] DATA VAULT INITIALIZATION ---
+2026-02-21 16:50:02,176 [INFO] ✅ Vault Sync OK. Factors rows: 1144
+2026-02-21 16:50:02,176 [INFO] --- [STEP 2/14] BASIC STRUCTURE VALIDATION ---
+2026-02-21 16:50:02,176 [INFO] 🔒 Basic checks passed.
+2026-02-21 16:50:02,176 [INFO] --- [STEP 3/14] SCHEMA VALIDATION ENGINE ---
+2026-02-21 16:50:02,176 [INFO] ✅ Dynamic Validation OK: 93 dimensions aligned.
+2026-02-21 16:50:02,176 [INFO] --- [STEP 4/14] GEOMETRIC ENRICHMENT ---
+2026-02-21 16:50:02,254 [INFO] --- [STEP 5/14] ANALYTIC READINESS LAYER ---
+2026-02-21 16:50:02,260 [INFO] ✅ Ricci Stability computed. Manifold ready for visualization.
+2026-02-21 16:50:02,261 [INFO] --- [DEBUG] RAW GEOMETRIC DATA CHECK ---
+2026-02-21 16:50:02,261 [INFO] 📊 Dp (Rao) -> Min: 132.514228 | Max: 133.121065 | Mean: 132.622513
+2026-02-21 16:50:02,261 [INFO] 📊 Dp Std Dev: 0.10409177
+2026-02-21 16:50:02,261 [INFO] 📊 Ricci (Stability) -> Min: -5.51e+10 | Max: -2.80e+02
+2026-02-21 16:50:02,265 [INFO] --- [STEP 6/14] FIGURE 1: GEOMETRIC CONE ---
+2026-02-21 16:50:03,059 [INFO] ✅ FIG1: Stability Cone saved to /Users/evangelos/OMAV/mvp-2/reports/EURO_ALT_100/RUN_EURO_ALT_100_V1_20260221_165002/FIG1_GEOMETRIC_CONE.png
+2026-02-21 16:50:03,059 [INFO] --- [STEP 7/14] FIGURE 2: RISK GEOMETRY MAP ---
+2026-02-21 16:50:03,060 [ERROR] ❌ FATAL ERROR IN TQM PIPELINE: name 'plot_risk_geometry_map' is not defined
+Traceback (most recent call last):
+  File "/Users/evangelos/OMAV/mvp-2/src/reporting/generate_strategic_report.py", line 247, in run_strategic_pipeline
+    success = plot_risk_geometry_map(
+              ^^^^^^^^^^^^^^^^^^^^^^
+NameError: name 'plot_risk_geometry_map' is not defined
