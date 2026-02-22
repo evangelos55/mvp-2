@@ -8,10 +8,13 @@ import pandas as pd
 import json
 import os
 
+
+
 # Setup Path & Logger
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 logger = logging.getLogger("StrategicReporter")
+from src.reporting.alpha_engine import AlphaGeometricEngine
 
 class StrategicReporter:
     def __init__(self, universe_id="euro_alternative_100"):
@@ -26,6 +29,9 @@ class StrategicReporter:
 
         # Central Storage
         self.vault = {}
+
+        # FIX: Instantiate the engine here so it's accessible via self.alpha_engine
+        self.alpha_engine = AlphaGeometricEngine()
 
         # Log clearly shows where the data is coming from
         logger.info(f"📂 Reporter initialized. Data source: {self.processed_dir}")
@@ -93,8 +99,8 @@ class StrategicReporter:
             with open(latest_atlas, 'r') as f:
                 self.vault["atlas"] = json.load(f)
 
-            self.vault["pca_factors"] = pv.read_csv(latest_factors)
-            self.vault["pca_loadings"] = pv.read_csv(latest_loadings)
+            self.vault["pca_factors"] = pv.read_csv(latest_factors).to_pandas()
+            self.vault["pca_loadings"] = pv.read_csv(latest_loadings).to_pandas()
 
             logger.info(f"✅ Vault Sync Success: Using {latest_atlas.name}")
         except Exception as e:
@@ -110,11 +116,14 @@ class StrategicReporter:
 
         try:
             # On récupère les facteurs (les coordonnées dans le temps)
-            factors = self.vault["pca_factors"].to_pandas()
+            factors = self.vault["pca_factors"]
 
             if 'Date' in factors.columns:
                 # On s'assure que la date est au bon format pour les calculs de torsion
                 factors['Date'] = pd.to_datetime(factors['Date'])
+                # RE-INJECTION : On s'assure que le Vault contient le DataFrame avec les dates typées
+                self.vault["pca_factors"] = factors
+
                 self.vault["start_date"] = factors['Date'].min().strftime('%Y-%m-%d')
                 self.vault["end_date"] = factors['Date'].max().strftime('%Y-%m-%d')
 
@@ -139,58 +148,72 @@ class StrategicReporter:
         logger.info(f"✅ Step 3: Mapped {len(self.vault['pc_to_group'])} dimensions.")
 
     def _step_4_validate_integrity(self):
-        """[STEP 4] EXTRACTING TSS INTENSITY"""
-        logger.info("--- [STEP 4] EXTRACTING TSS RELIEF ---")
-
-        # Extraction des scores TSS depuis l'Atlas (ex: Portugal 26.10%)
-        # On itère sur les clés de l'atlas qui correspondent aux secteurs
-        atlas = self.vault["atlas"]
-        self.vault["sector_tss"] = {}
-
-        for key, data in atlas.items():
-            if isinstance(data, dict) and "metrics" in data:
-                # On multiplie par 100 pour avoir le pourcentage
-                self.vault["sector_tss"][key] = data["metrics"].get("tss_score", 0.0) * 100
-
-        max_tss = max(self.vault["sector_tss"].values()) if self.vault["sector_tss"] else 0
-        logger.info(f"✅ Step 4: Relief hierarchy ready. Max intensity: {max_tss:.2f}%")
-
-    def _step_5_compute_geometric_torsion(self):
-        """[STEP 5] VRAIE INJECTION DE RELIEF DANS LA GÉOMÉTRIE"""
-        from src.reporting.alpha_engine import AlphaGeometricEngine
-        logger.info("--- [STEP 5] TORSION GÉOMÉTRIQUE AVEC RELIEF TSS ---")
+        """
+        [STEP 4] GEOMETRIC INTEGRITY & SYSTEMIC ENTROPY.
+        - Extracts TSS scores from the Atlas for macro relief.
+        - Computes Shannon Entropy via AlphaEngine to pilot the cone's apex aspiration.
+        - Comments in English as requested.
+        """
+        logger.info("--- [STEP 4] EXTRACTING TSS RELIEF & SYSTEMIC ENTROPY ---")
 
         try:
-            # 1. Chargement des données brutes
-            factors_df = self.vault["pca_factors"].to_pandas().drop(columns=['Date'], errors='ignore')
-            loadings_df = self.vault["pca_loadings"].to_pandas()
+            # 1. Macro Analysis: Extraction of TSS scores from the Atlas (Phase 2)
+            # These scores represent the 'relief' or intensity of each sector.
+            atlas = self.vault.get("atlas")
+            if not atlas:
+                raise ValueError("Geometric Atlas missing from Vault. Check Phase 2 outputs.")
 
-            # On fixe l'index (noms des actifs)
-            first_col = loadings_df.columns[0]
-            loadings_df = loadings_df.set_index(first_col)
+            self.vault["sector_tss"] = {}
+            for key, data in atlas.items():
+                if isinstance(data, dict) and "metrics" in data:
+                    # Convert to percentage for reporting clarity (e.g., 0.261 -> 26.10%)
+                    self.vault["sector_tss"][key] = data["metrics"].get("tss_score", 0.0) * 100
 
-            # 2. APPLICATION DU RELIEF AVANT LE CALCUL (C'est ça qui change tout)
-            # Au lieu de multiplier l'Outflow final, on pondère les loadings par le TSS
-            for pc_id in loadings_df.columns:
-                group = self.vault["pc_to_group"].get(pc_id)
-                tss = self.vault["sector_tss"].get(group, 0.0)
+            # 2. Micro Analysis: Calculating Systemic Entropy (Shannon)
+            # The Shannon Entropy acts as the 'pilot' for the cone coordinates in Step 5.
+            # Low Entropy = System concentration = Aspiration toward the apex (r -> 0).
+            factors_df = self.vault.get("pca_factors")
 
-                # On amplifie les poids de ce PC s'il est stressé (ex: Portugal)
-                if tss > 0:
-                    loadings_df[pc_id] = loadings_df[pc_id] * (1 + (tss / 100.0))
-                    if tss > 20:
-                        logger.info(f"✨ Relief appliqué sur {pc_id} ({group}): +{tss:.2f}%")
+            # Delegating the calculus to the AlphaEngine to keep the orchestrator agnostic
+            self.vault["system_entropy"] = self.alpha_engine.compute_shannon_entropy(factors_df)
 
-            # 3. Maintenant on lance le moteur avec des données déjà "tordues"
-            engine = AlphaGeometricEngine()
-            results = engine.execute_alpha_pipeline(factors_df, loadings_df)
-
-            # On enregistre les résultats qui contiennent maintenant le relief intrinsèque
-            self.vault.update(results)
-            logger.info("✅ Step 5: Géométrie tordue avec succès. Le cercle est brisé.")
+            # 3. Logging results for the audit trail
+            max_tss = max(self.vault["sector_tss"].values()) if self.vault["sector_tss"] else 0
+            logger.info(f"✅ Step 4: Systemic Entropy calculated: {self.vault['system_entropy']:.4f}")
+            logger.info(f"✅ Step 4: Relief hierarchy ready. Max intensity: {max_tss:.2f}%")
 
         except Exception as e:
-            logger.error(f"💥 Step 5 Failure: {str(e)}")
+            logger.error(f"💥 Step 4 Failure: {str(e)}")
+            raise e
+    def _step_5_compute_geometric_torsion(self):
+        """[STEP 5] GEOMETRIC TORSION - English Comments"""
+        logger.info("--- [STEP 5] EXECUTING GEOMETRIC TORSION ---")
+        try:
+            # 1. Extraction with explicit conversion to avoid ChunkedArray errors
+            factors_df = self.vault["pca_factors"].copy()
+            loadings_df = self.vault["pca_loadings"].copy()
+
+            # Ensure no Arrow-backed types remain for the matrix math
+            factors_df = factors_df.convert_dtypes()
+            loadings_df = loadings_df.convert_dtypes()
+
+            # 2. Call Engine
+            results = self.alpha_engine.execute_alpha_pipeline(
+                factors_df=factors_df,
+                loadings_df=loadings_df,
+                sector_tss=self.vault["sector_tss"],
+                pc_to_group=self.vault["pc_to_group"]
+            )
+
+            if results is None:
+                raise ValueError("Alpha Engine returned None. Check internal engine logs.")
+
+            # 3. Store results
+            self.vault.update(results)
+            logger.info("✅ Step 5: Torsion completed successfully.")
+
+        except Exception as e:
+            logger.error(f"💥 Step 5 Torsion Failure: {str(e)}")
             raise e
     def _step_6_viz_geometric_cone(self):
         """[STEP 6] FIGURE 1: GEOMETRIC CONE (Restoration du relief différentiel)"""
