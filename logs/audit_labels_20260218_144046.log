@@ -1,5 +1,0 @@
-2026-02-18 14:40:46,724 [INFO] 🔍 Initiating Manifold Label Audit...
-2026-02-18 14:40:46,749 [INFO] 📊 Manifold Rank: 77 Dimensions (PCs)
-2026-02-18 14:40:46,752 [INFO] ✅ Current Visualization Coverage: 94.81%
-2026-02-18 14:40:46,758 [WARNING] ⚠️ 4 PCs are currently unmapped.
-2026-02-18 14:40:46,758 [INFO] 📋 Missing labels exported to: /Users/evangelos/OMAV/mvp-2/data/processed/audit_missing_labels.csv

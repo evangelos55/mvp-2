@@ -8,15 +8,13 @@ FORCES: 200 Dimensions (2x100), Sectoral Sub-matrixing.
 import sys
 import logging
 import json
-import numpy as np  # Maintenu pour le Compute Layer (Etape 5)
 import pyarrow as pa
 import pyarrow.csv as pv
-import pyarrow.compute as pc
 from datetime import datetime
 from pathlib import Path
 
 # --- STEP 0: GLOBAL CONFIGURATION ---
-# Si le script est dans mvp-2/src/reporting/generate_strategic_report.py
+# Si le script est dans mvp-2/src/reporting/strategic_reporter_old.py
 # parents[2] remonte bien à la racine 'mvp-2'
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SRC_PATH = PROJECT_ROOT / "src"
@@ -29,15 +27,15 @@ if str(SRC_PATH) not in sys.path:
 # Maintenant, les imports directs fonctionneront :
 try:
     from src.manifold_geometry import compute_rao_distance_per_pc, compute_ricci_diagonal
-    from src.viz.visualize_cone import plot_geometric_cone
+    from src.viz.cone_viz_old import plot_geometric_cone
 
     from src.data.helpers import StaticDataManager
-    from src.data.entity_manager import ArrowEntityManager
-    from src.reporting.helpers import AlphaHelper
+    from src.utils.data_vault import ArrowEntityManager
+    from src.reporting.report_utils import AlphaHelper
     from src.reporting.alpha_engine import AlphaSignalEngine
 
     # Import du module que nous venons de finaliser
-    from src.viz.visualize_risk_map import plot_risk_geometry_map
+    from src.viz.risk_map import plot_risk_geometry_map
     from src.reporting.geometry_tools import RiemannianGeometryEngine
 except ImportError as e:
     print(f"❌ Critical Import Error: {e}")

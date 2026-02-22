@@ -130,6 +130,54 @@ class PCAWorkflow:
         plt.savefig(self.processed_dir / "pca_scree_plot.png")
         plt.close()
 
+
+    def generate_pc_business_profile(self, loadings_df, atlas_data, output_path):
+        """
+        [PHASE 2] PC-to-Business-Group Identity Mapping.
+        Mappe chaque dimension (PC) vers son secteur d'influence réel (TSS mapping).
+        """
+        import pandas as pd
+        import os
+
+        logger.info("--- [PHASE 2] GENERATING PC IDENTITY CARD ---")
+
+        # 1. CONSTRUCTION DU MAPPER INVERSE (Ticker -> Secteur)
+        # On parcourt l'Atlas pour lier chaque actif à son groupe de stress
+        ticker_to_group = {}
+        for sector_name, content in atlas_data.items():
+            if isinstance(content, dict) and "topology" in content:
+                tickers = content["topology"].get("tickers", [])
+                for ticker in tickers:
+                    ticker_to_group[ticker] = sector_name
+
+        profile_data = []
+
+        # 2. IDENTIFICATION DIMENSION AGNOSTIC
+        for pc_col in loadings_df.columns:
+            # Identification de l'actif dominant (ex: 'ALTR.LS')
+            dominant_ticker = loadings_df[pc_col].abs().idxmax()
+
+            # Mapping vers le Secteur (ex: 'REAL_ESTATE_PORTUGAL')
+            # Si le ticker n'est pas dans l'atlas, on garde le ticker par défaut
+            business_group = ticker_to_group.get(dominant_ticker, dominant_ticker)
+
+            profile_data.append({
+                "PC": pc_col,
+                "Business_Group": business_group,  # Pivot pour le TSS Score
+                "Top_Asset": dominant_ticker       # Pivot pour la lecture technique
+            })
+
+        # 3. EXPORT AVEC FORÇAGE DE TIMESTAMP (Cache-Buster)
+        df_profile = pd.DataFrame(profile_data)
+
+        if output_path.exists():
+            output_path.unlink() # Supprime l'ancien fichier pour forcer la mise à jour système
+
+        df_profile.to_csv(output_path, index=False)
+
+        logger.info(f"✅ PC Profile Sync: {len(df_profile)} dimensions mapped to Atlas sectors.")
+        return df_profile
+
 if __name__ == "__main__":
     workflow = PCAWorkflow()
     workflow.run_full_pca_analysis()

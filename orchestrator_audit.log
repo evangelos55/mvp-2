@@ -255,3 +255,146 @@
 2026-02-22 09:15:30,832 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_091530.json
 2026-02-22 09:15:30,832 [INFO] ✅ Step 2b completed: Geometry Atlas generated.
 2026-02-22 09:15:30,832 [INFO] 🏆 [PHASE 2] SUCCESSFUL for euro_alternative_100
+2026-02-22 11:43:03,197 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 11:43:05,458 [INFO] 开启 [PHASE 2] Pipeline for euro_alternative_100...
+2026-02-22 11:43:05,458 [INFO] --- Step 2a: Principal Component Analysis ---
+2026-02-22 11:43:05,483 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 11:43:06,108 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 11:43:06,108 [INFO] ✅ Step 2a completed: Factors, Loadings and Scalers saved.
+2026-02-22 11:43:06,108 [INFO] --- Step 2b: Riemannian Manifold Slicing ---
+2026-02-22 11:43:06,158 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 11:43:06,162 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 11:43:06,162 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 11:43:06,162 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 11:43:06,163 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 11:43:06,163 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 11:43:06,163 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 11:43:06,164 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 11:43:06,164 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 11:43:06,165 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 11:43:06,165 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 11:43:06,165 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 11:43:06,165 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 11:43:06,166 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 11:43:06,167 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_114306.json
+2026-02-22 11:43:06,167 [INFO] ✅ Step 2b completed: Geometry Atlas generated.
+2026-02-22 11:43:06,167 [INFO] 🏆 [PHASE 2] SUCCESSFUL for euro_alternative_100
+2026-02-22 13:44:57,787 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 13:45:01,429 [INFO] 开启 [PHASE 2] Pipeline for euro_alternative_100...
+2026-02-22 13:45:01,429 [INFO] --- Step 2a: Principal Component Analysis ---
+2026-02-22 13:45:01,455 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 13:45:02,164 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 13:45:02,164 [INFO] ✅ Step 2a completed: Factors, Loadings and Scalers saved.
+2026-02-22 13:45:02,164 [INFO] --- Step 2b: Riemannian Manifold Slicing ---
+2026-02-22 13:45:02,213 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 13:45:02,216 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 13:45:02,217 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 13:45:02,217 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 13:45:02,217 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 13:45:02,218 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 13:45:02,218 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 13:45:02,219 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 13:45:02,219 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 13:45:02,219 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 13:45:02,220 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 13:45:02,220 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 13:45:02,220 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 13:45:02,221 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 13:45:02,222 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_134502.json
+2026-02-22 13:45:02,222 [INFO] ✅ Step 2b completed: Geometry Atlas generated.
+2026-02-22 13:45:02,222 [INFO] 🏆 [PHASE 2] SUCCESSFUL for euro_alternative_100
+2026-02-22 14:01:55,555 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 14:03:48,587 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 14:03:50,481 [INFO] 🚀 [PHASE 2] Starting Pipeline for euro_alternative_100...
+2026-02-22 14:03:50,481 [INFO] --- Step 2a: Principal Component Analysis ---
+2026-02-22 14:03:50,515 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 14:03:51,115 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 14:03:51,132 [INFO] 📊 Generating PC Business Profile (93 dimensions)
+2026-02-22 14:03:51,136 [INFO] ✅ Profile saved to /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
+2026-02-22 14:03:51,136 [INFO] --- Step 2b: Riemannian Manifold Slicing ---
+2026-02-22 14:03:51,168 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 14:03:51,171 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 14:03:51,171 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 14:03:51,172 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 14:03:51,172 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 14:03:51,172 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 14:03:51,173 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 14:03:51,173 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 14:03:51,173 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 14:03:51,174 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 14:03:51,174 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 14:03:51,174 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 14:03:51,175 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 14:03:51,175 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 14:03:51,176 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_140351.json
+2026-02-22 14:03:51,177 [INFO] 🏆 [PHASE 2] SUCCESSFUL for euro_alternative_100
+2026-02-22 15:14:47,293 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 15:14:53,589 [INFO] 🚀 [PHASE 2] Starting Pipeline for euro_alternative_100...
+2026-02-22 15:14:53,590 [INFO] --- Step 2a: Principal Component Analysis ---
+2026-02-22 15:14:53,664 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 15:14:54,387 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 15:14:54,406 [INFO] 📊 Generating PC Business Profile (93 dimensions)
+2026-02-22 15:14:54,410 [INFO] ✅ Profile saved to /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
+2026-02-22 15:14:54,410 [INFO] --- Step 2b: Riemannian Manifold Slicing ---
+2026-02-22 15:14:54,454 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 15:14:54,458 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 15:14:54,458 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 15:14:54,459 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 15:14:54,459 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 15:14:54,460 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 15:14:54,460 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 15:14:54,460 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 15:14:54,461 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 15:14:54,461 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 15:14:54,461 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 15:14:54,462 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 15:14:54,462 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 15:14:54,462 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 15:14:54,467 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_151454.json
+2026-02-22 15:14:54,467 [INFO] 🏆 [PHASE 2] SUCCESSFUL for euro_alternative_100
+2026-02-22 15:17:57,237 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 15:17:57,247 [INFO] 🚀 [PHASE 2] Starting Pipeline for euro_alternative_100...
+2026-02-22 15:17:57,247 [INFO] --- Step 2a: Principal Component Analysis ---
+2026-02-22 15:17:57,292 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 15:17:57,737 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 15:17:57,750 [INFO] 📊 Generating PC Business Profile (93 dimensions)
+2026-02-22 15:17:57,753 [INFO] ✅ Profile saved to /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
+2026-02-22 15:17:57,753 [INFO] --- Step 2b: Riemannian Manifold Slicing ---
+2026-02-22 15:17:57,788 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 15:17:57,789 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 15:17:57,789 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 15:17:57,790 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 15:17:57,790 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 15:17:57,790 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 15:17:57,791 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 15:17:57,791 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 15:17:57,791 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 15:17:57,792 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 15:17:57,792 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 15:17:57,792 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 15:17:57,793 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 15:17:57,793 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 15:17:57,794 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_151757.json
+2026-02-22 15:17:57,795 [INFO] 🏆 [PHASE 2] SUCCESSFUL for euro_alternative_100
+2026-02-22 15:29:47,884 [INFO] 🚀 Launching Phase 2 for euro_alternative_100
+2026-02-22 15:29:49,814 [INFO] 🚀 [PHASE 2] Starting Pipeline for euro_alternative_100...
+2026-02-22 15:29:49,838 [INFO] 🚀 PCA Workflow started on 93 assets.
+2026-02-22 15:29:50,496 [INFO] ✨ PCA Success: 93 components archived for euro_alternative_100.
+2026-02-22 15:29:50,553 [INFO] 🛡️ Slicing Manifold for euro_alternative_100...
+2026-02-22 15:29:50,557 [INFO] 🔴 PE_STARTUP_FLOW           | TSS:   9.27%
+2026-02-22 15:29:50,557 [INFO] 🔴 REAL_ESTATE_GERMANY       | TSS:   3.90%
+2026-02-22 15:29:50,558 [INFO] 🔴 REAL_ESTATE_FRANCE        | TSS:   5.20%
+2026-02-22 15:29:50,558 [INFO] 🔴 REAL_ESTATE_SPAIN         | TSS:   6.14%
+2026-02-22 15:29:50,558 [INFO] 🟡 REAL_ESTATE_PORTUGAL      | TSS:  26.10%
+2026-02-22 15:29:50,559 [INFO] 🔴 BANKING_LIQUIDITY_SOUTH   | TSS:   3.44%
+2026-02-22 15:29:50,559 [INFO] 🔴 BANKING_LIQUIDITY_NORTH   | TSS:   4.77%
+2026-02-22 15:29:50,559 [INFO] 🟡 MACRO_GLOBAL_SENSORS      | TSS:  18.97%
+2026-02-22 15:29:50,560 [INFO] 🔴 FIXED_INCOME_FRICTION     | TSS:   6.73%
+2026-02-22 15:29:50,560 [INFO] 🔴 ENERGY_CONTAGION_AXIS     | TSS:   8.61%
+2026-02-22 15:29:50,560 [INFO] 🔴 GLOBAL_RETURN_ANCHORS     | TSS:   0.36%
+2026-02-22 15:29:50,561 [INFO] 🔴 EQUITY_BENCHMARKS         | TSS:   5.58%
+2026-02-22 15:29:50,561 [INFO] 🔴 GLOBAL_MACRO_OVERLAY_ADDITIONS | TSS:   1.35%
+2026-02-22 15:29:50,563 [INFO] ✅ Geometry Atlas archived: geometry_atlas_20260222_152950.json
+2026-02-22 15:29:50,577 [INFO] 📊 Syncing PC Profile with Atlas Sectors...
+2026-02-22 15:29:50,582 [INFO] ✅ Profile saved and synced: /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
+2026-02-22 15:29:50,582 [INFO] 🏆 [PHASE 2] SUCCESSFUL

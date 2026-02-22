@@ -6,6 +6,7 @@ import matplotlib.patheffects as pe
 from datetime import datetime
 import logging
 
+from src.viz.viz_utils import FigureArchiver
 # ---------------------------------------------------------------------
 # Logging configuration
 # ---------------------------------------------------------------------
@@ -24,6 +25,8 @@ def plot_geometric_cone(pc_meta, **kwargs):
         N = len(Dp)
 
         # Secure extraction of optional parameters
+        save_path = kwargs.get('save_path', None)
+        report_dir = kwargs.get('report_dir')
         snapshot_date = kwargs.get('snapshot_date', datetime.today().strftime("%Y-%m-%d"))
 
         # --- DIFFERENTIAL RELIEF CORRECTION (THE "BREATH" FIX) ---
@@ -144,7 +147,12 @@ def plot_geometric_cone(pc_meta, **kwargs):
         cbar.set_label("Ricci Curvature Value", fontsize=11, fontweight="bold")
 
         logger.info("Institutional Geometric Cone plot generated successfully.")
-        return fig, ax
+
+        if save_path: # save_path ici devient le report_dir pour plus de clarté
+            from src.viz.viz_utils import FigureArchiver
+            FigureArchiver.save_and_archive(fig, report_dir, "fig1_cone")
+            plt.close(fig)
+        return True
 
     except Exception as e:
         logger.error(f"Error in plot_geometric_cone: {str(e)}", exc_info=True)

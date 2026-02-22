@@ -9,7 +9,7 @@ from config import SETTINGS
 
 
 from src.pc_mapping import build_pc_profile
-from src.viz.visualize_risk_map import plot_risk_geometry_map
+from src.viz.risk_map import plot_risk_geometry_map
 
 
 
