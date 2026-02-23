@@ -89,9 +89,14 @@ class AlphaGeometricEngine:
                 data = factors_df.values
                 pc_labels = list(factors_df.columns)
 
-            n_samples, n_dim = data.shape
+            # --- FIX SHANNON: always enforce 2D numeric matrix ---
+            data = np.asarray(data, dtype=float)
 
-            # 2. Warp des loadings par TSS (logique existante conservée)
+            # Si data est 1D → reshape en colonne
+            if data.ndim == 1:
+                data = data.reshape(-1, 1)
+
+    # 2. Warp des loadings par TSS (logique existante conservée)
             for pc_id in loadings_df.columns:
                 group = pc_to_group.get(pc_id)
                 tss = sector_tss.get(group, 0.0)
