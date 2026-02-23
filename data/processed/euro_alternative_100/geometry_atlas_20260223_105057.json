@@ -1,0 +1,357 @@
+{
+    "PE_STARTUP_FLOW": {
+        "metrics": {
+            "tss_score": 0.09265855460838554,
+            "assets_count": 7,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "PGHN.SW",
+                "EQT.ST",
+                "III.L",
+                "GBLB.BR",
+                "RF.PA",
+                "TKO.L",
+                "OCI.AS"
+            ],
+            "eigenvalues": [
+                0.286268571192582,
+                0.4560293016090585,
+                0.5511857539066648,
+                0.71138716867281,
+                0.9031045478601964,
+                1.0093278928897853,
+                3.0894996409395192
+            ]
+        }
+    },
+    "REAL_ESTATE_GERMANY": {
+        "metrics": {
+            "tss_score": 0.03901229339980417,
+            "assets_count": 6,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "VNA.DE",
+                "LEG.DE",
+                "TEG.DE",
+                "DIC.DE",
+                "ADJ.DE",
+                "DWNI.DE"
+            ],
+            "eigenvalues": [
+                0.13417265730416567,
+                0.20679327075605172,
+                0.3119389476976237,
+                0.925178156460933,
+                0.9885075604919881,
+                3.4392404447783416
+            ]
+        }
+    },
+    "REAL_ESTATE_FRANCE": {
+        "metrics": {
+            "tss_score": 0.05202288714175452,
+            "assets_count": 6,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "GFC.PA",
+                "LI.PA",
+                "ICAD.PA",
+                "COV.PA",
+                "URW.PA",
+                "NEX.PA"
+            ],
+            "eigenvalues": [
+                0.19110142302232744,
+                0.33752207866640727,
+                0.4335817440317835,
+                0.5019254888260272,
+                0.8682897422867278,
+                3.67341056065583
+            ]
+        }
+    },
+    "REAL_ESTATE_SPAIN": {
+        "metrics": {
+            "tss_score": 0.0614433620225216,
+            "assets_count": 4,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "COL.MC",
+                "EWP",
+                "EWG",
+                "EIRL"
+            ],
+            "eigenvalues": [
+                0.16940806734016148,
+                0.29272176874813893,
+                0.7846156314983542,
+                2.7571418907394136
+            ]
+        }
+    },
+    "REAL_ESTATE_PORTUGAL": {
+        "metrics": {
+            "tss_score": 0.26096572549212355,
+            "assets_count": 7,
+            "status": "STRESS"
+        },
+        "topology": {
+            "tickers": [
+                "SON.LS",
+                "BCP.LS",
+                "SNC.LS",
+                "ALTR.LS",
+                "RENE.LS",
+                "NOS.LS",
+                "SEM.LS"
+            ],
+            "eigenvalues": [
+                0.5660230152214474,
+                0.6199229780279399,
+                0.7589045171501236,
+                0.8257713268995417,
+                1.0093572954646963,
+                1.0578683607826438,
+                2.168955383524229
+            ]
+        }
+    },
+    "BANKING_LIQUIDITY_SOUTH": {
+        "metrics": {
+            "tss_score": 0.03437733736338647,
+            "assets_count": 7,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "SAN.MC",
+                "BBVA.MC",
+                "SAB.MC",
+                "CABK.MC",
+                "UCG.MI",
+                "ISP.MI",
+                "BMED.MI"
+            ],
+            "eigenvalues": [
+                0.17441812236590196,
+                0.22538968953327287,
+                0.2586865264870251,
+                0.3195816392227663,
+                0.3819147764093369,
+                0.5731753686343981,
+                5.073636754417919
+            ]
+        }
+    },
+    "BANKING_LIQUIDITY_NORTH": {
+        "metrics": {
+            "tss_score": 0.04766740316609598,
+            "assets_count": 7,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "BNP.PA",
+                "GLE.PA",
+                "ACA.PA",
+                "DBK.DE",
+                "CBK.DE",
+                "INGA.AS",
+                "KBC.BR"
+            ],
+            "eigenvalues": [
+                0.2184367201211625,
+                0.3158546342053737,
+                0.38378689092492324,
+                0.40162258764751285,
+                0.5100421995200625,
+                0.5945421152920771,
+                4.582517729359511
+            ]
+        }
+    },
+    "MACRO_GLOBAL_SENSORS": {
+        "metrics": {
+            "tss_score": 0.18969639555955484,
+            "assets_count": 7,
+            "status": "STRESS"
+        },
+        "topology": {
+            "tickers": [
+                "^VIX",
+                "EURUSD=X",
+                "GC=F",
+                "EURGBP=X",
+                "BTC-EUR",
+                "EGLN.L",
+                "^IRX"
+            ],
+            "eigenvalues": [
+                0.3202748139546872,
+                0.6902703215714971,
+                0.7296875227331873,
+                0.9900309381145154,
+                1.2546502490657456,
+                1.3335342634238219,
+                1.6883547682071667
+            ]
+        }
+    },
+    "FIXED_INCOME_FRICTION": {
+        "metrics": {
+            "tss_score": 0.06728245740228533,
+            "assets_count": 5,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "XHYG.DE",
+                "IBCI.DE",
+                "EXW1.DE",
+                "IBCS.DE",
+                "IE00B4L5Y983"
+            ],
+            "eigenvalues": [
+                0.19033426038129755,
+                0.20807036454858366,
+                0.3446323279647949,
+                1.4329383467438694,
+                2.82888389826904
+            ]
+        }
+    },
+    "ENERGY_CONTAGION_AXIS": {
+        "metrics": {
+            "tss_score": 0.08607464170282858,
+            "assets_count": 7,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "CL=F",
+                "NG=F",
+                "XLE",
+                "EUNW.DE",
+                "KRBN",
+                "BDRY",
+                "GNR"
+            ],
+            "eigenvalues": [
+                0.20395440048737942,
+                0.522884782369617,
+                0.8600470442616983,
+                0.9453608970732634,
+                0.9977455038685409,
+                1.1073040105580463,
+                2.3695062384520744
+            ]
+        }
+    },
+    "GLOBAL_RETURN_ANCHORS": {
+        "metrics": {
+            "tss_score": 0.0035655314178803985,
+            "assets_count": 4,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "ACWI",
+                "SPY",
+                "BNDW",
+                "VGK"
+            ],
+            "eigenvalues": [
+                0.00966411144119297,
+                0.30325390398912255,
+                0.9805426747336207,
+                2.710426668162132
+            ]
+        }
+    },
+    "EQUITY_BENCHMARKS": {
+        "metrics": {
+            "tss_score": 0.05576436700406478,
+            "assets_count": 3,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "^FCHI",
+                "^GDAXI",
+                "^IBEX"
+            ],
+            "eigenvalues": [
+                0.1443238723926569,
+                0.2704895993558819,
+                2.5881020469960117
+            ]
+        }
+    },
+    "GLOBAL_MACRO_OVERLAY_ADDITIONS": {
+        "metrics": {
+            "tss_score": 0.013549158299294595,
+            "assets_count": 23,
+            "status": "CRITICAL"
+        },
+        "topology": {
+            "tickers": [
+                "XLK",
+                "XLF",
+                "XLV",
+                "XLY",
+                "XLI",
+                "MCHI",
+                "EWJ",
+                "EPI",
+                "EWZ",
+                "KSA",
+                "EWA",
+                "EWC",
+                "JPY=X",
+                "GBPUSD=X",
+                "CAD=X",
+                "AUDUSD=X",
+                "HG=F",
+                "SI=F",
+                "ZW=F",
+                "^TNX",
+                "HYG",
+                "GLD",
+                "TLT"
+            ],
+            "eigenvalues": [
+                0.09955974964286454,
+                0.14202347805707674,
+                0.1564942057727785,
+                0.20725691367723842,
+                0.22169607097544158,
+                0.2384399062830566,
+                0.2539984088395268,
+                0.2714470515652274,
+                0.37678362247083796,
+                0.4040197518092488,
+                0.45443906003190226,
+                0.5492884123979356,
+                0.6087177308773899,
+                0.6866847058415501,
+                0.7488715235913386,
+                0.7590148940320091,
+                0.8340289523790564,
+                0.8678884635576337,
+                1.0191746634308037,
+                1.8993202726525071,
+                2.1861839965793712,
+                2.6889810299433443,
+                7.348039445966757
+            ]
+        }
+    }
+}

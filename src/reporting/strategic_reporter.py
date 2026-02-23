@@ -8,6 +8,8 @@ import pandas as pd
 import json
 import os
 
+import matplotlib.pyplot as plt
+import numpy as np
 
 
 # Setup Path & Logger
@@ -60,7 +62,7 @@ class StrategicReporter:
             # Phase 4: Delivery (12-14)
             self._step_12_generate_markdown()
             self._step_13_export_pdf_report()
-            self._step_14_archive_and_clean()
+            self._step_14_finalize_report()
 
             logger.info("🏆 PIPELINE PHASE 3 SUCCESSFUL")
             return True
@@ -177,7 +179,7 @@ class StrategicReporter:
             # Delegating the calculus to the AlphaEngine to keep the orchestrator agnostic
             self.vault["system_entropy"] = self.alpha_engine.compute_shannon_entropy(factors_df)
 
-            # 3. Logging results for the audit trail
+# 3. Logging results for the audit trail
             max_tss = max(self.vault["sector_tss"].values()) if self.vault["sector_tss"] else 0
             logger.info(f"✅ Step 4: Systemic Entropy calculated: {self.vault['system_entropy']:.4f}")
             logger.info(f"✅ Step 4: Relief hierarchy ready. Max intensity: {max_tss:.2f}%")
@@ -216,29 +218,82 @@ class StrategicReporter:
             logger.error(f"💥 Step 5 Torsion Failure: {str(e)}")
             raise e
     def _step_6_viz_geometric_cone(self):
-        from src.viz.cone_viz import plot_geometric_cone
+        """
+            [STEP 6] FIGURE 1 — Cone Matrix (Markdown Table)
+            """
+        from src.reporting.cone_table import generate_cone_matrix_table
 
-        target_path = self.report_dir / "fig1_cone.png"
+        logger.info("--- [STEP 6] BUILDING FIGURE 1 — CONE MATRIX TABLE ---")
 
-        viz_df = self.vault["metrics"].copy()
+        metrics_df = self.vault["metrics"]
+        pc_profile = self.vault["pc_profile"]
+        sector_tss = self.vault["sector_tss"]
 
-        # Pas de transformation inutile : AlphaEngine 2.0 fournit déjà Outflow et Stability
-        plot_geometric_cone(
-            viz_df,
-            save_path=str(target_path),
-            report_dir=self.report_dir,
-            snapshot_date=datetime.now().strftime("%Y-%m-%d")
+        # ------------------------------------------------------------
+        # 🔥 CRITICAL FIX: enrich metrics with Sector for Figure 2
+        # ------------------------------------------------------------
+        metrics_df = metrics_df.merge(
+            pc_profile[["PC", "Business_Group"]],
+            on="PC",
+            how="left"
+        ).rename(columns={"Business_Group": "Sector"})
+
+        # Reinjection dans le Vault pour Step 7
+        self.vault["metrics"] = metrics_df
+
+        # ------------------------------------------------------------
+        # 1. Build Markdown table (Figure 1)
+        # ------------------------------------------------------------
+        md_table = generate_cone_matrix_table(
+            pc_meta=metrics_df,
+            pc_business_profile=pc_profile,
+            sector_tss=sector_tss,
+            top_n=60
         )
 
-        logger.info("✅ FIG1: Relief géométrique restauré.")
+        # 2. Save to file
+        output_path = self.report_dir / "fig1_cone_matrix.md"
+        with open(output_path, "w") as f:
+            f.write(md_table)
+
+        # 3. Store in Vault for Step 12 (Markdown assembly)
+        self.vault["fig1_markdown"] = md_table
+
+        logger.info(f"✅ FIG1: Cone Matrix table generated at {output_path}")
 
     def _step_7_viz_risk_geometry_map(self):
         from src.viz.risk_map import plot_risk_geometry_map
 
+        # 1. Build proper label dictionary
+        labels = {
+            "sectors": {},       # sector → color
+            "continents": {},    # continent → marker
+            "titles": {
+                "fig2": "Risk Geometry Map"
+            }
+        }
+
+        # Minimal viable defaults
+        # (Tu pourras enrichir plus tard)
+        unique_sectors = self.vault["pc_profile"]["Business_Group"].unique()
+        palette = plt.cm.tab20(np.linspace(0, 1, len(unique_sectors)))
+
+        for sector, color in zip(unique_sectors, palette):
+            labels["sectors"][sector] = color
+
+        # continents (placeholder)
+        labels["continents"] = {
+            "EU": "o",
+            "US": "s",
+            "ASIA": "D",
+            "Unknown": "o"
+        }
+
+        # 2. Call the risk map
         plot_risk_geometry_map(
             pc_meta=self.vault["metrics"],
             contagion_matrix=self.vault["contagion_matrix"],
-            labels=self.vault["pc_to_group"],
+            labels=labels,
             save_path=self.report_dir / "fig2_risk_map.png"
         )
 
