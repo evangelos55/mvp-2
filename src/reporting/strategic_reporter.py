@@ -311,10 +311,7 @@ class StrategicReporter:
         logger.info(f"✅ FIG1: Cone Matrix table generated at {output_path}")
 
 
-
-
-
-# ------------------------------------------------------------
+    # ------------------------------------------------------------
     # STEP 6.2 — ANALYSE SECTORIELLE SYSTÉMIQUE
     # ------------------------------------------------------------
 
@@ -381,13 +378,18 @@ class StrategicReporter:
             right_on="Asset",
             how="left"
         )
-
         # We rename 'Sector' to 'Asset_Sector' to align with the internal pipeline,
         # which consistently expects 'Asset_Sector' while the source metadata exposes 'Sector'.
         # This preserves the original data model while ensuring downstream compatibility.
 
-        df = df.rename(columns={"Sector": "Asset_Sector"})
-
+        df = df.rename(columns={
+            "Sector": "Asset_Sector",
+            "Country_x": "Country",
+            "Continent_x": "Continent",
+            "Country_y": "Asset_Country",
+            "Continent_y": "Asset_Continent"
+        })
+        df = df.drop(columns=["Asset"])
 
         # ------------------------------------------------------------
         # 4. Normalisations robustes
@@ -440,20 +442,29 @@ class StrategicReporter:
         )
 
         # --- Add Country + Continent to leaders (needed for FIG2 legend) ---
-        leaders = leaders.merge(
-            metrics_df[["PC", "Country", "Continent"]],
-                on="PC",
-                how="left"
-        )
-
         logger.info(f"[6.2] BEFORE MERGE — df columns: {list(df.columns)}")
         logger.info(f"[6.2] asset_meta columns: {list(asset_meta.columns)}")
 
         leaders = leaders.merge(
-            df[["PC", "Asset_Sector"]],
+            df[["PC", "Asset_Sector", "Country", "Continent"]],
             on="PC",
             how="left"
         )
+
+        # Nettoyage des suffixes
+        leaders = leaders.rename(columns={
+            "Asset_Sector_x": "Asset_Sector",
+            "Asset_Sector_y": "Asset_Sector",
+            "Country_x": "Country",
+            "Country_y": "Country",
+            "Continent_x": "Continent",
+            "Continent_y": "Continent"
+        })
+
+        leaders = leaders.loc[:, ~leaders.columns.duplicated()]
+
+
+
         logger.info(f"[6.2] AFTER MERGE — df columns: {list(df.columns)}")
 
         # ------------------------------------------------------------
@@ -479,97 +490,34 @@ class StrategicReporter:
 
         logger.info(f"✅ STEP 6.2: Sector systemic leaders identified: {len(leaders)} sectors")
 
-    # ------------------------------------------------------------
-    # STEP 7 — FIGURE 2: RISK GEOMETRY MAP (SECTOR CONTAGION)
-    # ------------------------------------------------------------
-
     def _step_7_viz_risk_geometry_map(self):
-        """
-        [STEP 7] FIGURE 2 — Sector Contagion Map
-        - Use sector-level leaders from STEP 6.2
-        - Use contagion matrix (PC-level) but restricted to leaders
-        - Produce a sector contagion map (Figure 2)
-        """
         from src.viz.risk_map import plot_risk_geometry_map
+        logger.info("--- [STEP 7] BUILDING FIGURE 2 — RESTORING ALPHA VIZ ---")
 
-        logger.info("--- [STEP 7] BUILDING FIGURE 2 — SECTOR CONTAGION MAP ---")
+        try:
+            # 1. On récupère les 13 leaders SYSTÉMIQUES (pas les derniers PCs)
+            leaders = self.vault["sector_systemic"].copy()
+            contagion_matrix = self.vault["contagion_matrix"]
+            full_metrics = self.vault["metrics"].copy()
+            labels = self.vault["labels"].copy()
 
-        # 1. Inputs from Vault
-        leaders = self.vault["sector_systemic"].copy()   # output of STEP 6.2
-        contagion_matrix = self.vault["contagion_matrix"]  # full PC x PC contagion
-        metrics_df = self.vault["metrics"].copy()
+            # 2. Normalisation flash pour les couleurs
+            leaders["Asset_Sector"] = leaders["Asset_Sector"].str.upper().str.replace(" ", "_")
 
-        # Ensure we have PC list in the same order as contagion_matrix
-        # Assume metrics_df is indexed in the same order as contagion_matrix rows/cols
-        pc_order = metrics_df["PC"].tolist()
-        pc_to_idx = {pc: i for i, pc in enumerate(pc_order)}
+            output_path = self.report_dir / "fig2_risk_map.png"
 
-        # 2. Build submatrix for leaders only
-        leader_pcs = leaders["PC"].tolist()
-        valid_pcs = [pc for pc in leader_pcs if pc in pc_to_idx]
-
-        if not valid_pcs:
-            logger.warning("⚠️ STEP 7: No valid leader PCs found in contagion matrix index.")
-            return
-
-        idx = [pc_to_idx[pc] for pc in valid_pcs]
-        C_sub = contagion_matrix[np.ix_(idx, idx)]
-
-        # 3. Build a compact pc_meta for the plotting function
-        # We keep only leaders, with their systemic info
-        pc_meta = leaders.set_index("PC").loc[valid_pcs].reset_index()
-
-        # 3.1 We are centering the leader
-
-        pc_meta = pc_meta.sort_values("SystemicScore", ascending=False)
-        pc_meta.loc[pc_meta.index[0], "x"] = 0
-        pc_meta.loc[pc_meta.index[0], "y"] = 0
-
-
-
-
-# 4. Labels dictionary (institutional + dynamic overrides)
-
-        # 4.1 Dynamic sector colors for leaders
-
-        logger.info(f"[7] pc_meta columns: {list(pc_meta.columns)}")
-
-        # Prefer Asset_Sector if present, otherwise fall back to Business_Group
-        sector_col = "Asset_Sector" if "Asset_Sector" in pc_meta.columns else "Business_Group"
-        logger.info(f"[7] Using sector column for colors: {sector_col}")
-
-        unique_sectors = pc_meta["Asset_Sector"].unique().tolist()
-        sector_colors = plt.cm.tab20(np.linspace(0, 1, len(unique_sectors)))
-        sector_color_map = {s: sector_colors[i] for i, s in enumerate(unique_sectors)}
-
-        # 4.2 Load full institutional labels from Vault
-        labels = self.vault["labels"].copy()
-
-        # 4.3 Override only the sector colors (leaders)
-        labels["sectors"] = sector_color_map
-
-        # 4.4 Keep continents from labels.json (do NOT override)
-        # labels["continents"] already exists and is correct
-
-        # 4.5 Update title for this specific figure
-        labels["titles"]["fig2"] = "Risk Geometry Map — Sector Contagion"
-
-        # 4.5 Update title for this specific figure
-        output_path = self.report_dir / "fig2_risk_map.png"
-        # 5. Call plotting function (sector-level)
-        ok = plot_risk_geometry_map(
-            contagion_matrix=C_sub,
-            pc_meta=pc_meta,
-            labels=labels,
-            snapshot_date=self.snapshot_date,
-            max_links_per_pc=3,
-            save_path=self.report_dir / "fig2_risk_map.png"
-        )
-        if ok:
-            self.vault["fig2_path"] = output_path
-            logger.info(f"✅ FIG2: Sector Contagion Map generated at {output_path}")
-        else:
-            logger.warning("⚠️ FIG2: Risk Map could not be generated.")
+            # 3. L'appel magique qui évite la régression
+            ok = plot_risk_geometry_map(
+                pc_meta=full_metrics,      # Pour le mapping global 93x93
+                labels=labels,
+                save_path=str(output_path),
+                contagion_matrix=contagion_matrix,
+                plot_df_override=leaders,  # <-- C'EST ÇA QUI FIXE LES 13 LEADERS
+                snapshot_date=self.snapshot_date
+            )
+            if ok: self.vault["fig2_path"] = output_path
+        except Exception as e:
+            logger.error(f"💥 Step 7 Failure: {str(e)}")
 
     def _step_8_viz_sector_heatmaps(self): pass
     def _step_9_viz_systemic_stress(self): pass
