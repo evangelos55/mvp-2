@@ -11,7 +11,6 @@ import os
 import matplotlib.pyplot as plt
 import numpy as np
 
-
 # Setup Path & Logger
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -53,6 +52,7 @@ class StrategicReporter:
 
             # Phase 3: Viz (6-11)
             self._step_6_viz_geometric_cone()
+            self._step_6_2_sector_systemic_analysis()
             self._step_7_viz_risk_geometry_map() # <-- Le point de blocage
             self._step_8_viz_sector_heatmaps()
             self._step_9_viz_systemic_stress()
@@ -104,6 +104,14 @@ class StrategicReporter:
             self.vault["pca_factors"] = pv.read_csv(latest_factors).to_pandas()
             self.vault["pca_loadings"] = pv.read_csv(latest_loadings).to_pandas()
 
+            self.vault["asset_metadata"] = pd.read_csv(
+                PROJECT_ROOT / "data" / "reference" / "asset_metadata.csv"
+            )
+
+            labels_path = PROJECT_ROOT / "config" / "reporting" / "labels-europe.json"
+            with open(labels_path, "r") as f:
+                self.vault["labels"] = json.load(f)
+
             logger.info(f"✅ Vault Sync Success: Using {latest_atlas.name}")
         except Exception as e:
             logger.error(f"💥 Step 1 Ingestion Failure: {str(e)}")
@@ -129,6 +137,10 @@ class StrategicReporter:
                 self.vault["start_date"] = factors['Date'].min().strftime('%Y-%m-%d')
                 self.vault["end_date"] = factors['Date'].max().strftime('%Y-%m-%d')
 
+                # Snapshot = dernière date disponible
+                self.snapshot_date = self.vault["end_date"]
+                self.vault["snapshot_date"] = self.snapshot_date
+
                 logger.info(f"✅ Time Horizon synced: {self.vault['start_date']} to {self.vault['end_date']}")
             else:
                 logger.warning("⚠️ No Date column found in factors. Using index-based alignment.")
@@ -145,8 +157,6 @@ class StrategicReporter:
         df_prof = self.vault["pc_profile"]
         self.vault["pc_to_group"] = dict(zip(df_prof['PC'], df_prof['Business_Group']))
 
-        # Labels pour les graphiques
-        self.vault["labels"] = self.vault["atlas"].get("labels", {})
         logger.info(f"✅ Step 3: Mapped {len(self.vault['pc_to_group'])} dimensions.")
 
     def _step_4_validate_integrity(self):
@@ -217,86 +227,349 @@ class StrategicReporter:
         except Exception as e:
             logger.error(f"💥 Step 5 Torsion Failure: {str(e)}")
             raise e
+
     def _step_6_viz_geometric_cone(self):
         """
-            [STEP 6] FIGURE 1 — Cone Matrix (Markdown Table)
-            """
-        from src.reporting.cone_table import generate_cone_matrix_table
+        [STEP 6] FIGURE 1 — Cone Matrix (Markdown Table)
+        Enrichissement propre des métriques avant toute analyse systémique.
+        """
 
+        from src.reporting.cone_table import generate_cone_matrix_table
         logger.info("--- [STEP 6] BUILDING FIGURE 1 — CONE MATRIX TABLE ---")
 
-        metrics_df = self.vault["metrics"]
-        pc_profile = self.vault["pc_profile"]
-        sector_tss = self.vault["sector_tss"]
+        # 1. Chargement des objets de base
+        metrics_df = self.vault["metrics"].copy()          # PC, Dp, Class, Velocity, Outflow
+        pc_profile = self.vault["pc_profile"].copy()       # PC, Business_Group, TopAsset
+        asset_meta = self.vault["asset_metadata"].copy()   # Asset, Country, Continent
+        sector_tss_dict = self.vault["sector_tss"]         # dict: Business_Group -> TSS
 
-        # ------------------------------------------------------------
-        # 🔥 CRITICAL FIX: enrich metrics with Sector for Figure 2
-        # ------------------------------------------------------------
+        # 2. sector_tss (dict) → DataFrame propre
+        sector_tss_df = pd.DataFrame(
+            [(k, v) for k, v in sector_tss_dict.items()],
+            columns=["Business_Group", "TSS"]
+        )
+
+        # 3. PC → Business_Group + TopAsset (profil business)
         metrics_df = metrics_df.merge(
-            pc_profile[["PC", "Business_Group"]],
+            pc_profile[["PC", "Business_Group", "Top_Asset"]],
             on="PC",
             how="left"
-        ).rename(columns={"Business_Group": "Sector"})
+        )
 
-        # Reinjection dans le Vault pour Step 7
+        # 4. Business_Group → TSS (survie sectorielle)
+        metrics_df = metrics_df.merge(
+            sector_tss_df,
+            on="Business_Group",
+            how="left"
+        )
+
+        # 5. Top_Asset → Country + Continent (dimension internationale)
+        metrics_df = metrics_df.merge(
+            asset_meta[["Asset", "Country", "Continent"]],
+            left_on="Top_Asset",
+            right_on="Asset",
+            how="left"
+        ).drop(columns=["Asset"])
+
+        def classify(row):
+            tss = row["TSS"]
+            dp  = row["Dp"]
+
+            # seuils globaux
+            high_threshold = metrics_df["TSS"].quantile(0.70)
+            low_threshold  = metrics_df["TSS"].quantile(0.30)
+
+            if tss >= high_threshold:
+                return "High‑TSS"
+            elif tss <= low_threshold:
+                if dp >= metrics_df["Dp"].quantile(0.80):
+                    return "Outlier"
+                return "Low‑TSS"
+            else:
+                return "Mid‑TSS"
+
+        metrics_df["Class"] = metrics_df.apply(classify, axis=1)
+
+
+        # 6. Reinjection dans le Vault
         self.vault["metrics"] = metrics_df
+        logger.info("✅ STEP 6: Metrics enriched with Business_Group, TSS, Country, Continent.")
 
-        # ------------------------------------------------------------
-        # 1. Build Markdown table (Figure 1)
-        # ------------------------------------------------------------
+        # 7. Génération de la Figure 1 (table Markdown)
         md_table = generate_cone_matrix_table(
             pc_meta=metrics_df,
             pc_business_profile=pc_profile,
-            sector_tss=sector_tss,
+            sector_tss=sector_tss_dict,
             top_n=60
         )
 
-        # 2. Save to file
         output_path = self.report_dir / "fig1_cone_matrix.md"
         with open(output_path, "w") as f:
             f.write(md_table)
 
-        # 3. Store in Vault for Step 12 (Markdown assembly)
         self.vault["fig1_markdown"] = md_table
-
         logger.info(f"✅ FIG1: Cone Matrix table generated at {output_path}")
 
-    def _step_7_viz_risk_geometry_map(self):
-        from src.viz.risk_map import plot_risk_geometry_map
 
-        # 1. Build proper label dictionary
-        labels = {
-            "sectors": {},       # sector → color
-            "continents": {},    # continent → marker
-            "titles": {
-                "fig2": "Risk Geometry Map"
-            }
-        }
 
-        # Minimal viable defaults
-        # (Tu pourras enrichir plus tard)
-        unique_sectors = self.vault["pc_profile"]["Business_Group"].unique()
-        palette = plt.cm.tab20(np.linspace(0, 1, len(unique_sectors)))
 
-        for sector, color in zip(unique_sectors, palette):
-            labels["sectors"][sector] = color
 
-        # continents (placeholder)
-        labels["continents"] = {
-            "EU": "o",
-            "US": "s",
-            "ASIA": "D",
-            "Unknown": "o"
-        }
+# ------------------------------------------------------------
+    # STEP 6.2 — ANALYSE SECTORIELLE SYSTÉMIQUE
+    # ------------------------------------------------------------
 
-        # 2. Call the risk map
-        plot_risk_geometry_map(
-            pc_meta=self.vault["metrics"],
-            contagion_matrix=self.vault["contagion_matrix"],
-            labels=labels,
-            save_path=self.report_dir / "fig2_risk_map.png"
+    def _step_6_2_sector_systemic_analysis(self):
+        """
+        STEP 6.2:
+        - Partir des PC (metrics)
+        - Ajouter Business_Group + Top_Asset
+        - Ajouter Country + Continent
+        - Ajouter TSS sectoriel (doit être dans metrics_df)
+        - Calculer un SystemicScore
+        - Identifier 1 leader systémique par secteur
+        - Sauvegarder dans le Vault
+        """
+
+        import pandas as pd
+        import numpy as np
+
+        logger.info("--- [STEP 6.2] SECTOR-LEVEL SYSTEMIC ANALYSIS ---")
+
+        # ------------------------------------------------------------
+        # 1. Charger les données depuis le Vault
+        # ------------------------------------------------------------
+        if "metrics" not in self.vault:
+            raise KeyError("metrics missing from Vault")
+
+        if "pc_profile" not in self.vault:
+            raise KeyError("pc_profile missing from Vault")
+
+        if "asset_metadata" not in self.vault:
+            raise KeyError("asset_metadata missing from Vault")
+
+        metrics_df = self.vault["metrics"].copy()
+        pc_profile = self.vault["pc_profile"].copy()
+        asset_meta = self.vault["asset_metadata"].copy()
+
+        print("\n[DEBUG] metrics_df.columns:", list(metrics_df.columns))
+        print("[DEBUG] pc_profile.columns:", list(pc_profile.columns))
+        print("[DEBUG] asset_meta.columns:", list(asset_meta.columns))
+
+        if "Top_Asset" not in metrics_df.columns:
+            raise RuntimeError("[DEBUG] Top_Asset ABSENT dans metrics_df AVANT tout merge en Step 6.2")
+
+    # ------------------------------------------------------------
+        # 2. Vérifier que TSS est présent (sinon Step 6.1 doit être corrigé)
+        # ------------------------------------------------------------
+        if "TSS" not in metrics_df.columns:
+            logger.error("❌ STEP 6.2: Missing TSS column in metrics_df. "
+                         "Ensure Step 6.1 merges sector_tss into metrics.")
+            raise KeyError("TSS")
+
+        # ------------------------------------------------------------
+        # 3. Construire df = metrics + business profile + asset metadata
+        # ------------------------------------------------------------
+        df = metrics_df.copy()
+        print("[DEBUG] df.columns après merge metrics_df + pc_profile:", list(df.columns))
+
+        if "Top_Asset" not in df.columns:
+            raise RuntimeError("[DEBUG] Top_Asset ABSENT dans df APRÈS merge metrics_df + pc_profile")
+
+        df = df.merge(
+            asset_meta[["Asset", "Sector", "Country", "Continent"]],
+            left_on="Top_Asset",
+            right_on="Asset",
+            how="left"
         )
 
+        # We rename 'Sector' to 'Asset_Sector' to align with the internal pipeline,
+        # which consistently expects 'Asset_Sector' while the source metadata exposes 'Sector'.
+        # This preserves the original data model while ensuring downstream compatibility.
+
+        df = df.rename(columns={"Sector": "Asset_Sector"})
+
+
+        # ------------------------------------------------------------
+        # 4. Normalisations robustes
+        # ------------------------------------------------------------
+        df["TSS_norm"] = df["TSS"] / df["TSS"].max() if df["TSS"].max() > 0 else 0
+
+        if "Velocity" in df.columns and df["Velocity"].abs().max() > 0:
+            df["Velocity_norm"] = df["Velocity"] / df["Velocity"].abs().max()
+        else:
+            df["Velocity_norm"] = 0
+
+        if "Outflow" in df.columns and df["Outflow"].abs().max() > 0:
+            df["Outflow_norm"] = df["Outflow"] / df["Outflow"].abs().max()
+        else:
+            df["Outflow_norm"] = 0
+
+        # ------------------------------------------------------------
+        # 5. Poids de classe
+        # ------------------------------------------------------------
+        class_map = {
+            "Outlier": 1.0,
+            "Low‑TSS": 0.7,
+            "Low-TSS": 0.7,
+            "Mid‑TSS": 0.4,
+            "Mid-TSS": 0.4,
+            "High‑TSS": 0.2,
+            "High-TSS": 0.2,
+        }
+        df["ClassWeight"] = df["Class"].map(class_map).fillna(0.2)
+
+        # ------------------------------------------------------------
+        # 6. Score systémique
+        # ------------------------------------------------------------
+        df["SystemicScore"] = (
+                0.4 * df["ClassWeight"]
+                + 0.2 * df["Dp"]
+                + 0.1 * (1 - df["TSS_norm"])
+                + 0.15 * df["Velocity_norm"]
+                + 0.15 * df["Outflow_norm"]
+        )
+
+        # ------------------------------------------------------------
+        # 7. Leader systémique par secteur
+        # ------------------------------------------------------------
+        leaders = (
+            df.sort_values("SystemicScore", ascending=False)
+            .groupby("Business_Group", as_index=False)
+            .head(1)
+            .reset_index(drop=True)
+        )
+
+        # --- Add Country + Continent to leaders (needed for FIG2 legend) ---
+        leaders = leaders.merge(
+            metrics_df[["PC", "Country", "Continent"]],
+                on="PC",
+                how="left"
+        )
+
+        logger.info(f"[6.2] BEFORE MERGE — df columns: {list(df.columns)}")
+        logger.info(f"[6.2] asset_meta columns: {list(asset_meta.columns)}")
+
+        leaders = leaders.merge(
+            df[["PC", "Asset_Sector"]],
+            on="PC",
+            how="left"
+        )
+        logger.info(f"[6.2] AFTER MERGE — df columns: {list(df.columns)}")
+
+        # ------------------------------------------------------------
+        # 8. Zones (Epicentre / Contagion / Periphery)
+        # ------------------------------------------------------------
+        scores = leaders["SystemicScore"]
+        q_core = scores.quantile(0.80)
+        q_cont = scores.quantile(0.40)
+
+        def classify_zone(score):
+            if score >= q_core:
+                return "EPICENTRE"
+            if score >= q_cont:
+                return "CONTAGION"
+            return "PERIPHERY"
+
+        leaders["Zone"] = leaders["SystemicScore"].apply(classify_zone)
+
+        # ------------------------------------------------------------
+        # 9. Sauvegarde dans le Vault
+        # ------------------------------------------------------------
+        self.vault["sector_systemic"] = leaders
+
+        logger.info(f"✅ STEP 6.2: Sector systemic leaders identified: {len(leaders)} sectors")
+
+    # ------------------------------------------------------------
+    # STEP 7 — FIGURE 2: RISK GEOMETRY MAP (SECTOR CONTAGION)
+    # ------------------------------------------------------------
+
+    def _step_7_viz_risk_geometry_map(self):
+        """
+        [STEP 7] FIGURE 2 — Sector Contagion Map
+        - Use sector-level leaders from STEP 6.2
+        - Use contagion matrix (PC-level) but restricted to leaders
+        - Produce a sector contagion map (Figure 2)
+        """
+        from src.viz.risk_map import plot_risk_geometry_map
+
+        logger.info("--- [STEP 7] BUILDING FIGURE 2 — SECTOR CONTAGION MAP ---")
+
+        # 1. Inputs from Vault
+        leaders = self.vault["sector_systemic"].copy()   # output of STEP 6.2
+        contagion_matrix = self.vault["contagion_matrix"]  # full PC x PC contagion
+        metrics_df = self.vault["metrics"].copy()
+
+        # Ensure we have PC list in the same order as contagion_matrix
+        # Assume metrics_df is indexed in the same order as contagion_matrix rows/cols
+        pc_order = metrics_df["PC"].tolist()
+        pc_to_idx = {pc: i for i, pc in enumerate(pc_order)}
+
+        # 2. Build submatrix for leaders only
+        leader_pcs = leaders["PC"].tolist()
+        valid_pcs = [pc for pc in leader_pcs if pc in pc_to_idx]
+
+        if not valid_pcs:
+            logger.warning("⚠️ STEP 7: No valid leader PCs found in contagion matrix index.")
+            return
+
+        idx = [pc_to_idx[pc] for pc in valid_pcs]
+        C_sub = contagion_matrix[np.ix_(idx, idx)]
+
+        # 3. Build a compact pc_meta for the plotting function
+        # We keep only leaders, with their systemic info
+        pc_meta = leaders.set_index("PC").loc[valid_pcs].reset_index()
+
+        # 3.1 We are centering the leader
+
+        pc_meta = pc_meta.sort_values("SystemicScore", ascending=False)
+        pc_meta.loc[pc_meta.index[0], "x"] = 0
+        pc_meta.loc[pc_meta.index[0], "y"] = 0
+
+
+
+
+# 4. Labels dictionary (institutional + dynamic overrides)
+
+        # 4.1 Dynamic sector colors for leaders
+
+        logger.info(f"[7] pc_meta columns: {list(pc_meta.columns)}")
+
+        # Prefer Asset_Sector if present, otherwise fall back to Business_Group
+        sector_col = "Asset_Sector" if "Asset_Sector" in pc_meta.columns else "Business_Group"
+        logger.info(f"[7] Using sector column for colors: {sector_col}")
+
+        unique_sectors = pc_meta["Asset_Sector"].unique().tolist()
+        sector_colors = plt.cm.tab20(np.linspace(0, 1, len(unique_sectors)))
+        sector_color_map = {s: sector_colors[i] for i, s in enumerate(unique_sectors)}
+
+        # 4.2 Load full institutional labels from Vault
+        labels = self.vault["labels"].copy()
+
+        # 4.3 Override only the sector colors (leaders)
+        labels["sectors"] = sector_color_map
+
+        # 4.4 Keep continents from labels.json (do NOT override)
+        # labels["continents"] already exists and is correct
+
+        # 4.5 Update title for this specific figure
+        labels["titles"]["fig2"] = "Risk Geometry Map — Sector Contagion"
+
+        # 4.5 Update title for this specific figure
+        output_path = self.report_dir / "fig2_risk_map.png"
+        # 5. Call plotting function (sector-level)
+        ok = plot_risk_geometry_map(
+            contagion_matrix=C_sub,
+            pc_meta=pc_meta,
+            labels=labels,
+            snapshot_date=self.snapshot_date,
+            max_links_per_pc=3,
+            save_path=self.report_dir / "fig2_risk_map.png"
+        )
+        if ok:
+            self.vault["fig2_path"] = output_path
+            logger.info(f"✅ FIG2: Sector Contagion Map generated at {output_path}")
+        else:
+            logger.warning("⚠️ FIG2: Risk Map could not be generated.")
 
     def _step_8_viz_sector_heatmaps(self): pass
     def _step_9_viz_systemic_stress(self): pass

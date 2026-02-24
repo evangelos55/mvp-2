@@ -35,6 +35,14 @@ def plot_risk_geometry_map(pc_meta, labels, save_path, **kwargs):
         df[stability_col] = pd.to_numeric(df[stability_col], errors='coerce')
         plot_df = df.sort_values(stability_col, ascending=True).head(top_n).copy()
 
+        # Inject sector information (Asset_Sector) from pc_meta
+        if "Asset_Sector" in pc_meta.columns:
+            plot_df = plot_df.merge(
+            pc_meta[["PC", "Asset_Sector"]],
+            on="PC",
+            how="left"
+        )
+
         # Differential Relief Logic (Handle extreme Ricci scale -5e10)
         s_vals = plot_df[stability_col].values
         s_min, s_max = s_vals.min(), s_vals.max()
@@ -53,10 +61,41 @@ def plot_risk_geometry_map(pc_meta, labels, save_path, **kwargs):
         ax.set_aspect('equal')
 
         # Radial Stability Zones (Background)
-        for r_zone in [0.3, 0.6, 0.9]:
-            ax.add_artist(plt.Circle((0, 0), r_zone, color='gray', fill=False, ls='--', alpha=0.2))
 
-        # 4. CONTAGION FLOWS (HEDGE RELATIONSHIPS)
+        # --- Radial Zones from labels.json ---
+        layout = labels["layouts"]["fig2_radial"]
+
+        for layer in ["core", "induced", "periphery"]:
+            r = layout[layer]["radius"]
+            color = layout[layer].get("color", "gray")
+            label = layout[layer]["label"]
+
+            # Cercle institutionnel
+            ax.add_artist(
+                plt.Circle(
+                    (0, 0),
+                    r,
+                    color=color,
+                    fill=False,
+                    ls="--",
+                    lw=1.2,
+                    alpha=0.35
+                )
+            )
+
+            # Label du cercle
+            ax.text(
+                0,
+                r,
+                label,
+                ha="center",
+                va="bottom",
+                fontsize=12,
+                color="black",
+                alpha=0.8
+            )
+
+    # 4. CONTAGION FLOWS (HEDGE RELATIONSHIPS)
         coords = {row['PC']: (row['x'], row['y']) for _, row in plot_df.iterrows()}
         contagion_matrix = kwargs.get('contagion_matrix')
         if contagion_matrix is not None:
@@ -75,7 +114,10 @@ def plot_risk_geometry_map(pc_meta, labels, save_path, **kwargs):
 
         # 5. NODES & INSTITUTIONAL LABELS
         for _, row in plot_df.iterrows():
-            sec_color = labels['sectors'].get(row['Sector'], 'gray')
+            sector = row.get("Asset_Sector")
+
+            sec_color = labels['sectors'].get(sector, 'gray')
+
             geo_marker = labels['continents'].get(row.get('Country'),
                                                   labels['continents'].get(row.get('Continent'), 'o'))
 
@@ -87,7 +129,7 @@ def plot_risk_geometry_map(pc_meta, labels, save_path, **kwargs):
 
         # 6. INSTITUTIONAL FOOTER ADJUSTMENTS
         # Lowering the legend block by 30px (y = -0.25) and shifting Geography right (x = 1.15)
-        _add_institutional_legends(ax, labels)
+        _add_institutional_legends(ax, labels, pc_meta)
 
         # Final Formatting
         plt.title(f"{labels['titles']['fig2']}\nRisk Snapshot: {snapshot_date}",
@@ -98,6 +140,39 @@ def plot_risk_geometry_map(pc_meta, labels, save_path, **kwargs):
         ax.set_ylim(-1.40, 1.15)
         ax.axis('off')
 
+        # --- Institutional Footer (Bottom Panel) ---
+        footer = fig.add_axes([0.05, 0.02, 0.90, 0.18])
+        footer.axis("off")
+
+        # Horizontal separator
+        footer.axhline(y=0.92, color="black", linewidth=1.2)
+
+        # Source + Date
+        footer.text(
+            0.5, 0.96,
+            f"{labels['footer']['source']} | {labels['footer']['generated_prefix']}: {snapshot_date}",
+            ha="center", va="bottom",
+            fontsize=11, fontweight="bold"
+        )
+
+        # Confidentiality
+        footer.text(
+            0.0, 0.80,
+            labels["footer"]["confidentiality"],
+            ha="left", va="top",
+            fontsize=10
+        )
+
+        # Disclaimer
+        footer.text(
+            1.0, 0.80,
+            labels["footer"]["disclaimer"],
+            ha="right", va="top",
+            fontsize=10
+        )
+
+
+
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
         plt.close()
         logger.info(f"✅ FIG2 (Risk Map) generated for {max_pc_idx} dimensions: {save_path}")
@@ -107,7 +182,7 @@ def plot_risk_geometry_map(pc_meta, labels, save_path, **kwargs):
         logger.error(f"Error in Risk Map generation: {e}", exc_info=True)
         return False
 
-def _add_institutional_legends(ax, labels):
+def _add_institutional_legends(ax, labels, pc_meta):
     """Adds professional legend blocks with Paper 3 alignment."""
     # Sector Legend: Shifted down (y = -0.25)
     s_h = [Line2D([0], [0], marker='o', color='w', label=s, mfc=c, ms=10)
@@ -116,8 +191,23 @@ def _add_institutional_legends(ax, labels):
                    bbox_to_anchor=(-0.1, -0.25), ncol=3, fontsize=9, frameon=False)
     ax.add_artist(l1)
 
-    # Geography Legend: Shifted right (x = 1.15) and down (y = -0.25)
-    g_h = [Line2D([0], [0], marker=m, color='w', label=g, mfc='gray', ms=10, mec='k')
-           for g, m in labels['continents'].items() if g not in ["Unknown", "Global"]]
-    ax.legend(handles=g_h, title="GEOGRAPHIC ORIGIN", loc="lower right",
-              bbox_to_anchor=(1.15, -0.25), ncol=2, fontsize=9, frameon=False)
+    # --- Dynamic Country Legend (only countries present in the dataset) ---
+    present_countries = sorted(set(pc_meta["Country"].dropna().tolist()))
+
+    geo_handles = []
+    for country in present_countries:
+        marker = labels["continents"].get(country, labels["continents"].get("Unknown", "o"))
+        geo_handles.append(
+            Line2D([0], [0], marker=marker, color='w', label=country,
+                   mfc='gray', ms=10, mec='k')
+        )
+
+    ax.legend(
+        handles=geo_handles,
+        title="GEOGRAPHIC ORIGIN",
+        loc="lower right",
+        bbox_to_anchor=(1.15, -0.25),
+        ncol=2,
+        fontsize=9,
+        frameon=False
+    )

@@ -1,0 +1,84 @@
+{
+  "titles": {
+    "fig1": "Global Geometric Cone",
+    "fig2": "Risk Geometry Map (Global-to-Local)",
+    "fig3": "Full Ricci Tomography",
+    "fig4": "Contagion Force Network",
+    "fig5": "Systemic Stress Report",
+    "fig6": "Alpha Multi-View Dashboard",
+    "fig7": "Corporate Scale Analysis",
+    "fig8": "Geographic Risk Donut"
+  },
+
+  "palettes": {
+    "ricci": "seismic",
+    "torsion": "seismic",
+    "stress": "viridis",
+    "entropy": "purple"
+  },
+
+  "sectors": {
+    "Energy": "#FF0000",
+    "Financials": "#F46D43",
+    "Real Estate": "#A65628",
+    "EU-Banking": "#30336b",
+    "FX": "#FEE08B",
+    "Rates": "#D9EF8B",
+    "Volatility": "#A6D96A",
+    "Equity": "#4575B4",
+    "PE_STARTUP_FLOW": "#9b59b6",
+    "BANKING_LIQUIDITY": "#30336b",
+    "Private Equity": "#9b59b6",
+    "Unknown": "#000000"
+  },
+
+  "continents": {
+    "Europe": "o",
+
+    "Germany": "s",
+    "France": "D",
+    "Spain": "^",
+    "Portugal": "p",
+    "Italy": "h",
+    "Netherlands": "v",
+    "Belgium": "8",
+    "Luxembourg": "*",
+    "Austria": "X",
+    "Switzerland": "+",
+    "United Kingdom": "P",
+    "Ireland": "<",
+    "Denmark": ">",
+    "Sweden": "d",
+    "Norway": "H",
+    "Finland": "1",
+    "Greece": "2",
+    "Poland": "3",
+    "Czech Republic": "4",
+    "Hungary": "5",
+    "Slovakia": "6",
+    "Slovenia": "7",
+    "Croatia": "9",
+    "Romania": "0",
+    "Bulgaria": "a",
+    "Estonia": "b",
+    "Latvia": "c",
+    "Lithuania": "e",
+
+    "Unknown": "o"
+  },
+
+  "layouts": {
+    "fig2_radial": {
+      "core": {"threshold": 0.75, "radius": 0.15, "color": "#ff0000", "label": "CORE"},
+      "induced": {"threshold": 0.40, "radius": 0.45, "color": "#ff7f00", "label": "INDUCED"},
+      "periphery": {"threshold": 0.0, "radius": 1.0, "color": "#4da6ff", "label": "PERIPHERY"}
+    }
+  },
+
+  "footer": {
+    "source": "Alpha Geometric Engine | Risk Analytics",
+    "generated_prefix": "Analysis Date",
+    "confidentiality": "Confidential - Institutional Use Only",
+    "disclaimer": "Radius (r): 0 = Geometric Rest | 1 = Singularity Wall"
+  }
+}

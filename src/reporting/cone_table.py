@@ -17,7 +17,7 @@ def generate_cone_matrix_table(pc_meta, pc_business_profile, sector_tss, top_n=6
     """
 
     # --- 1. Merge PC metadata with business profile ---
-    df = pc_meta.merge(pc_business_profile, on="PC", how="left")
+    df = pc_meta.copy()
 
     # --- 2. Add sector TSS ---
     df["TSS_Sector"] = df["Business_Group"].map(sector_tss).fillna(0.0)
