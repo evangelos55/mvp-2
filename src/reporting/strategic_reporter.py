@@ -519,9 +519,45 @@ class StrategicReporter:
         except Exception as e:
             logger.error(f"💥 Step 7 Failure: {str(e)}")
 
-    def _step_8_viz_sector_heatmaps(self): pass
-    def _step_9_viz_systemic_stress(self): pass
-    def _step_10_viz_correlation_nodes(self): pass
+    def _step_8_viz_sector_heatmaps(self):
+        from src.viz.sector_heatmaps import plot_sector_heatmaps
+        logger.info("--- [STEP 8] BUILDING SECTOR HEATMAPS ---")
+
+        try:
+            metrics_df = self.vault["metrics"]
+            labels = self.vault["labels"]
+            output_path = self.report_dir / "fig3_sector_heatmaps.png"
+
+            ok = plot_sector_heatmaps(metrics_df, labels, str(output_path))
+            if ok: self.vault["fig3_path"] = output_path
+        except Exception as e:
+            logger.error(f"💥 Step 8 Failure: {e}")
+
+    def _step_9_viz_systemic_stress(self):
+        from src.viz.systemic_stress import plot_systemic_stress_evolution
+        logger.info("--- [STEP 9] BUILDING SYSTEMIC STRESS EVOLUTION ---")
+
+        try:
+            factors_df = self.vault["pca_factors"] # Synchronisé en Step 2
+            output_path = self.report_dir / "fig4_systemic_stress.png"
+
+            ok = plot_systemic_stress_evolution(factors_df, str(output_path))
+            if ok: self.vault["fig4_path"] = output_path
+        except Exception as e:
+            logger.error(f"💥 Step 9 Failure: {e}")
+    def _step_10_viz_correlation_nodes(self):
+        from src.viz.correlation_nodes import plot_correlation_nodes
+        logger.info("--- [STEP 10] BUILDING CORRELATION NETWORK ---")
+
+        try:
+            contagion_matrix = self.vault["contagion_matrix"] # Chargé en Step 1
+            metrics_df = self.vault["metrics"] # Enrichi en Step 6
+            output_path = self.report_dir / "fig5_correlation_network.png"
+
+            ok = plot_correlation_nodes(contagion_matrix, metrics_df, str(output_path))
+            if ok: self.vault["fig5_path"] = output_path
+        except Exception as e:
+            logger.error(f"💥 Step 10 Failure: {e}")
     def _step_11_viz_alpha_dashboard(self): pass
     def _step_12_generate_markdown(self): pass
     def _step_13_export_pdf_report(self): pass
