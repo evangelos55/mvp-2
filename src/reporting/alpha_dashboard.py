@@ -1,75 +1,84 @@
-import numpy as np
-import matplotlib.pyplot as plt
 import pandas as pd
-from datetime import datetime
+import numpy as np
 import logging
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("AlphaDashboard")
 
-def generate_alpha_dashboard(ricci_matrix, pc_meta, save_path, **kwargs):
+class AlphaDashboard:
     """
-    Figure 6: Multi-View Alpha Dashboard.
-    FINAL TQM INTEGRATION: Uses enriched metadata and Ricci-driven alerts.
+    Step 11: Hybrid Decision Dashboard.
+    Translates Geometric Torsion and Network Contagion into Alpha Signals.
     """
-    try:
-        # 1. DATA PREPARATION (Uses enriched data from orchestrator)
-        df = pc_meta.copy()
-        analysis_date = kwargs.get('snapshot_date') or datetime.now().strftime("%Y-%m-%d")
-        
-        # Ensure Stability column exists (from Ricci diagonal) 
-        stability_col = next((c for c in df.columns if 'Stability' in c or 'Ricci' in c), None)
-        
-        # 2. ALPHA SCAN (PC1-PC60) - Select Top 10 most critical components
-        df['pc_idx'] = df['PC'].apply(lambda x: int(''.join(filter(str.isdigit, str(x)))) if any(c.isdigit() for c in str(x)) else 999)
-        alpha_pool = df[df['pc_idx'] <= 60].copy()
-        
-        # Sort by maximum stress (most negative Ricci) 
-        critical_pcs = alpha_pool.sort_values(stability_col, ascending=True).head(10)
+    def __init__(self, metrics_df, contagion_matrix, factors_df, snapshot_date):
+        self.metrics = metrics_df.copy()
+        self.matrix = np.abs(np.array(contagion_matrix))
+        self.factors = factors_df.copy()
+        self.snapshot_date = snapshot_date
 
-        # 3. FIGURE LAYOUT (3-Pane Strategy)
-        fig = plt.figure(figsize=(20, 14), facecolor='white')
-        gs = fig.add_gridspec(2, 2, height_ratios=[1.2, 1], hspace=0.3)
+    def generate_signals(self, output_csv):
+        """Calculates signals and exports the execution CSV."""
+        # 1. Contagion Degree (High-Pass filter at 98.5%)
+        threshold = np.percentile(self.matrix, 98.5)
+        adj_matrix = (self.matrix > threshold).astype(int)
+        contagion_degree = adj_matrix.sum(axis=1)
 
-        # --- PANE A: GEOMETRIC RESILIENCE (Ricci Spectrum) ---
-        ax1 = fig.add_subplot(gs[0, 0])
-        resilience = alpha_pool.sort_values('pc_idx')
-        ax1.fill_between(resilience['pc_idx'], resilience[stability_col], color='#4A90E2', alpha=0.3)
-        ax1.plot(resilience['pc_idx'], resilience[stability_col], color='#1B1464', lw=2, marker='o', ms=4)
-        ax1.axhline(y=0, color='black', linestyle='-', alpha=0.5)
-        ax1.set_title("Systemic Geometric Resilience (PC1-PC60)", fontsize=14, weight='bold')
-        ax1.set_ylabel("Ricci Curvature (Stability)")
+        # Map degrees to Principal Components
+        pcs = self.metrics['PC'].tolist()
+        degree_map = dict(zip(pcs, contagion_degree))
+        self.metrics['Contagion_Links'] = self.metrics['PC'].map(degree_map)
 
-        # --- PANE B: CRITICAL ALPHA SIGNALS (Top Stressed) ---
-        ax2 = fig.add_subplot(gs[0, 1])
-        ax2.axis('off')
-        ax2.set_title("Strategic Allocation Signals (Top Stress)", fontsize=14, weight='bold')
-        
-        # Table data: PC, Sector, Stability Score
-        table_data = critical_pcs[['PC', 'Sector', stability_col]].values.tolist()
-        table = ax2.table(cellText=table_data, colLabels=['Component', 'Sector', 'Stress Score'], 
-                          loc='center', cellLoc='center')
-        table.auto_set_font_size(False)
-        table.set_fontsize(10)
-        table.scale(1, 2)
+        # 2. Systemic Regime Detection (Fig 4 Logic)
+        pca_cols = [c for c in self.factors.columns if 'PC' in c]
+        stress_series = np.sqrt((self.factors[pca_cols]**2).sum(axis=1))
+        stress_smooth = stress_series.rolling(window=10).mean()
 
-        # --- PANE C: CONTAGION SUMMARY (Placeholder for Outflow) ---
-        ax3 = fig.add_subplot(gs[1, :])
-        # Simple bar chart showing the stress impact per sector
-        sector_stress = alpha_pool.groupby('Sector')[stability_col].mean().sort_values()
-        sector_stress.plot(kind='barh', color='#A3CB38', ax=ax3)
-        ax3.set_title("Average Geometric Stress by Sector", fontsize=14, weight='bold')
-        ax3.set_xlabel("Mean Ricci Curvature")
+        current_stress = stress_smooth.iloc[-1]
+        limit = stress_smooth.mean() + 2 * stress_smooth.std()
+        regime = "SINGULARITY" if current_stress > limit else "NORMAL"
 
-        # 4. FOOTER & BRANDING
-        plt.suptitle(f"ALPHA STRATEGIC DASHBOARD | {analysis_date}", fontsize=22, weight='bold', y=0.96)
-        plt.figtext(0.5, 0.02, "Alpha Geometric Engine | Risk Analytics Division | Confidential", 
-                    ha='center', fontsize=12, weight='bold', color='gray')
+        # 3. Alpha Signal Mapping (Emoji-based for Markdown)
+        def compute_signal(row):
+            dp = row['Dp']
+            links = row['Contagion_Links']
 
-        plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        plt.close()
-        logger.info(f"FIG 6 Dashboard generated successfully: {save_path}")
-        return True
+            # Minsky Singularity Rule
+            if dp > 0.80 and links >= 2: return "🔴🔴🔴 STRONG SHORT"
+            # Contagion Rule
+            if dp > 0.60 or links >= 1: return "🔴🔴 SELL / HEDGE"
+            # High Torsion Rule
+            if dp > 0.40: return "🟠 MONITOR"
+            # Safe Haven Rule
+            if dp < 0.15 and links == 0: return "🟢 LONG"
+            return "🟡 NEUTRAL"
 
-    except Exception as e:
-        logger.error(f"Error generating Alpha Dashboard: {e}", exc_info=True)
-        return False
+        self.metrics['Signal'] = self.metrics.apply(compute_signal, axis=1)
+
+        # 4. Export CSV for execution
+        # FIX: Replaced 'Sector' with 'Business_Group' as per logs
+        self.metrics[['PC', 'Business_Group', 'Dp', 'Contagion_Links', 'Signal']].to_csv(output_csv, index=False)
+        return regime, current_stress, limit
+
+    def get_markdown_report(self, regime, current_stress, limit):
+        """Generates the final institutional Markdown table for Paper 3."""
+        report = f"## 💎 ALPHA DASHBOARD - Strategic Execution\n"
+        report += f"**Snapshot Date**: {self.snapshot_date} | **System Regime**: {regime}\n\n"
+
+        report += f"### 📊 Systemic Stress Context\n"
+        status_icon = "🚨 CRITICAL" if regime == "SINGULARITY" else "✅ STABLE"
+        report += f"- **Current Geometric Torsion ($D_p$ Avg)**: {current_stress:.2f}\n"
+        report += f"- **Singularity Threshold (2σ)**: {limit:.2f}\n"
+        report += f"- **Status**: {status_icon} (Monitoring 17-series manifold)\n\n"
+
+        report += "### ⚡ High-Conviction Alpha Signals\n"
+        report += "| Sector / Asset Cluster | PC | Stress ($D_p$) | Contagion | Signal |\n"
+        report += "| :--- | :--- | :--- | :--- | :--- |\n"
+
+        # Sorting by stress level (Dp) descending to show risk first
+        sorted_metrics = self.metrics.sort_values(by='Dp', ascending=False)
+        for _, row in sorted_metrics.head(15).iterrows():
+            # FIX: Replaced row['Sector'] with row['Business_Group']
+            report += (f"| **{row['Business_Group']}** | {row['PC']} | {row['Dp']:.2f} | "
+                       f"{int(row['Contagion_Links'])} links | {row['Signal']} |\n")
+
+        report += "\n---\n*Confidential Institutional Analysis - Alpha Geometric Engine - Paper 3 Protocol*"
+        return report

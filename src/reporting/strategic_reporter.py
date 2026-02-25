@@ -57,7 +57,7 @@ class StrategicReporter:
             self._step_8_viz_sector_heatmaps()
             self._step_9_viz_systemic_stress()
             self._step_10_viz_correlation_nodes()
-            self._step_11_viz_alpha_dashboard()
+            self._step_11_alpha_dashboard()
 
             # Phase 4: Delivery (12-14)
             self._step_12_generate_markdown()
@@ -528,37 +528,119 @@ class StrategicReporter:
             labels = self.vault["labels"]
             output_path = self.report_dir / "fig3_sector_heatmaps.png"
 
-            ok = plot_sector_heatmaps(metrics_df, labels, str(output_path))
+            # Extraction de la date synchronisée au Step 2
+            snapshot_date = self.vault.get("snapshot_date", "2026-02-25")
+
+            ok = plot_sector_heatmaps(metrics_df, labels, str(output_path), snapshot_date)
             if ok: self.vault["fig3_path"] = output_path
         except Exception as e:
             logger.error(f"💥 Step 8 Failure: {e}")
 
+
     def _step_9_viz_systemic_stress(self):
+        """
+        Restores Step 9: Systemic Stress Evolution (EconoSysmographe).
+        Synchronizes the temporal peak with the global snapshot date.
+        """
         from src.viz.systemic_stress import plot_systemic_stress_evolution
         logger.info("--- [STEP 9] BUILDING SYSTEMIC STRESS EVOLUTION ---")
 
         try:
-            factors_df = self.vault["pca_factors"] # Synchronisé en Step 2
+            # 1. Retrieve required data from the vault
+            factors_df = self.vault["pca_factors"]  # Synchronized in Step 2
+            labels = self.vault["labels"]           # Bloomberg footer definitions
+
+            # 2. Get the global snapshot date (defaults to current if missing)
+            snapshot_date = self.vault.get("snapshot_date", "2026-02-25")
+
             output_path = self.report_dir / "fig4_systemic_stress.png"
 
-            ok = plot_systemic_stress_evolution(factors_df, str(output_path))
-            if ok: self.vault["fig4_path"] = output_path
+            # 3. Call the visualization engine with institutional arguments
+            # We pass labels for the Bloomberg footer and snapshot_date for synchronization
+            ok = plot_systemic_stress_evolution(
+                factors_df,
+                labels,
+                str(output_path),
+                snapshot_date
+            )
+
+            if ok:
+                self.vault["fig4_path"] = output_path
+                logger.info(f"✅ Step 9: Systemic Stress Evolution validated for {snapshot_date}")
+            else:
+                logger.error("❌ Step 9: Plotting function returned False.")
+
+        except KeyError as e:
+            logger.error(f"💥 Step 9 Failure: Missing key in vault: {e}")
         except Exception as e:
-            logger.error(f"💥 Step 9 Failure: {e}")
+            logger.error(f"💥 Step 9 Failure: {e}", exc_info=True)
+
+
     def _step_10_viz_correlation_nodes(self):
+        """
+        Step 10: Systemic Network Graph.
+        Updated to pass labels and snapshot_date for the Bloomberg footer.
+        """
         from src.viz.correlation_nodes import plot_correlation_nodes
         logger.info("--- [STEP 10] BUILDING CORRELATION NETWORK ---")
 
         try:
-            contagion_matrix = self.vault["contagion_matrix"] # Chargé en Step 1
-            metrics_df = self.vault["metrics"] # Enrichi en Step 6
+            # Retrieve data from vault
+            contagion_matrix = self.vault["contagion_matrix"]
+            metrics_df = self.vault["metrics"]
+            labels = self.vault["labels"]
+
+            # Use the global report snapshot date
+            snapshot_date = self.vault.get("snapshot_date", "2026-02-25")
+
             output_path = self.report_dir / "fig5_correlation_network.png"
 
-            ok = plot_correlation_nodes(contagion_matrix, metrics_df, str(output_path))
-            if ok: self.vault["fig5_path"] = output_path
+            # Pass all 5 required arguments
+            ok = plot_correlation_nodes(
+                contagion_matrix,
+                metrics_df,
+                labels,
+                str(output_path),
+                snapshot_date
+            )
+
+            if ok:
+                self.vault["fig5_path"] = output_path
+                logger.info(f"✅ Step 10: Network validated with footer for {snapshot_date}")
         except Exception as e:
             logger.error(f"💥 Step 10 Failure: {e}")
-    def _step_11_viz_alpha_dashboard(self): pass
+    def _step_11_alpha_dashboard(self):
+        """
+        Final Step 11: Consolidates vault data into a Decision Dashboard.
+        Generates alpha_signals.csv and a Markdown summary.
+        """
+        from src.reporting.alpha_dashboard import AlphaDashboard
+        logger.info("--- [STEP 11] GENERATING ALPHA DASHBOARD ---")
+
+        try:
+            # Extraction from the Vault (no images needed)
+            metrics_df = self.vault["metrics"]
+            contagion_matrix = self.vault["contagion_matrix"]
+            factors_df = self.vault["pca_factors"]
+            snapshot_date = self.vault.get("snapshot_date", "2026-02-22")
+
+            csv_path = self.report_dir / "alpha_signals.csv"
+
+            # Initialize Engine
+            dash = AlphaDashboard(metrics_df, contagion_matrix, factors_df, snapshot_date)
+
+            # Generate Logic
+            regime, stress, limit = dash.generate_signals(csv_path)
+            md_report = dash.get_markdown_report(regime, stress, limit)
+
+            # Store in vault for final assembly
+            self.vault["alpha_report"] = md_report
+            self.vault["alpha_csv"] = csv_path
+
+            logger.info(f"✅ Step 11: Alpha Dashboard and CSV generated at {csv_path}")
+
+        except Exception as e:
+            logger.error(f"💥 Step 11 Failure: {e}", exc_info=True)
     def _step_12_generate_markdown(self): pass
     def _step_13_export_pdf_report(self): pass
 
