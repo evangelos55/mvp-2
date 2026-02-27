@@ -38,24 +38,23 @@ class AlphaDashboard:
 
         # 3. Alpha Signal Mapping (Emoji-based for Markdown)
         def compute_signal(row):
-            dp = row['Dp']
+            tr = row['Tr']  # Changement de Dp à tr
             links = row['Contagion_Links']
 
-            # Minsky Singularity Rule
-            if dp > 0.80 and links >= 2: return "🔴🔴🔴 STRONG SHORT"
+            # Minsky Singularity Rule basée sur la Torsion de Ricci
+            if tr > 0.80 and links >= 2: return "🔴🔴🔴 STRONG SHORT"
             # Contagion Rule
-            if dp > 0.60 or links >= 1: return "🔴🔴 SELL / HEDGE"
+            if tr > 0.60 or links >= 1: return "🔴🔴 SELL / HEDGE"
             # High Torsion Rule
-            if dp > 0.40: return "🟠 MONITOR"
-            # Safe Haven Rule
-            if dp < 0.15 and links == 0: return "🟢 LONG"
+            if tr > 0.40: return "🟠 MONITOR"
+            # Safe Haven Rule (Torsion faible et pas de liens de contagion)
+            if tr < 0.15 and links == 0: return "🟢 LONG"
             return "🟡 NEUTRAL"
-
         self.metrics['Signal'] = self.metrics.apply(compute_signal, axis=1)
 
         # 4. Export CSV for execution
         # FIX: Replaced 'Sector' with 'Business_Group' as per logs
-        self.metrics[['PC', 'Business_Group', 'Dp', 'Contagion_Links', 'Signal']].to_csv(output_csv, index=False)
+        self.metrics[['PC', 'Business_Group', 'Tr', 'Contagion_Links', 'Signal']].to_csv(output_csv, index=False)
         return regime, current_stress, limit
 
     def get_markdown_report(self, regime, current_stress, limit):
@@ -65,12 +64,12 @@ class AlphaDashboard:
 
         report += f"### 📊 Systemic Stress Context\n"
         status_icon = "🚨 CRITICAL" if regime == "SINGULARITY" else "✅ STABLE"
-        report += f"- **Current Geometric Torsion ($D_p$ Avg)**: {current_stress:.2f}\n"
+        report += f"- **Current Geometric Torsion ($T_r$ Avg)**: {current_stress:.2f}\n"
         report += f"- **Singularity Threshold (2σ)**: {limit:.2f}\n"
-        report += f"- **Status**: {status_icon} (Monitoring 17-series manifold)\n\n"
+        report += f"- **Status**: {status_icon} (Monitoring 93-series manifold)\n\n"
 
         report += "### ⚡ High-Conviction Alpha Signals\n"
-        report += "| Sector / Asset Cluster | PC | Stress ($D_p$) | Contagion | Signal |\n"
+        report += "| Sector / Asset Cluster | PC | Stress ($T_r$) | Contagion | Signal |\n"
         report += "| :--- | :--- | :--- | :--- | :--- |\n"
 
         # Sorting by stress level (Dp) descending to show risk first

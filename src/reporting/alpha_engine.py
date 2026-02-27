@@ -134,12 +134,12 @@ class AlphaGeometricEngine:
 
             metrics = pd.DataFrame({
                 "PC": pc_labels[:len(dp_vec)],
-                "Dp": dp_vec / np.max(dp_vec) if np.max(dp_vec) > 0 else dp_vec,
+                "Dp": dp_vec / np.max(dp_vec) if np.max(dp_vec) > 0 else dp_vec, # Distance Géodésique
+                "Tr": -ricci_diag / np.max(np.abs(ricci_diag)) if np.max(np.abs(ricci_diag)) > 0 else -ricci_diag, # ALIAS: Torsion de Ricci
+                "Stability": -ricci_diag / np.max(np.abs(ricci_diag)) if np.max(np.abs(ricci_diag)) > 0 else -ricci_diag, # Dette Technique
                 "Outflow": outflow_vec / np.max(outflow_vec) if np.max(outflow_vec) > 0 else outflow_vec,
-                "Stability": -ricci_diag / np.max(np.abs(ricci_diag)) if np.max(np.abs(ricci_diag)) > 0 else -ricci_diag,
                 "Shannon": [self._compute_shannon_entropy(data)] * len(dp_vec)
             })
-
             return {
                 "metrics": metrics,
                 "contagion_matrix": contagion_matrix, # 93x93 matrix for arrows

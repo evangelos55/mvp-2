@@ -12,7 +12,7 @@ def plot_sector_heatmaps(metrics_df, labels, save_path, snapshot_date):
     """
     Step 8: Sectorial Stress Heatmaps (Institutional Paper 3 Version).
     - Robust Title coloring by Sector mapping.
-    - Specialized Heatmap Legend (Dp vs Outflow).
+    - Specialized Heatmap Legend (Tr vs Outflow).
     - Synchronized Executive Footer.
     """
     try:
@@ -47,8 +47,8 @@ def plot_sector_heatmaps(metrics_df, labels, save_path, snapshot_date):
                     break
 
             # Pivot des métriques Alpha
-            pivot = sector_data.pivot_table(index='PC', values=['Dp', 'Outflow'])
-
+            pivot = sector_data.pivot_table(index='PC', values=['Tr', 'Outflow'])
+            pivot.index.name = "Ricci Torsion (Tr)"
             # Heatmap avec l'échelle de stress Alpha (Jaune à Bordeaux)
             sns.heatmap(pivot.T, annot=True, cmap="YlOrRd", cbar=False, ax=ax,
                         linewidths=.5, fmt=".2f", annot_kws={"size": 9, "weight": "bold"})
@@ -59,7 +59,7 @@ def plot_sector_heatmaps(metrics_df, labels, save_path, snapshot_date):
             ax.tick_params(axis='both', labelsize=8)
 
         # 3. Branding Supérieur
-        fig.suptitle(f"Sectorial Stress Heatmaps - Risk Topology Phase 3\nIntrinsic Torsion ($D_p$) vs. Extrinsic Outflow Analysis",
+        fig.suptitle(f"Sectorial Stress Heatmaps - Risk Topology \nIntrinsic Torsion ($T_r$) vs. Extrinsic Outflow Analysis",
                      fontsize=28, fontweight='bold', y=0.97)
 
         # 4. Injection du Footer Adapté avec Date Synchronisée
@@ -90,7 +90,7 @@ def _add_custom_sector_footer(fig, labels, metrics_df, snapshot_date):
 
     heatmap_logic = (
         "\n\nHEATMAP STRESS LOGIC:\n"
-        "• Axis Y - Dp: Geometric Torsion (Intensity of local shock)\n"
+        "• Axis Y - Tr: Geometric Torsion (Intensity of local shock)\n"
         "• Axis Y - Outflow: Contagion Force (Ability to export stress)\n"
         "• Color Scale: Yellow (Stability) → Dark Red (Minsky Singularity)"
     )

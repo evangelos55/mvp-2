@@ -18,7 +18,7 @@ def plot_systemic_stress_evolution(factors_df, labels, save_path, snapshot_date)
         df = df.sort_values('Date').set_index('Date')
 
         pca_cols = [c for c in df.columns if 'PC' in c]
-        # Calculate aggregated L2-norm across the 17-series manifold
+        # Calculate aggregated L2-norm across the 93-series manifold
         stress_series = np.sqrt((df[pca_cols]**2).sum(axis=1))
         stress_smooth = stress_series.rolling(window=10, min_periods=1).mean()
 
@@ -38,10 +38,10 @@ def plot_systemic_stress_evolution(factors_df, labels, save_path, snapshot_date)
 
         # 4. Styling
         ax.grid(True, which='both', ls=':', alpha=0.5)
-        ax.set_ylabel("Geometric Intensity ($D_p$ equivalent)", fontsize=14, fontweight='bold')
+        ax.set_ylabel("Geometric Intensity ($T_r$ equivalent)", fontsize=14, fontweight='bold')
         ax.legend(loc='upper left', frameon=True, fontsize=12, facecolor='white', framealpha=1)
 
-        fig.suptitle("ECONOSYSMOGRAPHE - SYSTEMIC STRESS EVOLUTION\nGeometric Torsion Dynamics (Rolling Dp Proxy)",
+        fig.suptitle("ECONOSYSMOGRAPHE - SYSTEMIC STRESS EVOLUTION\nGeometric Torsion Dynamics ($T_r$ Torsion Proxy)",
                      fontsize=26, fontweight='bold', y=0.96)
 
         # 5. Injection of the Dedicated Time-Series Footer
@@ -81,7 +81,7 @@ def _add_time_series_footer(fig, labels, snapshot_date, limit_val):
         f"• Critical Threshold (2σ): {limit_val:.2f}\n"
         f"• Red Line: Aggregated Geometric Torsion (Rolling 10d MA)\n"
         f"• Observation: Torsion levels above the 2σ line indicate structural regime shifts.\n"
-        f"• Methodology: L2-Norm aggregation across the 17-series manifold."
+        f"• Methodology: L2-Norm aggregation across the 93-series manifold."
     )
     footer_ax.text(0.0, 0.82, logic_text, ha="left", va="top", fontsize=13, linespacing=1.8)
 
