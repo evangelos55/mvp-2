@@ -1,0 +1,22 @@
+2026-03-02 10:49:10,183 [INFO] 🚀 Starting Extraction: Target 82 Dimensions
+2026-03-02 10:50:34,192 [ERROR] HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: T10Y2Y"}}}
+2026-03-02 10:50:34,376 [ERROR] $T10Y2Y: possibly delisted; no timezone found
+2026-03-02 10:50:34,377 [ERROR] 
+1 Failed download:
+2026-03-02 10:50:34,378 [ERROR] ['T10Y2Y']: possibly delisted; no timezone found
+2026-03-02 10:50:38,692 [ERROR] ❌ FRED error for CPALTT01SAM659N: 400 Client Error: Bad Request for url: https://api.stlouisfed.org/fred/series/observations?series_id=CPALTT01SAM659N&api_key=2ebe3c89d03f82ce5ecc8b776ba93480&observation_start=2024-01-01&file_type=json
+2026-03-02 10:50:38,876 [ERROR] ❌ FRED error for MKTCPICNZA: 400 Client Error: Bad Request for url: https://api.stlouisfed.org/fred/series/observations?series_id=MKTCPICNZA&api_key=2ebe3c89d03f82ce5ecc8b776ba93480&observation_start=2024-01-01&file_type=json
+2026-03-02 10:50:40,210 [INFO] 📊 Calculated Internal Yield Spread (10Y - 3M).
+2026-03-02 10:50:40,247 [INFO] ✨ Success! Final Matrix Dimensions: (572, 79)
+2026-03-02 10:50:40,248 [INFO] 💾 Saved to: data/raw/paper3_82_series_master.csv
+2026-03-02 11:01:42,896 [INFO] 🚀 Starting Extraction: Target 82 Dimensions
+2026-03-02 11:03:05,820 [ERROR] HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: T10Y2Y"}}}
+2026-03-02 11:03:06,015 [ERROR] $T10Y2Y: possibly delisted; no timezone found
+2026-03-02 11:03:06,026 [ERROR] 
+1 Failed download:
+2026-03-02 11:03:06,026 [ERROR] ['T10Y2Y']: possibly delisted; no timezone found
+2026-03-02 11:03:10,471 [ERROR] ❌ FRED error for CPALTT01SAM659N: 400 Client Error: Bad Request for url: https://api.stlouisfed.org/fred/series/observations?series_id=CPALTT01SAM659N&api_key=2ebe3c89d03f82ce5ecc8b776ba93480&observation_start=2024-01-01&file_type=json
+2026-03-02 11:03:10,667 [ERROR] ❌ FRED error for MKTCPICNZA: 400 Client Error: Bad Request for url: https://api.stlouisfed.org/fred/series/observations?series_id=MKTCPICNZA&api_key=2ebe3c89d03f82ce5ecc8b776ba93480&observation_start=2024-01-01&file_type=json
+2026-03-02 11:03:11,993 [INFO] 📊 Calculated Internal Yield Spread (10Y - 3M).
+2026-03-02 11:03:12,028 [INFO] ✨ Success! Final Matrix Dimensions: (572, 79)
+2026-03-02 11:03:12,028 [INFO] 💾 Saved to: data/raw/paper3_82_series_master.csv

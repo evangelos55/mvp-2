@@ -58,11 +58,11 @@ def run_ricci_pipeline(input_path):
     try:
         # 0. Retrieve the Theoretical Dimension from config
         # This value is your "Source of Truth" for the research design.
-        theoretical_dim = SETTINGS.get("TOTAL_DIMENSIONS", 80)
+        theoretical_dim = SETTINGS.get("TOTAL_DIMENSIONS", 77)
         
         # --- 1. Load Data ---
-        factors_path = "data/reference/pca_factors_data.csv"
-        loadings_path = "data/reference/pca_loadings.csv"
+        factors_path = "data/reference/pca_factors_data_world.csv"
+        loadings_path = "data/reference/pca_loadings_world.csv"
         if not os.path.exists(factors_path):
             logger.error(" ❌ PCA factors not found. Run PCA engine first.")
             return

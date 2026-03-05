@@ -23,18 +23,18 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
     handlers=[
-        logging.FileHandler("extraction_paper3.log"),
+        logging.FileHandler("extraction_worldwide_dashboard.log"),
         logging.StreamHandler()
     ]
 )
 logger = logging.getLogger(__name__)
 
 def main():
-    logger.info("🚀 Starting Paper 3 Data Extraction (36 Series)")
+    logger.info("🚀 Extraction Worldwide Dashboard (36 Series)")
     
     # 1. Setup Directories & Paths
     output_dir = SETTINGS.get("OUTPUT_DIR", "data/raw")
-    output_path = os.path.join(output_dir, "paper3_36_series_clean.csv")
+    output_path = os.path.join(output_dir, "worldwide_dashboard_clean.csv")
     
     if not os.path.exists(output_dir): 
         os.makedirs(output_dir)
@@ -107,8 +107,8 @@ def main():
         )
         logger.info(summary_footer)
         
-        if clean_df.shape[1] < 17:
-            logger.warning(f" 🚩 ALERT: Only {clean_df.shape[1]}/17 series are synchronized.")
+        if clean_df.shape[1] < 73:
+            logger.warning(f" 🚩 ALERT: Only {clean_df.shape[1]}/73 series are synchronized.")
     else:
         logger.critical(" 💀 Critical Failure: No data was collected.")
 

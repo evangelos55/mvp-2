@@ -7,11 +7,11 @@ from pathlib import Path
 
 # Importation des moteurs de production - Correction des noms de modules
 try:
-    from src.analysis.pca_engine import PCAWorkflow
+    from src.analysis.pca_engine_euro_alternative_100 import PCAWorkflow
     from src.analysis.geometry_analysis import RegionalGeometryWrapper
 except ImportError:
     # Fallback pour exécution locale ou structure alternative
-    from pca_engine import PCAWorkflow
+    from src.analysis.pca_engine_euro_alternative_100 import PCAWorkflow
     from geometry_analysis import RegionalGeometryWrapper
 
 logger = logging.getLogger("Phase2Orchestrator")

@@ -575,3 +575,50 @@
 2026-02-25 13:49:29,725 [INFO] 📊 Syncing PC Profile with Atlas Sectors...
 2026-02-25 13:49:29,729 [INFO] ✅ Profile saved and synced: /Users/evangelos/OMAV/mvp-2/data/processed/pc_business_profile.csv
 2026-02-25 13:49:29,729 [INFO] 🏆 [PHASE 2] SUCCESSFUL
+2026-02-27 06:05:01,237 [INFO] 🚀 Launching Phase 3 Strategic Reporting for euro_alternative_100
+2026-02-27 06:05:18,361 [INFO] 📂 Reporter initialized. Data source: /Users/evangelos/OMAV/mvp-2/data/processed/euro_alternative_100
+2026-02-27 06:05:18,361 [INFO] 🚀 EXECUTION PIPELINE 14-STEPS: euro_alternative_100
+2026-02-27 06:05:18,361 [INFO] --- [STEP 1] LOADING LATEST DATA & PROFILES ---
+2026-02-27 06:05:18,423 [INFO] ✅ Vault Sync Success: Using geometry_atlas_20260225_134929.json
+2026-02-27 06:05:18,424 [INFO] --- [STEP 2] SYNCING TEMPORAL COORDINATES ---
+2026-02-27 06:05:18,425 [INFO] ✅ Time Horizon synced: 2023-01-02 to 2026-02-22
+2026-02-27 06:05:18,425 [INFO] --- [STEP 3] LINKING PC TO BUSINESS GROUPS ---
+2026-02-27 06:05:18,425 [INFO] ✅ Step 3: Mapped 93 dimensions.
+2026-02-27 06:05:18,425 [INFO] --- [STEP 4] EXTRACTING TSS RELIEF & SYSTEMIC ENTROPY ---
+2026-02-27 06:05:18,432 [INFO] ✅ Step 4: Systemic Entropy calculated: 3.4130
+2026-02-27 06:05:18,432 [INFO] ✅ Step 4: Relief hierarchy ready. Max intensity: 26.10%
+2026-02-27 06:05:18,432 [INFO] --- [STEP 5] EXECUTING GEOMETRIC TORSION ---
+2026-02-27 06:05:18,450 [INFO] 🚀 Computing rolling covariance/correlation matrices (Window: 63)...
+2026-02-27 06:05:18,450 [INFO] 🚀 Computing rolling matrices (Assets: 93, Window: 63)...
+2026-02-27 06:05:19,653 [INFO]  ✅ Generated 1086 SPD matrices of dimension 93x93.
+2026-02-27 06:05:19,653 [INFO] 🔍 Initializing Rao-Fisher Metric on SPD({n_dim}) Manifold...
+2026-02-27 06:05:21,143 [INFO] 🚀 Estimating Frechet Mean via Rao Metric (robust)...
+2026-02-27 06:05:30,596 [INFO]  ✅ Rao-based analysis successful.
+2026-02-27 06:05:30,598 [INFO] 🔍 Initializing Rao-Fisher Metric on SPD({n_dim}) Manifold...
+2026-02-27 06:05:32,068 [INFO] 🚀 Estimating Frechet Mean via Rao Metric (robust)...
+2026-02-27 06:05:41,502 [INFO]  ✅ Rao-based analysis successful.
+2026-02-27 06:05:41,792 [INFO] ✅ Step 5: Torsion completed successfully.
+2026-02-27 06:05:41,796 [INFO] --- [STEP 6] BUILDING FIGURE 1 — CONE MATRIX TABLE ---
+2026-02-27 06:05:41,832 [INFO] ✅ STEP 6: Metrics enriched with Business_Group, TSS, Country, Continent.
+2026-02-27 06:05:41,839 [INFO] ✅ FIG1: Cone Matrix table generated at /Users/evangelos/OMAV/mvp-2/reports/euro_alternative_100/fig1_cone_matrix.md
+2026-02-27 06:05:41,839 [INFO] --- [STEP 6.2] SECTOR-LEVEL SYSTEMIC ANALYSIS ---
+2026-02-27 06:05:41,845 [INFO] [6.2] BEFORE MERGE — df columns: ['PC', 'Dp', 'Tr', 'Stability', 'Outflow', 'Shannon', 'Business_Group', 'Top_Asset', 'TSS', 'Country', 'Continent', 'Class', 'Asset_Sector', 'Asset_Country', 'Asset_Continent', 'TSS_norm', 'Velocity_norm', 'Outflow_norm', 'ClassWeight', 'SystemicScore']
+2026-02-27 06:05:41,845 [INFO] [6.2] asset_meta columns: ['Asset', 'Country', 'Sector', 'Continent']
+2026-02-27 06:05:41,847 [INFO] [6.2] AFTER MERGE — df columns: ['PC', 'Dp', 'Tr', 'Stability', 'Outflow', 'Shannon', 'Business_Group', 'Top_Asset', 'TSS', 'Country', 'Continent', 'Class', 'Asset_Sector', 'Asset_Country', 'Asset_Continent', 'TSS_norm', 'Velocity_norm', 'Outflow_norm', 'ClassWeight', 'SystemicScore']
+2026-02-27 06:05:41,848 [INFO] ✅ STEP 6.2: Sector systemic leaders identified: 13 sectors
+2026-02-27 06:05:43,931 [INFO] --- [STEP 7] BUILDING FIGURE 2 — RESTORING ALPHA VIZ ---
+2026-02-27 06:05:43,935 [INFO] ✅ Exec: Drawing 13 systemic nodes.
+2026-02-27 06:05:44,903 [INFO] --- [STEP 8] BUILDING SECTOR HEATMAPS ---
+2026-02-27 06:05:46,629 [INFO] ✅ FIG8 Complete: Sector titles color-coded at /Users/evangelos/OMAV/mvp-2/reports/euro_alternative_100/fig3_sector_heatmaps.png
+2026-02-27 06:05:46,632 [INFO] --- [STEP 9] BUILDING SYSTEMIC STRESS EVOLUTION ---
+2026-02-27 06:05:47,035 [INFO] ✅ FIG9: Systemic Stress with Clean Footer generated for 2026-02-22
+2026-02-27 06:05:47,035 [INFO] ✅ Step 9: Systemic Stress Evolution validated for 2026-02-22
+2026-02-27 06:05:47,038 [INFO] --- [STEP 10] BUILDING CORRELATION NETWORK ---
+2026-02-27 06:05:47,481 [INFO] ✅ FIG10: Network and Footer visibility forced for 2026-02-22
+2026-02-27 06:05:47,481 [INFO] ✅ Step 10: Network validated with footer for 2026-02-22
+2026-02-27 06:05:47,484 [INFO] --- [STEP 11] GENERATING ALPHA DASHBOARD ---
+2026-02-27 06:05:47,497 [INFO] ✅ Step 11: Alpha Dashboard and CSV generated at /Users/evangelos/OMAV/mvp-2/reports/euro_alternative_100/alpha_signals.csv
+2026-02-27 06:05:47,497 [INFO] --- [STEP 14] FINALIZING PAPER 3 REPORT ---
+2026-02-27 06:05:47,497 [WARNING] ⚠️ Warning: Some figures were not found: fig1_cone.png
+2026-02-27 06:05:47,497 [INFO] 🏆 [SUCCESS] Report Generation Completed at 2026-02-27 06:05:47
+2026-02-27 06:05:47,497 [INFO] 🏆 PIPELINE PHASE 3 SUCCESSFUL

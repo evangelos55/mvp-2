@@ -18,6 +18,7 @@ logger = logging.getLogger("Orchestrator")
 
 class CliOrchestrator:
     def __init__(self):
+        # Configuration pour l'univers à 100+ dimensions
         self.universe_id = "euro_alternative_100"
         self.project_root = Path(__file__).resolve().parent.parent
 
@@ -29,7 +30,7 @@ class CliOrchestrator:
         print("="*50)
         print("1. [PHASE 1] Data Harvesting (Internet -> Interim)")
         print("2. [PHASE 2] Geometry & PCA Analysis (Interim -> Processed)")
-        print("3. [PHASE 3] Strategic Reporting (NOT READY)")
+        print("3. [PHASE 3] Strategic Reporting (Current Python Engine)")
         print("-" * 50)
         print("q. Quit")
 
@@ -44,7 +45,6 @@ class CliOrchestrator:
 
     def run_phase_2(self):
         logger.info(f"🚀 Launching Phase 2 for {self.universe_id}")
-        # Import du nouveau wrapper de production
         from src.analysis.phase2_orchestrator import Phase2Orchestrator
 
         p2_worker = Phase2Orchestrator(self.universe_id)
@@ -52,6 +52,26 @@ class CliOrchestrator:
             print(f"\n✅ Phase 2 Completed. Scalers, Loadings & Atlas generated.")
         else:
             print(f"\n❌ Phase 2 Failed. See orchestrator_audit.log for details.")
+
+    def run_phase_3(self):
+        """Appel du module de reporting existant pour le MVP-2"""
+        logger.info(f"🚀 Launching Phase 3 Strategic Reporting for {self.universe_id}")
+
+        # Import dynamique du reporter
+        try:
+            from src.reporting.strategic_reporter import StrategicReporter
+
+            reporter = StrategicReporter(universe_id=self.universe_id)
+
+            print(f"\n📊 Processing 14-Step Reporting Pipeline...")
+
+            if reporter.run_full_report():
+                print(f"\n✅ Phase 3 Successful. Reports generated in reports/{self.universe_id}")
+            else:
+                print(f"\n❌ Phase 3 Failed. Check logs for details.")
+
+        except Exception as e:
+            logger.error(f"💥 Error during Phase 3 initialization: {e}", exc_info=True)
 
     def run(self):
         while True:
@@ -63,6 +83,9 @@ class CliOrchestrator:
                 input("\nPress Enter to return to menu...")
             elif choice == '2':
                 self.run_phase_2()
+                input("\nPress Enter to return to menu...")
+            elif choice == '3':
+                self.run_phase_3()
                 input("\nPress Enter to return to menu...")
             elif choice == 'q':
                 print("Exiting...")
